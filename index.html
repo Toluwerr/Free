@@ -54,6 +54,53 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
   .gutter{min-width:36px;padding:0 6px}
   .code{font-size:15px;padding-left:4px}
 }
+
+.side-content{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.explorer-head{display:flex;align-items:center;justify-content:space-between;padding:0 0 8px 4px;gap:4px}
+.explorer-head .section-label{margin:0}
+.explorer-actions{display:flex;gap:2px}
+.explorer-actions .icon,.node-actions .icon{width:28px;height:28px;border-radius:8px}
+.explorer-actions svg,.node-actions svg{width:17px;height:17px}
+.root-button{padding:6px 4px;border-radius:6px;text-align:left}
+.root-button:hover{background:var(--pressed);color:white}
+.destination{font-size:11px;color:var(--muted);margin:0 4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree{overflow:auto;flex:1;min-height:0;scrollbar-width:thin}
+.node-row{display:flex;align-items:center;gap:2px;border-radius:10px;position:relative;min-width:0}
+.node-row:hover{background:var(--hover)}
+.node-row[data-active=true]{background:var(--selected)}
+.node-row[data-target=true]:not([data-active=true]){background:var(--hover)}
+.node-row[data-active=true]::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--accent);border-radius:2px}
+.node-main{display:flex;align-items:center;gap:6px;flex:1;min-width:0;min-height:36px;text-align:left;padding:0 4px 0 calc(4px + var(--depth)*12px)}
+.node-main svg{width:17px;height:17px;color:var(--muted)}
+.node-main .chevron{width:12px;height:12px;transition:transform 160ms ease}
+.node-main[aria-expanded=true] .chevron{transform:rotate(90deg)}
+.node-main .spacer{width:12px;flex:none}
+.node-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node-actions{display:flex;align-items:center;padding-right:2px;opacity:0;transition:opacity 140ms}
+.node-row:hover .node-actions,.node-row:focus-within .node-actions{opacity:1}
+@media(hover:none){.node-actions{opacity:1}}
+@media(max-width:640px){.node-actions{opacity:1}}
+.tree-empty{color:var(--muted);padding:12px 8px;font-size:13px}
+.editor[hidden],.tab[hidden],.empty-editor[hidden],#name-field[hidden]{display:none}
+.empty-editor{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
+.empty-editor h2{font-size:18px;font-weight:500;margin:0}
+.empty-editor p{color:var(--muted);margin:0;max-width:260px}
+.primary,.secondary,.destructive{border-radius:10px;padding:9px 14px;min-height:36px;font-weight:500;transition:background 140ms}
+.primary{background:white;color:#0d0d0d}
+.primary:hover{background:#dedede}
+.secondary{background:var(--selected)}
+.secondary:hover{background:var(--pressed)}
+.destructive{background:#773a3a;color:white}
+.destructive:hover{background:#914747}
+dialog{width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:20px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{font-size:18px;font-weight:600;margin:0 0 12px}
+dialog p{font-size:14px;color:var(--muted);line-height:1.5;margin:0 0 16px;overflow-wrap:anywhere}
+dialog label{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}
+dialog input{font:inherit;width:100%;min-height:40px;border:1px solid var(--border);border-radius:10px;background:var(--hover);color:white;padding:10px 12px;outline:none}
+dialog input:focus{border-color:var(--accent)}
+dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+#dialog-error{color:#e7acac;font-size:12px;margin-top:8px;min-height:16px}
 </style>
 </head>
 <body>
@@ -64,93 +111,213 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
       <span class="side-title">Workspace</span>
     </div>
     <div class="side-content" id="files">
-      <h2 class="section-label">Files</h2>
-      <button class="file" type="button" id="file" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M10 13l-2 2 2 2m4-4 2 2-2 2"/></svg>main.py</button>
+      <div class="explorer-head"><h2 class="section-label"><button type="button" class="root-button" id="root" title="Create in workspace root">Files</button></h2><div class="explorer-actions"><button class="icon" id="new-file" type="button" aria-label="New file" title="New file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M12 13v6m-3-3h6"/></svg></button><button class="icon" id="new-folder" type="button" aria-label="New folder" title="New folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 11v6m-3-3h6"/></svg></button></div></div><div class="destination" id="destination">Workspace root</div><div class="tree" id="tree" aria-label="Files and folders"></div>
     </div>
   </aside>
   <section class="workspace" aria-label="Editor workspace">
-    <header class="workspace-header"><div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M10 13l-2 2 2 2m4-4 2 2-2 2"/></svg><span>main.py</span></div></header>
-    <div class="editor"><div class="gutter" id="gutter" aria-hidden="true"><span>1</span></div><textarea class="code" id="code" aria-label="Python source code for main.py" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>
-    <footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="position">Ln 1, Col 1</span><span>Python</span></div></footer>
+    <header class="workspace-header"><div class="tab" id="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M10 13l-2 2 2 2m4-4 2 2-2 2"/></svg><span id="filename">main.py</span></div></header>
+    <div class="editor" id="editor"><div class="gutter" id="gutter" aria-hidden="true"><span>1</span></div><textarea class="code" id="code" aria-label="Python source code for main.py" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>
+    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
   </section>
 </main>
+<dialog id="file-dialog" aria-labelledby="dialog-title"><form id="file-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="name-field"><label for="node-input">Name</label><input id="node-input" autocomplete="off" spellcheck="false" maxlength="120"></div><div id="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div></form></dialog>
 <script>
-const app=document.getElementById('app');
-const toggle=document.getElementById('toggle');
-const files=document.getElementById('files');
-const code=document.getElementById('code');
-const gutter=document.getElementById('gutter');
-const position=document.getElementById('position');
-const saved=document.getElementById('saved');
+const $=id=>document.getElementById(id);
+const app=$('app'),toggle=$('toggle'),files=$('files'),code=$('code'),gutter=$('gutter'),position=$('position'),saved=$('saved'),tree=$('tree'),dialog=$('file-dialog'),input=$('node-input');
 const small=matchMedia('(max-width:640px)');
-const key='python-workspace.main.py.v1';
-
+const key='python-workspace.files.v2',legacyKey='python-workspace.main.py.v1';
+const glyphs={file:'<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M10 13l-2 2 2 2m4-4 2 2-2 2"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',chevron:'<path d="m9 18 6-6-6-6"/>',rename:'<path d="m14 5 5 5M4 20l5-1 11-11a2 2 0 0 0-5-5L4 14z"/>',delete:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/>'};
+function icon(name){return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(name==='chevron'?' class="chevron"':'')+'>'+glyphs[name]+'</svg>';}
 function collapse(value){
   app.dataset.collapsed=String(value);
   toggle.setAttribute('aria-expanded',String(!value));
-  const label=value?'Expand sidebar':'Collapse sidebar';
-  toggle.title=label;
-  toggle.setAttribute('aria-label',label);
+  toggle.title=value?'Expand sidebar':'Collapse sidebar';
+  toggle.setAttribute('aria-label',toggle.title);
   files.inert=value;
 }
 collapse(small.matches);
 toggle.addEventListener('click',()=>collapse(app.dataset.collapsed!=='true'));
 small.addEventListener('change',event=>collapse(event.matches));
-document.getElementById('file').addEventListener('click',()=>{
-  if(small.matches)collapse(true);
-  code.focus();
-});
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&small.matches&&app.dataset.collapsed==='false'){
-    collapse(true);
-    toggle.focus();
+  if(event.key==='Escape'&&!dialog.open&&small.matches&&app.dataset.collapsed==='false'){
+    collapse(true);toggle.focus();
   }
 });
-document.querySelector('.workspace').addEventListener('pointerdown',()=>{
-  if(small.matches)collapse(true);
-});
+document.querySelector('.workspace').addEventListener('pointerdown',()=>{if(small.matches)collapse(true);});
 
-function storageError(){
-  saved.textContent='Local saving unavailable';
-  saved.classList.add('save-error');
+function storageError(){saved.textContent='Local saving unavailable';saved.classList.add('save-error');}
+function initial(text=''){return {version:2,next:2,active:'1',target:null,nodes:[{id:'1',parent:null,kind:'file',name:'main.py',text}]};}
+function validState(value){
+  if(!value||value.version!==2||!Array.isArray(value.nodes)||!Number.isSafeInteger(value.next)||value.next<1)return false;
+  const byId=new Map();
+  for(const n of value.nodes){
+    if(!n||typeof n.id!=='string'||!/^[1-9]\d*$/.test(n.id)||Number(n.id)>=value.next||byId.has(n.id)||!['file','folder'].includes(n.kind)||typeof n.name!=='string'||!n.name||(n.kind==='file'&&typeof n.text!=='string'))return false;
+    byId.set(n.id,n);
+  }
+  const names=new Set();
+  for(const n of value.nodes){
+    const key=JSON.stringify([n.parent,n.name.toLowerCase()]);
+    if(names.has(key))return false;
+    names.add(key);
+    const seen=new Set([n.id]);let p=n.parent;
+    while(p!==null){
+      const parent=byId.get(p);
+      if(!parent||parent.kind!=='folder'||seen.has(p))return false;
+      seen.add(p);p=parent.parent;
+    }
+  }
+  return true;
 }
-try{code.value=localStorage.getItem(key)??'';}catch{storageError();}
-
+let state=initial(),storageBlocked=false;
+try{
+  const stored=localStorage.getItem(key);
+  if(stored!==null){
+    const parsed=JSON.parse(stored);
+    if(!validState(parsed))throw Error('Invalid workspace');
+    state=parsed;
+  }else state=initial(localStorage.getItem(legacyKey)??'');
+}catch{storageBlocked=true;storageError();}
+const node=id=>state.nodes.find(n=>n.id===id);
+if(node(state.active)?.kind!=='file')state.active=state.nodes.find(n=>n.kind==='file')?.id??null;
+if(node(state.target)?.kind!=='folder')state.target=null;
+function persist(){
+  if(storageBlocked)return;
+  try{
+    localStorage.setItem(key,JSON.stringify(state));
+    saved.textContent='Saved locally';saved.classList.remove('save-error');
+  }catch{storageError();}
+}
+function children(parent){return state.nodes.filter(n=>n.parent===parent).sort((a,b)=>a.kind===b.kind?a.name.localeCompare(b.name,undefined,{numeric:true}):a.kind==='folder'?-1:1);}
+function pathOf(id){const parts=[];for(let n=node(id);n;n=node(n.parent))parts.unshift(n.name);return parts.join('/');}
+function reveal(id){for(let n=node(id);n;n=node(n.parent))if(n.kind==='folder')n.open=true;}
+function capture(){const n=node(state.active);if(n?.kind==='file')n.text=code.value;}
+function select(id){
+  capture();state.active=id;state.target=node(id).parent;reveal(id);
+  showFile();renderTree();persist();
+  if(small.matches)collapse(true);
+  code.focus();
+}
+function actionButton(name,label,fn){
+  const button=document.createElement('button');button.type='button';button.className='icon';
+  button.title=label;button.setAttribute('aria-label',label);button.innerHTML=icon(name);
+  button.addEventListener('click',fn);return button;
+}
+function renderTree(){
+  const scroll=tree.scrollTop;
+  const fragment=document.createDocumentFragment();
+  function add(parent,depth){
+    for(const n of children(parent)){
+      const row=document.createElement('div');row.className='node-row';row.style.setProperty('--depth',Math.min(depth,7));
+      row.dataset.active=String(n.id===state.active);row.dataset.target=String(n.id===state.target);
+      const main=document.createElement('button');main.type='button';main.className='node-main';main.title=pathOf(n.id);
+      main.dataset.id=n.id;
+      const isFolder=n.kind==='folder';
+      main.innerHTML=(isFolder?icon('chevron'):'<span class="spacer"></span>')+icon(n.kind);
+      const label=document.createElement('span');label.className='node-name';label.textContent=n.name;main.append(label);
+      if(isFolder)main.setAttribute('aria-expanded',String(!!n.open));
+      else if(n.id===state.active)main.setAttribute('aria-current','true');
+      main.addEventListener('click',()=>{
+        if(!isFolder){select(n.id);return;}
+        state.target=n.id;n.open=!n.open;renderTree();persist();
+        Array.from(tree.querySelectorAll('.node-main')).find(b=>b.dataset.id===n.id)?.focus({preventScroll:true});
+      });
+      main.addEventListener('keydown',event=>{
+        if(event.key==='F2'){event.preventDefault();openDialog('rename',n.id);}
+        if(event.key==='Delete'){event.preventDefault();openDialog('delete',n.id);}
+      });
+      const actions=document.createElement('div');actions.className='node-actions';
+      actions.append(actionButton('rename','Rename '+n.name,()=>openDialog('rename',n.id)),actionButton('delete','Delete '+n.name,()=>openDialog('delete',n.id)));
+      row.append(main,actions);fragment.append(row);
+      if(isFolder&&n.open)add(n.id,depth+1);
+    }
+  }
+  add(null,0);
+  if(!state.nodes.length){const message=document.createElement('div');message.className='tree-empty';message.textContent='No files yet';fragment.append(message);}
+  tree.replaceChildren(fragment);tree.scrollTop=scroll;
+  $('destination').textContent=state.target?'New items: '+pathOf(state.target):'Workspace root';
+  $('destination').title=$('destination').textContent;
+}
 let lineCount=1;
 function syncScroll(){gutter.scrollTop=code.scrollTop;}
 function updatePosition(){
   const before=code.value.slice(0,code.selectionEnd).split('\n');
   position.textContent='Ln '+before.length+', Col '+(before.at(-1).length+1);
 }
-function render(){
+function renderEditor(){
   const count=code.value.split('\n').length;
   if(count!==lineCount){
     const fragment=document.createDocumentFragment();
-    for(let i=1;i<=count;i++){
-      const line=document.createElement('span');
-      line.textContent=i;
-      fragment.append(line);
-    }
-    gutter.replaceChildren(fragment);
-    lineCount=count;
+    for(let i=1;i<=count;i++){const line=document.createElement('span');line.textContent=i;fragment.append(line);}
+    gutter.replaceChildren(fragment);lineCount=count;
   }
-  syncScroll();
-  updatePosition();
+  syncScroll();updatePosition();
 }
-function save(){
-  try{
-    localStorage.setItem(key,code.value);
-    saved.textContent='Saved locally';
-    saved.classList.remove('save-error');
-  }catch{storageError();}
+function showFile(){
+  const n=node(state.active);
+  $('editor').hidden=!n;$('empty').hidden=!!n;$('tab').hidden=!n;
+  $('filename').textContent=n?.name??'';$('tab').title=n?pathOf(n.id):'';
+  $('language').textContent=n?(n.name.toLowerCase().endsWith('.py')?'Python':'Plain text'):'';
+  position.hidden=!n;
+  code.setAttribute('aria-label','Source code for '+(n?.name??'file'));
+  code.value=n?.text??'';code.setSelectionRange(0,0);code.scrollTop=0;code.scrollLeft=0;renderEditor();
 }
-code.addEventListener('input',()=>{render();save();});
+code.addEventListener('input',()=>{capture();renderEditor();persist();});
 code.addEventListener('scroll',syncScroll);
 for(const event of ['click','keyup','select'])code.addEventListener(event,updatePosition);
-document.addEventListener('selectionchange',()=>{
-  if(document.activeElement===code)updatePosition();
+document.addEventListener('selectionchange',()=>{if(document.activeElement===code)updatePosition();});
+
+let operation=null;
+function openDialog(kind,id=null){
+  const n=node(id),creating=kind==='file'||kind==='folder',deleting=kind==='delete';
+  operation={kind,id,parent:state.target};
+  $('dialog-title').textContent=creating?'New '+kind:deleting?'Delete '+n.kind:'Rename '+n.kind;
+  $('dialog-description').textContent=creating?'Location: '+(state.target?pathOf(state.target):'Workspace root'):deleting?'Delete '+pathOf(id)+(n.kind==='folder'?' and everything inside it?':'?'):'Current name: '+n.name;
+  $('name-field').hidden=deleting;input.disabled=deleting;input.value=kind==='rename'?n.name:'';
+  input.placeholder=kind==='file'?'example.py':'Name';
+  $('dialog-error').textContent='';
+  $('submit').className=deleting?'destructive':'primary';
+  $('submit').textContent=creating?'Create':deleting?'Delete':'Rename';
+  dialog.showModal();
+  if(deleting)$('cancel').focus();else{input.focus();input.select();}
+}
+function validateName(name,parent,except){
+  if(!name||name==='.'||name==='..'||/[/\\\u0000-\u001f\u007f]/.test(name))return 'Enter a valid name without slashes or control characters.';
+  if(state.nodes.some(n=>n.parent===parent&&n.id!==except&&n.name.toLowerCase()===name.toLowerCase()))return 'An item with this name already exists here.';
+  return '';
+}
+function descendants(id){const ids=new Set([id]);let changed=true;while(changed){changed=false;for(const n of state.nodes)if(ids.has(n.parent)&&!ids.has(n.id)){ids.add(n.id);changed=true;}}return ids;}
+$('file-form').addEventListener('submit',event=>{
+  event.preventDefault();if(!operation)return;
+  const {kind,id,parent}=operation;
+  const n=node(id);const name=input.value.trim();
+  if(kind!=='delete'){
+    const error=validateName(name,kind==='rename'?n.parent:parent,kind==='rename'?id:null);
+    if(error){$('dialog-error').textContent=error;input.focus();return;}
+  }
+  capture();
+  if(kind==='file'||kind==='folder'){
+    const item={id:String(state.next++),parent,kind,name};
+    if(kind==='file'){item.text='';state.active=item.id;state.target=parent;}
+    else{item.open=true;state.target=item.id;}
+    state.nodes.push(item);reveal(item.id);
+  }else if(kind==='rename')n.name=name;
+  else{
+    const ids=descendants(id);
+    if(ids.has(state.target))state.target=n.parent;
+    state.nodes=state.nodes.filter(item=>!ids.has(item.id));
+    if(ids.has(state.active)){state.active=state.nodes.find(item=>item.kind==='file')?.id??null;reveal(state.active);}
+  }
+  dialog.close();operation=null;showFile();renderTree();persist();
+  if(kind==='file'){if(small.matches)collapse(true);code.focus();}
+  else if(!files.inert)$('root').focus();
 });
-render();
+$('cancel').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('close',()=>{operation=null;});
+$('root').addEventListener('click',()=>{state.target=null;renderTree();persist();});
+$('new-file').addEventListener('click',()=>openDialog('file'));
+$('new-folder').addEventListener('click',()=>openDialog('folder'));
+$('empty-create').addEventListener('click',()=>openDialog('file'));
+reveal(state.active);showFile();renderTree();persist();
 </script>
 </body>
 </html>
