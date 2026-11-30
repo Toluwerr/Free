@@ -76,6 +76,15 @@ try {
   await checkBounds(page);
   assert.equal(await activeText(page),'# legacy draft');
   pass('Monaco initialization, layout and legacy draft migration');
+  await page.waitForFunction(()=>analysisCatalog.some(item=>item.name==='print'),null,{timeout:60000});
+  await setText(page,'def greet(name, count=1):\n    return name * count\n');
+  await page.waitForFunction(()=>analysisResults.get(state.active)?.symbols.some(item=>item.name==='greet'),null,{timeout:30000});
+  assert.deepEqual(await page.evaluate(()=>analysisResults.get(state.active).symbols.find(item=>item.name==='greet').parameters),['name','count=1']);
+  await setText(page,'def broken(:\n    pass\n');
+  await page.waitForFunction(()=>monaco.editor.getModelMarkers({owner:'python-syntax',resource:editor.getModel().uri}).length>0,null,{timeout:30000});
+  await setText(page,'# legacy draft');
+  await page.waitForFunction(()=>analysisResults.get(state.active)?.version===editor.getModel().getVersionId()&&monaco.editor.getModelMarkers({owner:'python-syntax',resource:editor.getModel().uri}).length===0,null,{timeout:30000});
+  pass('Real Python parser, symbol analysis, and diagnostic recovery');
   const color=selector=>page.locator(selector).evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
   assert.deepEqual(await color('#run'),{bg:'rgb(255, 255, 255)',fg:'rgb(13, 13, 13)'});
   await page.locator('#run').hover();
@@ -217,7 +226,8 @@ try {
   assert.match(await terminalPage.locator('#output-text').textContent(),/Name:/);
   await terminalPage.locator('#live-input').fill('Ada');
   await terminalPage.locator('#send-input').click();
-  await terminalPage.waitForFunction(()=>document.getElementById('run-state').textContent==='Finished',null,{timeout:30000});
+  await terminalPage.waitForFunction(()=>['Finished','Error','Runtime error','Timed out'].includes(document.getElementById('run-state').textContent),null,{timeout:30000}).catch(async error=>{throw Error('Live input stalled: '+await terminalPage.locator('#run-state').textContent()+'\n'+await terminalPage.locator('#output-text').textContent(),{cause:error});});
+  assert.equal(await terminalPage.locator('#run-state').textContent(),'Finished',await terminalPage.locator('#output-text').textContent());
   assert.match(await terminalPage.locator('#output-text').textContent(),/Hello Ada/);
   pass('Live Python input through worker synchronization');
   await terminalPage.locator('#start-repl').click();
