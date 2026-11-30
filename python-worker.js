@@ -59,9 +59,20 @@ function createInput(buffer){
 }
 const repl="import code, os, sys\nos.chdir(\"/workspace\")\nsys.path.insert(0, \"/workspace\")\nconsole = code.InteractiveConsole()\nmore = False\nwhile True:\n    try:\n        line = input(\"... \" if more else \">>> \")\n    except EOFError:\n        break\n    except KeyboardInterrupt:\n        console.resetbuffer()\n        more = False\n        continue\n    try:\n        more = console.push(line)\n    except SystemExit:\n        break\nsys.stdout.flush()\nsys.stderr.flush()\n";
 const bootstrap="import os, sys, runpy\nfrom pathlib import Path\n__path = __workspace_script\nos.chdir(\"/workspace\")\nsys.argv = [__path]\nsys.path.insert(0, \"/workspace\")\nsys.path.insert(0, str(Path(__path).parent))\ntry:\n    runpy.run_path(__path, run_name=\"__main__\")\nexcept SystemExit as exc:\n    if exc.code not in (None, 0):\n        raise\nfinally:\n    sys.stdout.flush()\n    sys.stderr.flush()\n";
+const debuggerSource="import sys, json, os, runpy, reprlib\nfrom pathlib import Path\n\ndef _workspace_debug_run(path, breakpoint_json, pause):\n    points = {name: set(lines) for name, lines in json.loads(breakpoint_json).items()}\n    command = 2 if not any(points.values()) else 1\n    previous = None\n    previous_depth = 0\n    formatter = reprlib.Repr()\n    formatter.maxstring = 160\n    formatter.maxother = 100\n    formatter.maxlist = 8\n    formatter.maxtuple = 8\n    formatter.maxdict = 8\n    formatter.maxset = 8\n    safe = (str, bytes, int, float, complex, bool, type(None))\n    containers = (list, tuple, dict, set, frozenset)\n    def display(value, depth=0):\n        try:\n            kind = type(value)\n            if kind in safe:\n                return formatter.repr(value)\n            if kind in containers and depth < 2:\n                if kind is dict:\n                    text = \", \".join(display(k, depth+1) + \": \" + display(v, depth+1) for k,v in list(value.items())[:8])\n                    return \"{\" + text + (\", ...\" if len(value)>8 else \"\") + \"}\"\n                if kind is list or kind is tuple:\n                    left, right = (\"[\", \"]\") if kind is list else (\"(\", \")\")\n                    text = \", \".join(display(v, depth+1) for v in value[:8])\n                    return left + text + (\", ...\" if len(value)>8 else \"\") + right\n            return \"<\" + kind.__name__ + \">\"\n        except Exception:\n            return \"<unavailable>\"\n    def frames_for(frame):\n        frames = []\n        while frame:\n            filename = frame.f_code.co_filename\n            if filename.startswith(\"/workspace/\"):\n                values = []\n                for name, value in frame.f_locals.items():\n                    if name.startswith(\"__\"):\n                        continue\n                    values.append({\"name\": name, \"type\": type(value).__name__, \"value\": display(value)})\n                    if len(values) >= 60:\n                        break\n                frames.append({\"path\": filename.removeprefix(\"/workspace/\"), \"line\": frame.f_lineno, \"name\": frame.f_code.co_name, \"locals\": values})\n            frame = frame.f_back\n            if len(frames) >= 20:\n                break\n        return frames\n    def trace(frame, event, arg):\n        nonlocal command, previous, previous_depth\n        filename = frame.f_code.co_filename\n        if not filename.startswith(\"/workspace/\"):\n            return None\n        if event != \"line\":\n            return trace\n        depth = 0\n        parent = frame\n        while parent:\n            if parent.f_code.co_filename.startswith(\"/workspace/\"):\n                depth += 1\n            parent = parent.f_back\n        relative = filename.removeprefix(\"/workspace/\")\n        at_breakpoint = frame.f_lineno in points.get(relative, ())\n        stepping = command == 2 or (command == 3 and depth <= previous_depth) or (command == 4 and depth < previous_depth)\n        if at_breakpoint or stepping:\n            frames = frames_for(frame)\n            previous, previous_depth = frame, depth\n            command = pause(json.dumps({\"frames\": frames}))\n        return trace\n    os.chdir(\"/workspace\")\n    sys.argv = [path]\n    sys.path.insert(0, \"/workspace\")\n    sys.path.insert(0, str(Path(path).parent))\n    try:\n        sys.settrace(trace)\n        runpy.run_path(path, run_name=\"__main__\")\n    except SystemExit as exc:\n        if exc.code not in (None, 0):\n            raise\n    finally:\n        sys.settrace(None)\n        sys.stdout.flush()\n        sys.stderr.flush()\n_workspace_debug_run(__workspace_script, __workspace_breakpoints, __workspace_pause)\n";
+function createDebugPause(buffer){
+  if(!buffer)throw Error("Debugging requires an isolated browser session.");
+  const command=new Int32Array(buffer);
+  return snapshot=>{
+    Atomics.store(command,0,0);
+    send("debug-paused",JSON.parse(snapshot));
+    while(Atomics.load(command,0)===0)Atomics.wait(command,0,0);
+    return Atomics.load(command,0);
+  };
+}
 async function execute(message){
-  const {entries,entry,inputBuffer,mode,base=DEFAULT_BASE,requirements=[]}=message;
-  const script=mode==="script"?checkedPath(entry):null;
+  const {entries,entry,inputBuffer,mode,base=DEFAULT_BASE,requirements=[],debugBuffer,breakpoints={}}=message;
+  const script=mode==="script"||mode==="debug"?checkedPath(entry):null;
   send("phase",{phase:"loading"});
   let py;
   try{
@@ -100,7 +111,11 @@ async function execute(message){
     }
     if(mode!=="packages"){
       send("phase",{phase:"running"});
-      await py.runPythonAsync(mode==="repl"?repl:bootstrap);
+      if(mode==="debug"){
+        py.globals.set("__workspace_breakpoints",JSON.stringify(breakpoints));
+        py.globals.set("__workspace_pause",createDebugPause(debugBuffer));
+        await py.runPythonAsync(debuggerSource);
+      }else await py.runPythonAsync(mode==="repl"?repl:bootstrap);
     }
   }finally{stdout.finish();stderr.finish();}
   return true;

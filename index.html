@@ -181,6 +181,25 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .package-row .icon svg{width:16px;height:16px}
 .package-empty{color:var(--muted);font-size:13px;padding:8px 2px}
 #package-dialog .package-note{font-size:12px;margin:14px 0 0;color:var(--muted)}
+
+.debug-panel{border-bottom:1px solid var(--border);flex:none;min-width:0}
+.debug-panel[hidden],.debug-inspect[hidden]{display:none}
+.debug-toolbar{display:flex;align-items:center;gap:3px;padding:2px 10px;min-width:0}
+.debug-toolbar>span{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.debug-toolbar .icon{width:28px;height:28px}
+.debug-toolbar .icon svg{width:17px;height:17px}
+.debug-inspect{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;padding:4px 10px 8px}
+.debug-column{min-width:0;display:flex;flex-direction:column;gap:4px}
+.debug-label{font-size:11px;color:var(--muted)}
+.debug-list{max-height:clamp(40px,13dvh,110px);overflow:auto;min-width:0}
+.debug-frame,.debug-value{display:block;width:100%;min-width:0;text-align:left;padding:4px 6px;border-radius:6px;font:11px/1.4 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.debug-frame:hover{background:var(--hover)}
+.debug-frame[aria-current=true]{background:var(--selected)}
+.debug-value{color:var(--text)}
+.debug-value span{color:var(--muted)}
+.monaco-editor .workspace-breakpoint::before{content:"";display:block;margin:6px auto;width:10px;height:10px;border-radius:50%;background:#e78282}
+.monaco-editor .workspace-debug-line{background:rgba(226,190,108,.12);border-left:2px solid #e2be6c}
+@media(max-width:640px){.execution-actions{gap:0}.execution-actions>.icon{width:28px}.debug-toolbar{padding:2px 6px}.debug-inspect{padding:2px 6px 4px}.debug-list{max-height:60px}}
 </style>
 </head>
 <body>
@@ -195,9 +214,9 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
     </div>
   </aside>
   <section class="workspace" aria-label="Editor workspace">
-    <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions"><button class="icon" id="packages" type="button" title="Packages" aria-label="Packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></button><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></header>
+    <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions"><button class="icon" id="packages" type="button" title="Packages" aria-label="Packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></button><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="icon" id="debug" type="button" aria-label="Debug Python" title="Debug Python" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m9 6-2-3m8 3 2-3M4 9l4 2m12-2-4 2M3 15h5m8 0h5m-17 6 5-4m11 4-5-4M8 13h8"/></svg></button><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></header>
     <div class="editor" id="editor"><div id="monaco-host" class="monaco-host"></div><div class="editor-loading" id="editor-loading"><div id="editor-message" role="status">Loading Monaco Editor…</div><button class="secondary" id="editor-retry" type="button" hidden>Retry</button></div></div>
-    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title">Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
+    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title">Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><section id="debug-panel" class="debug-panel" aria-label="Debugger" hidden><div class="debug-toolbar"><span id="debug-location">Debugger</span><button class="icon" id="debug-continue" aria-label="Continue" title="Continue" type="button"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg></button><button class="icon" id="debug-into" aria-label="Step into" title="Step into" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 21h14"/></svg></button><button class="icon" id="debug-over" aria-label="Step over" title="Step over" type="button"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3m-5-5 5 5 3-5M6 21h12"/></svg></button><button class="icon" id="debug-out" aria-label="Step out" title="Step out" type="button"><svg viewBox="0 0 24 24"><path d="M12 20V7m-5 5 5-5 5 5M5 3h14"/></svg></button></div><div id="debug-inspect" class="debug-inspect" hidden><div class="debug-column"><span class="debug-label">Call stack</span><div id="debug-frames" class="debug-list"></div></div><div class="debug-column"><span class="debug-label">Variables</span><div id="debug-values" class="debug-list"></div></div></div></section><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
   </section>
 </main>
 <dialog id="file-dialog" aria-labelledby="dialog-title"><form id="file-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="name-field"><label for="node-input">Name</label><input id="node-input" autocomplete="off" spellcheck="false" maxlength="120"></div><div id="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div></form></dialog>
@@ -267,6 +286,52 @@ if(!Array.isArray(state.tabs)){
   if(!state.tabs.includes(state.active))state.active=state.tabs.at(-1)??null;
 }
 const models=new Map(),views=new Map();
+state.breakpoints=Object.fromEntries(Object.entries(state.breakpoints&&typeof state.breakpoints==='object'?state.breakpoints:{}).filter(([id,lines])=>node(id)?.kind==='file'&&Array.isArray(lines)).map(([id,lines])=>[id,[...new Set(lines.filter(line=>Number.isInteger(line)&&line>0&&line<=100000))].sort((a,b)=>a-b)]));
+const breakpointDecorations=new Map();
+let debugLine=null;
+function syncBreakpoints(model){
+  if(!model)return;
+  const id=analysisKey(model);
+  const lines=(state.breakpoints[id]??[]).filter(line=>line<=model.getLineCount());
+  const previous=breakpointDecorations.get(id)??[];
+  breakpointDecorations.set(id,model.deltaDecorations(previous,model.getLanguageId()==='python'?lines.map(line=>({
+    range:new engine.Range(line,1,line,1),
+    options:{glyphMarginClassName:'workspace-breakpoint',glyphMarginHoverMessage:{value:'Breakpoint (F9)'},stickiness:engine.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges}
+  })):[]));
+}
+function saveBreakpointLocations(model){
+  const id=analysisKey(model);
+  const ids=breakpointDecorations.get(id);
+  if(!ids)return;
+  const lines=[...new Set(ids.map(key=>model.getDecorationRange(key)?.startLineNumber).filter(Boolean))].sort((a,b)=>a-b);
+  if(lines.length)state.breakpoints[id]=lines;else delete state.breakpoints[id];
+}
+function toggleBreakpoint(line){
+  const model=editor?.getModel();
+  if(running?.mode==='debug'||!model||model.getLanguageId()!=='python'||line<1||line>model.getLineCount())return;
+  const id=analysisKey(model);
+  const lines=new Set(state.breakpoints[id]??[]);
+  if(lines.has(line))lines.delete(line);else lines.add(line);
+  if(lines.size)state.breakpoints[id]=[...lines].sort((a,b)=>a-b);else delete state.breakpoints[id];
+  syncBreakpoints(model);persist();
+}
+function snapshotBreakpoints(){
+  for(const model of models.values())if(model.getLanguageId()==='python')saveBreakpointLocations(model);
+  return Object.fromEntries(Object.entries(state.breakpoints).filter(([id,lines])=>node(id)?.kind==='file'&&languageFor(node(id).name)==='python'&&lines.length).map(([id,lines])=>[pathOf(id),lines]));
+}
+function clearDebugLine(){debugLine?.clear();debugLine=null;}
+function revealDebugFrame(frame){
+  clearDebugLine();
+  if(!frame)return;
+  const file=state.nodes.find(n=>n.kind==='file'&&pathOf(n.id)===frame.path);
+  if(!file)return;
+  select(file.id,false);
+  const model=editor.getModel();
+  const line=Math.max(1,Math.min(model.getLineCount(),frame.line));
+  debugLine=editor.createDecorationsCollection([{range:new engine.Range(line,1,line,1),options:{isWholeLine:true,className:'workspace-debug-line'}}]);
+  editor.revealLineInCenter(line);
+}
+
 function parseRequirement(value){
   const match=String(value??'').trim().match(/^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:\s*==\s*([A-Za-z0-9][A-Za-z0-9.+!-]*))?$/);
   if(!match)return null;
@@ -508,9 +573,10 @@ function modelFor(n){
     models.set(n.id,model);
     model.onDidChangeContent(()=>{
       const current=node(n.id);
-      if(current){current.text=model.getValue();persist();scheduleAnalysis(model);}
+      if(current){current.text=model.getValue();if(model.getLanguageId()==='python')saveBreakpointLocations(model);persist();scheduleAnalysis(model);}
     });
-  }else if(model.getLanguageId()!==language)engine.editor.setModelLanguage(model,language);
+    syncBreakpoints(model);
+  }else if(model.getLanguageId()!==language){engine.editor.setModelLanguage(model,language);syncBreakpoints(model);}
   return model;
 }
 function rememberView(){
@@ -521,7 +587,7 @@ function rememberView(){
 function disposeDocument(id){
   const model=models.get(id);
   if(model){if(editor?.getModel()===model)editor.setModel(null);model.dispose();models.delete(id);}
-  views.delete(id);clearAnalysis(id);
+  views.delete(id);clearAnalysis(id);breakpointDecorations.delete(id);delete state.breakpoints[id];
 }
 function syncScroll(){editor?.layout();}
 function focusEditor(){editor?.focus();}
@@ -587,7 +653,7 @@ function mountMonaco(attempt){
       model:null,theme:'workspace-black',automaticLayout:true,
       fontFamily:'ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace',
       fontSize:15,lineHeight:24,fontLigatures:false,
-      minimap:{enabled:false},glyphMargin:false,folding:true,
+      minimap:{enabled:false},glyphMargin:true,folding:true,
       lineNumbers:'on',lineNumbersMinChars:3,lineDecorationsWidth:12,
       scrollBeyondLastLine:false,padding:{top:16,bottom:16},
       renderLineHighlight:'line',renderWhitespace:'selection',roundedSelection:true,
@@ -603,6 +669,8 @@ function mountMonaco(attempt){
     });
     registerPythonIntelligence();
     editor.onDidChangeCursorPosition(updatePosition);
+    editor.onMouseDown(event=>{if(event.target.type===engine.editor.MouseTargetType.GUTTER_GLYPH_MARGIN&&event.target.position)toggleBreakpoint(event.target.position.lineNumber);});
+    editor.addAction({id:'workspace-toggle-breakpoint',label:'Toggle breakpoint',keybindings:[engine.KeyCode.F9],run:()=>{const p=editor.getPosition();if(p)toggleBreakpoint(p.lineNumber);}});
     editor.addCommand(engine.KeyMod.CtrlCmd|engine.KeyCode.Enter,()=>{if(!running&&!dialog.open&&!packageDialog.open)startRun();});
     showFile();clearTimeout(loadTimer);loadState='ready';loading.hidden=true;retry.hidden=true;renderRunControls();
   }catch(error){
@@ -640,6 +708,7 @@ retry.addEventListener('click',loadMonaco);
 
 let operation=null;
 function openDialog(kind,id=null){
+  if(running?.mode==='debug')return;
   const n=node(id),creating=kind==='file'||kind==='folder',deleting=kind==='delete';
   operation={kind,id,parent:state.target};
   $('dialog-title').textContent=creating?'New '+kind:deleting?'Delete '+n.kind:'Rename '+n.kind;
@@ -813,6 +882,41 @@ function setOutputVisible(visible){
   outputToggle.setAttribute('aria-label',outputToggle.title);
   requestAnimationFrame(syncScroll);
 }
+const debugButton=$('debug'),debugPanel=$('debug-panel'),debugInspect=$('debug-inspect'),debugFrames=$('debug-frames'),debugValues=$('debug-values');
+const debugControls=[['debug-continue',1],['debug-into',2],['debug-over',3],['debug-out',4]];
+debugButton.addEventListener('click',()=>startRun('debug'));
+for(const [id,command] of debugControls)$(id).addEventListener('click',()=>{
+  const run=running;
+  if(run?.mode!=='debug'||!run.paused||!run.debugBuffer)return;
+  run.paused=false;run.frames=[];clearDebugLine();renderDebugger();
+  runStatus.textContent='Running';
+  const signal=new Int32Array(run.debugBuffer);
+  Atomics.store(signal,0,command);Atomics.notify(signal,0,1);
+});
+function renderDebugger(){
+  const run=running;
+  const active=run?.mode==='debug';
+  debugButton.disabled=!!run||!liveAvailable||loadState!=='ready'||!pythonFile();
+  debugButton.title=liveAvailable?'Debug Python':'Debugging requires browser isolation';
+  debugPanel.hidden=!active;
+  debugInspect.hidden=!active||!run.paused;
+  for(const [id] of debugControls)$(id).disabled=!active||!run.paused;
+  $('debug-location').textContent=active&&run.paused?(run.frames[run.frameIndex]?.path??'Paused')+':'+(run.frames[run.frameIndex]?.line??''):'Debugger';
+  debugFrames.replaceChildren();debugValues.replaceChildren();
+  if(!active||!run.paused)return;
+  run.frames.forEach((frame,index)=>{
+    const button=document.createElement('button');button.type='button';button.className='debug-frame';
+    button.setAttribute('aria-current',String(index===run.frameIndex));
+    button.textContent=frame.name+' · '+frame.path+':'+frame.line;
+    button.addEventListener('click',()=>{run.frameIndex=index;revealDebugFrame(frame);renderDebugger();});debugFrames.append(button);
+  });
+  for(const item of run.frames[run.frameIndex]?.locals??[]){
+    const row=document.createElement('div');row.className='debug-value';
+    const name=document.createElement('span');name.textContent=item.name+' ('+item.type+') = ';
+    row.append(name,document.createTextNode(item.value));debugValues.append(row);
+  }
+  if(!debugValues.childElementCount)debugValues.textContent='No local variables';
+}
 function renderRunControls(){
   const busy=!!running;
   runButton.dataset.running=String(busy);
@@ -822,7 +926,9 @@ function renderRunControls(){
   runButton.title=busy?'Stop Python':'Run Python (Ctrl+Enter)';
   runButton.setAttribute('aria-label',busy?'Stop Python':'Run Python');
   replButton.disabled=busy||loadState!=='ready';
-  renderPackages();
+  renderPackages();renderDebugger();
+  editor?.updateOptions({readOnly:running?.mode==='debug'});
+  $('new-file').disabled=$('new-folder').disabled=$('empty-create').disabled=running?.mode==='debug';
 }
 function appendOutput(text,kind='notice'){
   const follow=outputText.scrollHeight-outputText.scrollTop-outputText.clientHeight<24;
@@ -836,7 +942,7 @@ function workspaceSnapshot(){
 function finishRun(run,status,detail,kind='notice'){
   if(running!==run)return;
   running=null;
-  showInput(false);
+  clearDebugLine();showInput(false);
   clearTimeout(run.loadTimer);
   run.worker?.terminate();
   runStatus.textContent=status;
@@ -848,18 +954,18 @@ function stopRun(){
   if(running)finishRun(running,'Stopped','Program stopped.');
 }
 function startRun(mode='script',requirements=state.packages){
-  if(running||loadState!=='ready'||(mode==='script'&&!pythonFile()))return;
-  const entry=mode==='script'?pathOf(state.active):null;
+  if(running||loadState!=='ready'||((mode==='script'||mode==='debug')&&!pythonFile())||(mode==='debug'&&!liveAvailable))return;
+  const entry=mode==='script'||mode==='debug'?pathOf(state.active):null;
   const entries=workspaceSnapshot();
   persist();
   outputText.replaceChildren();
   setOutputVisible(true);
   runStatus.textContent='Loading Python…';
-  appendOutput(mode==='packages'?'› Install '+requirements.join(', ')+'\n\n':mode==='repl'?'› python\n\n':'› python '+entry+'\n\n');
+  appendOutput(mode==='packages'?'› Install '+requirements.join(', ')+'\n\n':mode==='repl'?'› python\n\n':(mode==='debug'?'› debug ':'› python ')+entry+'\n\n');
   if(analysisWorker){const previous=analysisWorker;analysisWorker=null;previous.terminate();}
   for(const timer of analysisTimers.values())clearTimeout(timer);
   analysisTimers.clear();analysisSent.clear();
-  const run={worker:null,loadTimer:null,started:null,waiting:false,buffer:liveAvailable?new SharedArrayBuffer(8+65536):null,attempt:0,failures:[],mode,entry,entries,requirements:[...requirements]};
+  const run={worker:null,loadTimer:null,started:null,waiting:false,buffer:liveAvailable?new SharedArrayBuffer(8+65536):null,attempt:0,failures:[],mode,entry,entries,requirements:[...requirements],debugBuffer:mode==='debug'?new SharedArrayBuffer(4):null,breakpoints:mode==='debug'?snapshotBreakpoints():{},paused:false,frames:[],frameIndex:0};
   running=run;renderRunControls();
   launchRuntime(run);
 }
@@ -887,7 +993,7 @@ function launchRuntime(run){
   }
   try{
     const url=new URL('python-worker.js',document.baseURI);
-    url.searchParams.set('v','0.28.3-3');
+    url.searchParams.set('v','0.28.3-4');
     worker=new Worker(url);
     run.worker=worker;
   }catch(error){
@@ -903,6 +1009,9 @@ function launchRuntime(run){
       run.loadTimer=setTimeout(()=>finishRun(run,'Error','Package installation timed out.','stderr'),180000);
     }else if(data.type==='phase'&&data.phase==='running'){
       clearTimeout(run.loadTimer);run.started=performance.now();runStatus.textContent='Running';
+    }else if(data.type==='debug-paused'&&run.mode==='debug'){
+      run.paused=true;run.frames=Array.isArray(data.frames)?data.frames:[];run.frameIndex=0;
+      runStatus.textContent='Paused';setOutputVisible(true);revealDebugFrame(run.frames[0]);renderDebugger();
     }else if(data.type==='input-request'&&run.buffer){
       run.waiting=true;runStatus.textContent='Waiting for input';setOutputVisible(true);showInput(true);
     }else if(data.type==='stdout'||data.type==='stderr'||data.type==='notice'){
@@ -920,7 +1029,7 @@ function launchRuntime(run){
     failed([event.message,event.filename].filter(Boolean).join(' — ')||'Worker failed to load');
   };
   worker.onmessageerror=()=>failed('Could not read a message from the Python runtime');
-  try{worker.postMessage({type:'run',entry:run.entry,entries:run.entries,inputBuffer:run.buffer,mode:run.mode,base:target.base,requirements:run.requirements});}
+  try{worker.postMessage({type:'run',entry:run.entry,entries:run.entries,inputBuffer:run.buffer,mode:run.mode,base:target.base,requirements:run.requirements,debugBuffer:run.debugBuffer,breakpoints:run.breakpoints});}
   catch(error){failed(error.message);}
 }
 runButton.addEventListener('click',()=>running?stopRun():startRun());

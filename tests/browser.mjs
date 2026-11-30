@@ -59,7 +59,7 @@ try {
     // Monaco 0.52.2 can reject canceled work during model switching/disposal.
     // https://github.com/microsoft/monaco-editor/issues/4859
     // https://github.com/microsoft/monaco-editor/issues/5135
-    const exactCancellation=error.message==='Canceled'&&(error.name==='Canceled'||/^Canceled: Canceled(?:\r?\n|$)/.test(stack));
+    const exactCancellation=(error.message==='Canceled'&&(error.name==='Canceled'||/^Canceled: Canceled(?:\r?\n|$)/.test(stack)))||/^Unhandled Promise Rejection: Canceled: Canceled(?:\r?\n|$)/.test(stack);
     const monacoOrigin=/https:\/\/cdn\.jsdelivr\.net\/npm\/monaco-editor@0\.52\.2\/min\/vs\//.test(stack);
     if(exactCancellation&&monacoOrigin){
       monacoCancellations.push(stack);
@@ -172,6 +172,31 @@ try {
   assert.match(await page.locator('#package-list').textContent(),/No packages installed/);
   await page.locator('#package-close').click();
   pass('Real package installation, restored dependency, import and removal');
+  await setText(page,'def add(n):\n    value = n + 1\n    return value\nx = 40\nresult = add(x)\nprint(result)\n');
+  await page.evaluate(()=>{editor.focus();editor.setPosition({lineNumber:5,column:1});});
+  await page.keyboard.press('F9');
+  await page.waitForFunction(()=>state.breakpoints[state.active]?.includes(5));
+  await page.locator('#debug').click();
+  await page.waitForFunction(()=>running?.paused&&running.frames[0]?.line===5,null,{timeout:135000});
+  assert.match(await page.locator('#debug-values').textContent(),/x \(int\) = 40/);
+  await page.locator('#debug-into').click();
+  await page.waitForFunction(()=>running?.paused&&running.frames[0]?.line===2,null,{timeout:30000});
+  assert.match(await page.locator('#debug-values').textContent(),/n \(int\) = 40/);
+  await page.locator('#debug-over').click();
+  await page.waitForFunction(()=>running?.paused&&running.frames[0]?.line===3,null,{timeout:30000});
+  assert.match(await page.locator('#debug-values').textContent(),/value \(int\) = 41/);
+  await page.locator('#debug-frames button').nth(1).click();
+  assert.match(await page.locator('#debug-values').textContent(),/x \(int\) = 40/);
+  await page.locator('#debug-out').click();
+  await page.waitForFunction(()=>running?.paused&&running.frames[0]?.line===6,null,{timeout:30000});
+  await page.locator('#debug-continue').click();
+  await page.waitForFunction(()=>!running,null,{timeout:30000});
+  assert.equal(await page.locator('#run-state').textContent(),'Finished',await page.locator('#output-text').textContent());
+  assert.match(await page.locator('#output-text').textContent(),/41/);
+  assert.ok(await page.locator('#debug-panel').isHidden());
+  await page.evaluate(()=>toggleBreakpoint(5));
+  pass('Real Python breakpoint, step into/over/out, variables and call stack');
+
 
 
   await setText(page,'while True:\n    pass\n');
@@ -225,17 +250,19 @@ try {
   pass('Mobile-sized layout and sidebar interaction (Chromium emulation)');
   await mobile.close();
 
-  const retryPage=await browser.newPage({viewport:{width:1024,height:768}});
-  await retryPage.route('**/vs/loader.js',route=>route.abort());
+  const retryContext=await browser.newContext({viewport:{width:1024,height:768},serviceWorkers:'block'});
+  await retryContext.addInitScript(()=>sessionStorage.setItem('python-workspace.isolation.v3','attempted'));
+  const retryPage=await retryContext.newPage();
+  await retryContext.route('**/vs/loader.js',route=>route.abort());
   await retryPage.goto(base,{waitUntil:'domcontentloaded'});
   await retryPage.locator('#editor-retry').waitFor({state:'visible',timeout:35000});
   assert.ok(await retryPage.locator('#run').isDisabled());
-  await retryPage.unroute('**/vs/loader.js');
+  await retryContext.unroute('**/vs/loader.js');
   await retryPage.locator('#editor-retry').click();
   await retryPage.waitForFunction(()=>typeof loadState!=='undefined'&&loadState==='ready',null,{timeout:45000});
   await checkBounds(retryPage);
   pass('Editor CDN failure and retry recovery');
-  await retryPage.close();
+  await retryContext.close();
 
   const terminalContext=await browser.newContext({viewport:{width:1280,height:800}});
   const terminalPage=await terminalContext.newPage();
