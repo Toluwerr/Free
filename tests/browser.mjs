@@ -53,7 +53,22 @@ try {
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:1280,height:800}});
   const errors=[];
-  page.on('pageerror',error=>errors.push(error.message));
+  const monacoCancellations=[];
+  page.on('pageerror',error=>{
+    const stack=String(error.stack??'');
+    // Monaco 0.52.2 can reject canceled work during model switching/disposal.
+    // https://github.com/microsoft/monaco-editor/issues/4859
+    // https://github.com/microsoft/monaco-editor/issues/5135
+    const exactCancellation=error.message==='Canceled'&&(error.name==='Canceled'||/^Canceled: Canceled(?:\r?\n|$)/.test(stack));
+    const monacoOrigin=/https:\/\/cdn\.jsdelivr\.net\/npm\/monaco-editor@0\.52\.2\/min\/vs\//.test(stack);
+    if(exactCancellation&&monacoOrigin){
+      monacoCancellations.push(stack);
+      console.log('Known Monaco cancellation (nonfatal): '+stack);
+    }else{
+      errors.push({name:error.name,message:error.message,stack});
+      console.error('Unexpected page error: '+stack);
+    }
+  });
   await page.addInitScript(()=>{
     if(!localStorage.getItem('python-workspace.files.v2'))localStorage.setItem('python-workspace.main.py.v1','# legacy draft');
   });
@@ -142,8 +157,6 @@ try {
   assert.equal(await activeText(page),'print("restarted")\n');
   pass('Duplicate rejection, rename, recursive deletion, close and reopen');
 
-  assert.deepEqual(errors,[]);
-  pass('No uncaught application exceptions on desktop');
   await page.close();
 
   const mobile=await browser.newContext({...devices['iPhone 13']});
@@ -169,6 +182,9 @@ try {
   await checkBounds(retryPage);
   pass('Editor CDN failure and retry recovery');
   await retryPage.close();
+  assert.deepEqual(errors,[]);
+  pass('No unexpected desktop page errors');
+  console.log('Known upstream Monaco cancellation count: '+monacoCancellations.length);
   console.log('Completed '+checks.length+' browser regression checks.');
 } finally {
   await browser?.close();
