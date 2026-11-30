@@ -6,224 +6,248 @@
 <meta name="theme-color" content="#000000">
 <title>Python Workspace</title>
 <style>
-:root{color-scheme:dark;--canvas:#000;--surface:#212121;--hover:#1a1a1a;--selected:#292929;--pressed:#303030;--text:#fff;--muted:#b8b8b8;--border:rgba(255,255,255,.15);--accent:#91b4e7;--sidebar:248px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+
+:root{
+  color-scheme:dark;
+  --canvas:#000;--surface:#212121;--hover:#1a1a1a;--selected:#292929;--pressed:#303030;
+  --text:#fff;--muted:#b8b8b8;--border:rgba(255,255,255,.15);--accent:#91b4e7;
+  --sidebar:248px;--rail:48px;--control:36px;--compact:10px;--group:16px;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
-:where(button:not(.monaco-host button),textarea:not(.monaco-host textarea),input:not(.monaco-host input)){font:inherit}
+:where(button:not(.monaco-host button),textarea:not(.monaco-host textarea),input:not(.monaco-host input),select:not(.monaco-host select)){font:inherit}
 :where(button:not(.monaco-host button)){color:inherit;cursor:pointer;border:0;background:none}
-:where(button:not(.monaco-host button),textarea:not(.monaco-host textarea),input:not(.monaco-host input)):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+:where(button:not(.monaco-host button),textarea:not(.monaco-host textarea),input:not(.monaco-host input),select:not(.monaco-host select)):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+:where(button:not(.monaco-host button)):disabled{cursor:default;opacity:.48}
 :where(svg:not(.monaco-host svg)){width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-.app{height:100vh;height:100dvh;display:flex;overflow:hidden;padding:8px;gap:8px}
-.sidebar{width:var(--sidebar);flex:none;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border-radius:16px;transition:width 180ms ease}
-.app[data-collapsed=true] .sidebar{width:48px}
-.side-top{height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 8px;white-space:nowrap}
-.icon{height:32px;width:32px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--muted);transition:background 140ms,color 140ms}
+.icon{height:var(--control);width:var(--control);flex:none;display:grid;place-items:center;border-radius:var(--compact);color:var(--muted);transition:background 150ms,color 150ms}
+.icon svg{width:18px;height:18px}
 .icon:not(:disabled):hover{background:var(--pressed);color:var(--text)}
 .icon:not(:disabled):active{background:#393939;color:var(--text)}
-.side-title{font-weight:600;transition:opacity 140ms,visibility 140ms}
-.side-content{min-width:232px;padding:8px;opacity:1;visibility:visible;transition:opacity 140ms,visibility 140ms}
-.app[data-collapsed=true] .side-content,.app[data-collapsed=true] .side-title{opacity:0;visibility:hidden}
-.section-label{margin:0 8px 8px;color:var(--muted);font-size:12px;font-weight:500;letter-spacing:.02em}
-.file{display:flex;width:100%;align-items:center;gap:10px;text-align:left;min-height:40px;padding:0 10px;border-radius:10px;background:var(--selected);position:relative}
-.file::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:var(--accent);border-radius:2px}
-.file:hover{background:var(--pressed)}
-.file svg{width:18px;height:18px;color:var(--muted)}
-.workspace{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
-.workspace-header{height:56px;display:flex;align-items:center;padding:0 16px;flex:none;border-bottom:1px solid var(--border);gap:12px}
-.tab{display:flex;align-items:center;gap:8px;min-width:0;height:36px;padding:0 12px;background:var(--hover);border-radius:10px;font-weight:500}
-.tab svg{width:18px;height:18px;color:var(--muted)}
-.tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-
-
-
-.status{min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 16px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;flex:none}
-.status-right{display:flex;align-items:center;gap:16px;white-space:nowrap}
-.save-error{color:#e7acac}
-.status-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:640px){
-  .app{padding:4px;gap:4px}
-  .sidebar{width:48px;border-radius:12px}
-  .app:not([data-collapsed=true]) .sidebar{position:absolute;z-index:2;top:4px;bottom:4px;left:4px;width:min(var(--sidebar),calc(100vw - 8px));box-shadow:0 0 0 1px var(--border)}
-  .app:not([data-collapsed=true]) .workspace{margin-left:52px}
-  .workspace-header{padding:0 8px}
-  .status{padding:4px 8px;gap:8px}
-  .status-right{gap:8px}
-
-
-}
-
-.side-content{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
-.explorer-head{display:flex;align-items:center;justify-content:space-between;padding:0 0 8px 4px;gap:4px}
-.explorer-head .section-label{margin:0}
-.explorer-actions{display:flex;gap:2px}
-.explorer-actions .icon,.node-actions .icon{width:28px;height:28px;border-radius:8px}
-.explorer-actions svg,.node-actions svg{width:17px;height:17px}
-.root-button{padding:6px 4px;border-radius:6px;text-align:left}
-.root-button:hover{background:var(--pressed);color:white}
-.destination{font-size:11px;color:var(--muted);margin:0 4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tree{overflow:auto;flex:1;min-height:0;scrollbar-width:thin}
-.node-row{display:flex;align-items:center;gap:2px;border-radius:10px;position:relative;min-width:0}
-.node-row:hover{background:var(--hover)}
-.node-row[data-active=true]{background:var(--selected)}
-.node-row[data-active=true]:hover{background:var(--pressed)}
-.node-row[data-target=true]:not([data-active=true]){background:var(--hover)}
-.node-row[data-active=true]::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--accent);border-radius:2px}
-.node-main{display:flex;align-items:center;gap:6px;flex:1;min-width:0;min-height:36px;text-align:left;padding:0 4px 0 calc(4px + var(--depth)*12px)}
-.node-main svg{width:17px;height:17px;color:var(--muted)}
-.node-main .chevron{width:12px;height:12px;transition:transform 160ms ease}
-.node-main[aria-expanded=true] .chevron{transform:rotate(90deg)}
-.node-main .spacer{width:12px;flex:none}
-.node-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.node-actions{display:flex;align-items:center;padding-right:2px;opacity:0;transition:opacity 140ms}
-.node-row:hover .node-actions,.node-row:focus-within .node-actions{opacity:1}
-@media(hover:none){.node-actions{opacity:1}}
-@media(max-width:640px){.node-actions{opacity:1}}
-.tree-empty{color:var(--muted);padding:12px 8px;font-size:13px}
-.editor[hidden],.tab[hidden],.empty-editor[hidden],#name-field[hidden]{display:none}
-.empty-editor{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
-.empty-editor h2{font-size:18px;font-weight:500;margin:0}
-.empty-editor p{color:var(--muted);margin:0;max-width:260px}
-.primary,.secondary,.destructive{border-radius:10px;padding:9px 14px;min-height:36px;font-weight:500;transition:background 140ms}
+.primary,.secondary,.destructive{display:inline-flex;justify-content:center;align-items:center;gap:8px;border-radius:var(--compact);padding:0 16px;min-height:40px;font-weight:500;white-space:nowrap;transition:background 150ms,color 150ms}
 .primary{background:white;color:#0d0d0d}
 .primary:not(:disabled):hover{background:#e6e6e6;color:#0d0d0d}
 .primary:not(:disabled):active{background:#d2d2d2;color:#0d0d0d}
-.secondary{background:var(--selected)}
+.secondary{background:var(--selected);color:var(--text)}
 .secondary:not(:disabled):hover{background:var(--pressed);color:var(--text)}
 .secondary:not(:disabled):active{background:#393939}
 .destructive{background:#773a3a;color:white}
 .destructive:not(:disabled):hover{background:#914747;color:white}
 .destructive:not(:disabled):active{background:#a45050;color:white}
-dialog{width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:20px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text)}
-dialog::backdrop{background:rgba(0,0,0,.65)}
-dialog h2{font-size:18px;font-weight:600;margin:0 0 12px}
-dialog p{font-size:14px;color:var(--muted);line-height:1.5;margin:0 0 16px;overflow-wrap:anywhere}
-dialog label{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}
-dialog input{font:inherit;width:100%;min-height:40px;border:1px solid var(--border);border-radius:10px;background:var(--hover);color:white;padding:10px 12px;outline:none}
-dialog input:focus{border-color:var(--accent)}
-dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
-#dialog-error{color:#e7acac;font-size:12px;margin-top:8px;min-height:16px}
 
-.workspace-header{padding:0 8px;gap:0}
-.tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;min-width:0;width:100%;scrollbar-width:none}
+.app{height:100vh;height:100dvh;display:flex;overflow:hidden;padding:8px;gap:8px;position:relative}
+.sidebar{width:var(--sidebar);flex:none;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border-radius:var(--group);transition:width 180ms ease}
+.app[data-collapsed=true] .sidebar{width:var(--rail)}
+.side-top{height:60px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px;white-space:nowrap}
+.side-top .icon{width:32px;height:36px}
+.side-title{font-size:15px;font-weight:600;letter-spacing:-.02em;transition:opacity 150ms,visibility 150ms}
+.side-content{display:flex;flex-direction:column;flex:1;min-width:232px;min-height:0;overflow:hidden;padding:8px 8px 0;opacity:1;visibility:visible;transition:opacity 140ms,visibility 140ms}
+.app[data-collapsed=true] .side-top{padding:0 8px;gap:0}
+.app[data-collapsed=true] .side-content,.app[data-collapsed=true] .side-title{opacity:0;visibility:hidden}
+.explorer-head{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px;gap:4px}
+.section-label{margin:0;color:var(--text);font-size:14px;font-weight:600;letter-spacing:-.01em}
+.root-button{padding:6px 8px;border-radius:var(--compact);text-align:left}
+.root-button:hover{background:var(--pressed);color:var(--text)}
+.explorer-actions{display:flex;gap:4px}
+.explorer-actions .icon,.node-actions .icon{width:28px;height:28px}
+.explorer-actions svg,.node-actions svg{width:17px;height:17px}
+.destination{font-size:12px;color:var(--muted);margin:0 12px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.tree{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:#474747 transparent;display:flex;flex-direction:column;gap:2px}
+.node-row{display:flex;align-items:center;gap:2px;min-width:0;flex:none;border-radius:var(--compact);position:relative;transition:background 150ms}
+.node-row:hover{background:var(--hover)}
+.node-row[data-active=true]{background:var(--selected)}
+.node-row[data-active=true]:hover{background:var(--pressed)}
+.node-row[data-target=true]:not([data-active=true]){background:var(--hover)}
+.node-row[data-active=true]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:var(--accent);border-radius:2px;pointer-events:none}
+.node-main{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:38px;text-align:left;padding:0 4px 0 calc(8px + var(--depth)*8px);border-radius:var(--compact);color:var(--muted)}
+.node-main svg{width:18px;height:18px;flex:none}
+.node-main .chevron{width:12px;height:12px;transition:transform 160ms ease}
+.node-main[aria-expanded=true] .chevron{transform:rotate(90deg)}
+.node-main .spacer{width:12px;flex:none}
+.node-row[data-active=true] .node-main{color:var(--text);font-weight:500}
+.node-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node-actions{display:flex;align-items:center;gap:0;padding-right:4px;opacity:0;pointer-events:none;transition:opacity 140ms}
+.node-row:hover .node-actions,.node-row:focus-within .node-actions{opacity:1;pointer-events:auto}
+.tree-empty{color:var(--muted);padding:16px 12px;font-size:13px}
+.sidebar-bottom{margin-top:auto;padding:8px;flex:none}
+.settings-button{display:flex;align-items:center;gap:12px;height:40px;width:100%;min-width:0;border-radius:var(--compact);padding:0 12px;text-align:left;color:var(--muted);transition:background 150ms,color 150ms;white-space:nowrap}
+.settings-button svg{width:18px;height:18px}
+.settings-button:hover{background:var(--pressed);color:var(--text)}
+.settings-button:active{background:#393939;color:var(--text)}
+.app[data-collapsed=true] .settings-button{width:32px;padding:0;justify-content:center}
+.app[data-collapsed=true] .settings-button span{display:none}
+
+.workspace{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.workspace-header{height:60px;display:flex;align-items:center;padding:0 8px 0 4px;flex:none;gap:12px;border-bottom:1px solid var(--border)}
+.tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.doc-tab{display:flex;align-items:center;flex:none;max-width:210px;height:36px;border-radius:10px;background:transparent;transition:background 140ms;color:var(--muted)}
+.doc-tab{display:flex;align-items:center;flex:none;max-width:220px;height:40px;border-radius:var(--compact);background:transparent;transition:background 150ms,color 150ms;color:var(--muted)}
 .doc-tab:hover{background:var(--hover)}
 .doc-tab[data-active=true]{background:var(--selected);color:var(--text)}
 .doc-tab[data-active=true]:hover{background:var(--pressed)}
-.doc-open{display:flex;align-items:center;gap:8px;min-width:0;flex:1;height:36px;padding:0 4px 0 10px;text-align:left;border-radius:10px}
-.doc-open svg{width:16px;height:16px;color:var(--muted)}
+.doc-open{display:flex;align-items:center;gap:8px;min-width:0;flex:1;height:40px;padding:0 4px 0 12px;text-align:left;border-radius:var(--compact)}
+.doc-open svg{width:18px;height:18px;color:var(--muted)}
+.doc-tab[data-active=true] .doc-open{font-weight:500}
+.doc-tab[data-active=true] .doc-open svg{color:var(--text)}
 .doc-open span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.doc-close{width:26px;height:26px;margin-right:4px;border-radius:8px}
-.doc-close svg{width:14px;height:14px}
-
-
-
-
-
-@media(max-width:640px){.doc-tab{max-width:170px}}
-
-.workspace-header{gap:8px}
-.tabs{flex:1;min-width:0;width:auto}
-.execution-actions{display:flex;align-items:center;gap:6px;flex:none}
-.run-button{height:34px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:600;background:white;color:#0d0d0d;transition:background 140ms}
+.doc-close{width:28px;height:28px;margin-right:4px}
+.doc-close svg{width:16px;height:16px}
+.execution-actions{display:flex;align-items:center;gap:8px;flex:none}
+.tool-group{display:flex;align-items:center;gap:2px;padding:2px;background:var(--hover);border-radius:var(--compact)}
+.tool-group .icon{width:34px;height:34px}
+.tool-group .icon[aria-expanded=true],.tool-group .icon[aria-pressed=true]{background:var(--selected);color:var(--text)}
+.run-button{height:38px;min-width:76px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-radius:var(--compact);font-size:14px;font-weight:600;background:white;color:#0d0d0d;transition:background 150ms,color 150ms}
 .run-button:not(:disabled):hover{background:#e6e6e6;color:#0d0d0d}
 .run-button:not(:disabled):active{background:#d2d2d2;color:#0d0d0d}
 .run-button[data-running=true]{background:var(--selected);color:var(--text)}
 .run-button[data-running=true]:not(:disabled):hover{background:var(--pressed);color:var(--text)}
 .run-button[data-running=true]:not(:disabled):active{background:#393939;color:var(--text)}
-.run-button:disabled{opacity:.4;cursor:default}
 .run-button svg{width:16px;height:16px;stroke-width:1.8}
-.output-panel{flex:none;height:clamp(160px,33vh,340px);min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--border);background:#080808;overflow:hidden}
+.editor{position:relative;flex:1 1 0%;min-width:0;min-height:0;display:flex;overflow:hidden}
+.monaco-host{position:absolute;inset:0;min-width:0;min-height:0}
+.monaco-host textarea:focus-visible{outline:none}
+.editor[hidden],.empty-editor[hidden],#name-field[hidden]{display:none}
+.empty-editor{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
+.empty-editor h2{font-size:22px;font-weight:600;letter-spacing:-.03em;margin:0}
+.empty-editor p{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 4px;max-width:300px}
+.editor-loading{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:var(--canvas);color:var(--muted);text-align:center}
+.editor-loading[hidden],#editor-retry[hidden]{display:none}
+.status{min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 12px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;flex:none}
+.status-right{display:flex;align-items:center;gap:12px;min-width:0;white-space:nowrap}
+.status-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.save-error{color:#e7acac}
+.analysis-status{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.analysis-status:empty{display:none}
+
+.output-panel{flex:none;height:clamp(176px,35dvh,340px);min-height:0;display:flex;flex-direction:column;margin:0 8px 8px 4px;background:var(--surface);border-radius:var(--group);overflow:hidden;padding:4px 8px 8px}
 .output-panel[hidden]{display:none}
-.output-header{min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:4px 12px;gap:8px}
-.output-title{font-size:13px;font-weight:600;white-space:nowrap}
-.output-actions{display:flex;align-items:center;gap:4px;min-width:0}
-.run-state{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.output-actions .icon{height:28px;width:28px}
-.output-actions svg{height:16px;width:16px}
-.output-text{flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;margin:0;padding:6px 16px 12px;font:13px/1.6 var(--mono);color:var(--text);user-select:text}
+.output-header{min-height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px;gap:8px;flex:none}
+.output-title{font-size:14px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.output-title svg{width:18px;height:18px;color:var(--muted)}
+.output-actions{display:flex;align-items:center;gap:2px;min-width:0}
+.run-state{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:4px}
+.output-actions .icon{height:30px;width:30px}
+.output-actions svg{height:18px;width:18px}
+.output-text{flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;margin:0;padding:12px;font:var(--terminal-font,13px)/1.6 var(--mono);color:var(--text);user-select:text;background:var(--canvas);border-radius:var(--compact);scrollbar-width:thin}
 .output-text:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
 .output-text .stderr{color:#e7acac}
 .output-text .notice{color:var(--muted)}
 .output-text .ok{color:#a8c99d}
-.output-text:empty::before{content:"Run a Python file to see its output.";color:#858585}
-@media(max-width:640px){.workspace-header{gap:4px}.execution-actions{gap:2px}.run-button{padding:0 8px}.run-button span{display:none}.output-panel{height:clamp(130px,34vh,250px)}.output-header{padding:4px 8px}.output-text{padding-left:8px}.run-state{max-width:85px}}
-
-.editor{position:relative;flex:1 1 0%;min-width:0;min-height:0;display:flex;overflow:hidden}
-.monaco-host{position:absolute;inset:0;min-width:0;min-height:0}
-.monaco-host textarea:focus-visible{outline:none}
-.editor-loading{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:var(--canvas);color:var(--muted);text-align:center}
-.editor-loading[hidden],#editor-retry[hidden]{display:none}
-:where(button:not(.monaco-host button)):disabled{cursor:default;opacity:.45}
-
-.terminal-input{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px 10px}
+.output-text:empty::before{content:"Run a Python file to see its output.";color:var(--muted)}
+.terminal-input{flex:none;display:flex;align-items:center;gap:8px;padding:8px 0 0}
 .terminal-input[hidden]{display:none}
-.terminal-input input{min-width:0;flex:1;border:1px solid var(--border);border-radius:8px;background:#141414;color:var(--text);font:13px/1.4 var(--mono);padding:8px 10px;outline:none}
+.terminal-input input{min-width:0;flex:1;border:1px solid var(--border);border-radius:var(--compact);background:var(--hover);color:var(--text);font:var(--terminal-font,13px)/1.4 var(--mono);padding:8px 12px;min-height:38px;outline:none}
 .terminal-input input:focus{border-color:var(--accent)}
-.terminal-input .primary{min-height:32px;padding:6px 12px;font-size:12px}
-.terminal-input .icon{width:30px;height:30px}
-.analysis-status{font-size:11px;color:var(--muted);max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.analysis-status:empty{display:none}
-@media(max-width:640px){.terminal-input{padding:4px 8px 6px}.output-panel{height:clamp(170px,40dvh,280px)}.analysis-status{display:none}}
-
-#package-dialog{width:min(430px,calc(100vw - 24px))}
-.package-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
-.package-head h2{margin:0}
-.package-add{display:flex;gap:8px;align-items:center}
-.package-add input{min-width:0;flex:1}
-.package-add button{flex:none}
-#package-error{color:#e7acac;font-size:12px;min-height:16px;margin:6px 0}
-.package-list{display:flex;flex-direction:column;gap:4px;max-height:36dvh;overflow:auto}
-.package-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 6px 4px 10px;background:var(--hover);border-radius:10px}
-.package-row span{flex:1;min-width:0;overflow-wrap:anywhere;font:13px var(--mono)}
-.package-row .icon{width:28px;height:28px}
-.package-row .icon svg{width:16px;height:16px}
-.package-empty{color:var(--muted);font-size:13px;padding:8px 2px}
-#package-dialog .package-note{font-size:12px;margin:14px 0 0;color:var(--muted)}
-
-.debug-panel{border-bottom:1px solid var(--border);flex:none;min-width:0}
+.terminal-input .primary{min-height:38px;padding:0 12px;font-size:13px}
+.terminal-input .icon{width:36px;height:36px}
+.output-panel:has(.debug-panel:not([hidden])){height:clamp(230px,43dvh,440px)}
+.debug-panel{flex:none;min-width:0;margin-bottom:8px;background:var(--hover);border-radius:var(--compact);overflow:hidden}
 .debug-panel[hidden],.debug-inspect[hidden]{display:none}
-.debug-toolbar{display:flex;align-items:center;gap:3px;padding:2px 10px;min-width:0}
+.debug-toolbar{display:flex;align-items:center;gap:2px;padding:4px 8px;min-width:0}
 .debug-toolbar>span{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.debug-toolbar .icon{width:28px;height:28px}
-.debug-toolbar .icon svg{width:17px;height:17px}
-.debug-inspect{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;padding:4px 10px 8px}
+.debug-toolbar .icon{width:30px;height:30px}
+.debug-toolbar .icon svg{width:18px;height:18px}
+.debug-inspect{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;padding:0 8px 8px}
 .debug-column{min-width:0;display:flex;flex-direction:column;gap:4px}
-.debug-label{font-size:11px;color:var(--muted)}
-.debug-list{max-height:clamp(40px,13dvh,110px);overflow:auto;min-width:0}
-.debug-frame,.debug-value{display:block;width:100%;min-width:0;text-align:left;padding:4px 6px;border-radius:6px;font:11px/1.4 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.debug-frame:hover{background:var(--hover)}
-.debug-frame[aria-current=true]{background:var(--selected)}
+.debug-label{font-size:12px;font-weight:500;color:var(--muted);padding:0 4px}
+.debug-list{max-height:clamp(40px,13dvh,110px);overflow:auto;min-width:0;scrollbar-width:thin}
+.debug-frame,.debug-value{display:block;width:100%;min-width:0;text-align:left;padding:6px 8px;border-radius:8px;font:12px/1.4 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.debug-frame:hover{background:var(--selected)}
+.debug-frame[aria-current=true]{background:var(--selected);color:var(--text);font-weight:500}
 .debug-value{color:var(--text)}
 .debug-value span{color:var(--muted)}
 .monaco-editor .workspace-breakpoint::before{content:"";display:block;margin:6px auto;width:10px;height:10px;border-radius:50%;background:#e78282}
 .monaco-editor .workspace-debug-line{background:rgba(226,190,108,.12);border-left:2px solid #e2be6c}
-@media(max-width:640px){.execution-actions{gap:0}.execution-actions>.icon{width:28px}.debug-toolbar{padding:2px 6px}.debug-inspect{padding:2px 6px 4px}.debug-list{max-height:60px}}
 
-.sidebar-bottom{margin-top:auto;padding:8px;flex:none}
-.settings-button{display:flex;align-items:center;gap:10px;height:36px;width:100%;min-width:0;border-radius:10px;padding:0 8px;text-align:left;color:var(--muted);transition:background 140ms,color 140ms;white-space:nowrap}
-.settings-button svg{width:18px;height:18px;flex:none}
-.settings-button:hover{background:var(--pressed);color:var(--text)}
-.settings-button:active{background:#393939;color:var(--text)}
-.app[data-collapsed=true] .settings-button{width:32px;padding:0;justify-content:center}
-.app[data-collapsed=true] .settings-button span{display:none}
-#settings-dialog{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
-#settings-form{display:flex;flex-direction:column;gap:3px}
-.settings-section{font-size:12px;color:var(--muted);font-weight:600;padding:12px 4px 4px}
+dialog{width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:24px;border:1px solid var(--border);border-radius:var(--group);background:var(--surface);color:var(--text);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{font-size:22px;font-weight:600;letter-spacing:-.025em;line-height:1.2;margin:0 0 12px}
+dialog p{font-size:14px;color:var(--muted);line-height:1.5;margin:0 0 16px;overflow-wrap:anywhere}
+dialog label{display:block;color:var(--muted);font-size:14px;margin-bottom:8px}
+dialog input:not([type=checkbox]){font:inherit;width:100%;min-height:44px;border:1px solid var(--border);border-radius:var(--compact);background:var(--hover);color:white;padding:10px 12px;outline:none}
+dialog input:not([type=checkbox]):focus{border-color:var(--accent)}
+dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+#dialog-error,#package-error{color:#e7acac;font-size:12px;min-height:16px;margin-top:8px}
+#package-dialog{width:min(448px,calc(100vw - 32px))}
+.package-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:20px}
+.package-head h2{margin:0}
+.package-add{display:flex;gap:8px;align-items:center}
+.package-add input{min-width:0;flex:1}
+.package-add button{min-height:44px;flex:none}
+.package-list{display:flex;flex-direction:column;gap:4px;max-height:36dvh;overflow:auto;margin-top:8px}
+.package-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px 4px 12px;background:var(--hover);border-radius:var(--compact)}
+.package-row span{flex:1;min-width:0;overflow-wrap:anywhere;font:13px var(--mono)}
+.package-row .icon{width:32px;height:32px}
+.package-empty{color:var(--muted);font-size:13px;padding:16px 12px;background:var(--hover);border-radius:var(--compact)}
+#package-dialog .package-note{font-size:12px;margin:16px 0 0;color:var(--muted)}
+#settings-dialog{width:min(480px,calc(100vw - 32px))}
+#settings-form{display:flex;flex-direction:column;gap:0}
+.settings-section{font-size:13px;color:var(--muted);font-weight:500;padding:16px 4px 8px}
 .settings-section:first-child{padding-top:0}
-#settings-form .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:8px 10px;min-height:42px;border-radius:10px;color:var(--text);font-size:13px;background:var(--hover)}
-.setting-row span{min-width:0}
-.setting-row select{min-width:68px;flex:none;border:1px solid var(--border);border-radius:8px;background:var(--selected);color:var(--text);font:inherit;padding:6px 9px}
+.settings-group{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--group);background:var(--hover);padding:4px}
+#settings-form .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:8px 12px;min-height:44px;border-radius:var(--compact);color:var(--text);font-size:14px;transition:background 150ms}
+#settings-form .setting-row:hover{background:var(--selected)}
+.setting-row span{min-width:0;line-height:1.4}
+.setting-row select{min-width:72px;flex:none;border:1px solid var(--border);border-radius:var(--compact);background:var(--selected);color:var(--text);font:inherit;padding:6px 10px}
 .setting-row select:hover{background:var(--pressed)}
-#settings-form input[type=checkbox]{appearance:none;position:relative;width:34px;height:20px;min-height:0;flex:none;border:0;border-radius:99px;background:#424242;padding:0;margin:0;cursor:pointer;transition:background 140ms}
-#settings-form input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#ddd;transition:transform 140ms,background 140ms}
-#settings-form input[type=checkbox]:checked{background:#91b4e7}
+#settings-form input[type=checkbox]{appearance:none;position:relative;width:36px;height:22px;min-height:0;flex:none;border:0;border-radius:99px;background:#424242;padding:0;margin:0;cursor:pointer;transition:background 150ms}
+#settings-form input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#ddd;transition:transform 150ms,background 150ms}
+#settings-form input[type=checkbox]:checked{background:var(--accent)}
 #settings-form input[type=checkbox]:checked::before{transform:translateX(14px);background:#111}
 #settings-form input[type=checkbox]:focus-visible,.setting-row select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.output-text{font-size:var(--terminal-font,13px)}
-.terminal-input input{font-size:var(--terminal-font,13px)}
-@media(max-width:640px){.terminal-input input,dialog input:not([type=checkbox]),dialog select{font-size:16px}}
+
+@media(hover:none){.node-actions{opacity:1;pointer-events:auto}}
+@media(max-width:640px){
+  .app{padding:4px;gap:4px}
+  .sidebar{width:var(--rail)}
+  .app:not([data-collapsed=true]) .sidebar{position:absolute;z-index:2;top:4px;bottom:4px;left:4px;width:min(var(--sidebar),calc(100vw - 8px));box-shadow:0 0 0 1px var(--border)}
+  .app:not([data-collapsed=true]) .workspace{margin-left:calc(var(--rail) + 4px)}
+  .side-top,.workspace-header{height:52px}
+  .workspace-header{padding:0 4px;gap:4px}
+  .execution-actions{gap:4px}
+  .tool-group{gap:0;padding:0}
+  .tool-group .icon{width:32px;height:36px}
+  .run-button{height:36px;min-width:36px;padding:0 8px}
+  .run-button span{display:none}
+  .doc-tab{max-width:150px;height:36px}
+  .doc-open{height:36px;padding-left:8px;gap:4px}
+  .doc-open svg{width:16px;height:16px}
+  .doc-close{width:24px;height:28px;margin-right:2px}
+  .node-actions{opacity:1;pointer-events:auto}
+  .status{padding:4px 8px;gap:8px;min-height:32px}
+  .status-right{gap:8px;font-size:11px}
+  .analysis-status{display:none}
+  .output-panel{margin:0 4px 4px 0;height:clamp(152px,38dvh,280px);padding:4px}
+  .output-panel:has(.debug-panel:not([hidden])){height:clamp(196px,48dvh,320px)}
+  .output-header{min-height:36px;padding:0 4px 4px;gap:4px}
+  .output-title{font-size:13px;gap:4px}
+  .output-title svg{display:none}
+  .output-actions .icon{width:28px;height:28px}
+  .run-state{max-width:76px;font-size:11px;margin-right:0}
+  .output-text{padding:8px}
+  .terminal-input{gap:4px;padding-top:4px}
+  .terminal-input input{padding:8px;min-height:36px}
+  .terminal-input .primary{min-height:36px;padding:0 10px}
+  .terminal-input .icon{width:32px;height:36px}
+  .terminal-input input,dialog input:not([type=checkbox]),dialog select{font-size:16px}
+  .debug-panel{margin-bottom:4px}
+  .debug-toolbar{padding:2px 4px}
+  .debug-inspect{padding:0 4px 4px;gap:4px}
+  .debug-list{max-height:56px}
+  .debug-value,.debug-frame{font-size:11px;padding:4px}
+  dialog{padding:16px}
+  dialog h2{font-size:20px}
+  .package-head{margin-bottom:16px}
+  #settings-form .setting-row{font-size:13px;gap:8px}
+}
+@media(max-height:430px){
+  .output-panel{height:clamp(120px,42dvh,175px)}
+  .output-panel:has(.debug-panel:not([hidden])){height:clamp(160px,52dvh,220px)}
+  .debug-list{max-height:44px}
+  .output-header{min-height:32px}
+}
 </style>
 </head>
 <body>
@@ -239,20 +263,20 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
     <div class="sidebar-bottom"><button class="settings-button" id="settings" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.54V21a2 2 0 0 1-4 0v-.08A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.54-1H3a2 2 0 0 1 0-4h.08A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.54V3a2 2 0 0 1 4 0v.08A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.54 1H21a2 2 0 0 1 0 4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg><span>Settings</span></button></div>
   </aside>
   <section class="workspace" aria-label="Editor workspace">
-    <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions"><button class="icon" id="packages" type="button" title="Packages" aria-label="Packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></button><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="icon" id="debug" type="button" aria-label="Debug Python" title="Debug Python" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m9 6-2-3m8 3 2-3M4 9l4 2m12-2-4 2M3 15h5m8 0h5m-17 6 5-4m11 4-5-4M8 13h8"/></svg></button><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></header>
+    <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions"><div class="tool-group" role="group" aria-label="Workspace tools"><button class="icon" id="packages" type="button" title="Packages" aria-label="Packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></button><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="icon" id="debug" type="button" aria-label="Debug Python" title="Debug Python" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m9 6-2-3m8 3 2-3M4 9l4 2m12-2-4 2M3 15h5m8 0h5m-17 6 5-4m11 4-5-4M8 13h8"/></svg></button></div><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></header>
     <div class="editor" id="editor"><div id="monaco-host" class="monaco-host"></div><div class="editor-loading" id="editor-loading"><div id="editor-message" role="status">Loading Monaco Editor…</div><button class="secondary" id="editor-retry" type="button" hidden>Retry</button></div></div>
-    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title">Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><section id="debug-panel" class="debug-panel" aria-label="Debugger" hidden><div class="debug-toolbar"><span id="debug-location">Debugger</span><button class="icon" id="debug-continue" aria-label="Continue" title="Continue" type="button"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg></button><button class="icon" id="debug-into" aria-label="Step into" title="Step into" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 21h14"/></svg></button><button class="icon" id="debug-over" aria-label="Step over" title="Step over" type="button"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3m-5-5 5 5 3-5M6 21h12"/></svg></button><button class="icon" id="debug-out" aria-label="Step out" title="Step out" type="button"><svg viewBox="0 0 24 24"><path d="M12 20V7m-5 5 5-5 5 5M5 3h14"/></svg></button></div><div id="debug-inspect" class="debug-inspect" hidden><div class="debug-column"><span class="debug-label">Call stack</span><div id="debug-frames" class="debug-list"></div></div><div class="debug-column"><span class="debug-label">Variables</span><div id="debug-values" class="debug-list"></div></div></div></section><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
+    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg>Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><section id="debug-panel" class="debug-panel" aria-label="Debugger" hidden><div class="debug-toolbar"><span id="debug-location">Debugger</span><button class="icon" id="debug-continue" aria-label="Continue" title="Continue" type="button"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg></button><button class="icon" id="debug-into" aria-label="Step into" title="Step into" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 21h14"/></svg></button><button class="icon" id="debug-over" aria-label="Step over" title="Step over" type="button"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3m-5-5 5 5 3-5M6 21h12"/></svg></button><button class="icon" id="debug-out" aria-label="Step out" title="Step out" type="button"><svg viewBox="0 0 24 24"><path d="M12 20V7m-5 5 5-5 5 5M5 3h14"/></svg></button></div><div id="debug-inspect" class="debug-inspect" hidden><div class="debug-column"><span class="debug-label">Call stack</span><div id="debug-frames" class="debug-list"></div></div><div class="debug-column"><span class="debug-label">Variables</span><div id="debug-values" class="debug-list"></div></div></div></section><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
   </section>
 </main>
 <dialog id="file-dialog" aria-labelledby="dialog-title"><form id="file-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="name-field"><label for="node-input">Name</label><input id="node-input" autocomplete="off" spellcheck="false" maxlength="120"></div><div id="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div></form></dialog>
 <dialog id="package-dialog" aria-labelledby="package-title"><div class="package-head"><h2 id="package-title">Packages</h2><button class="icon" id="package-close" type="button" title="Close" aria-label="Close packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="package-form"><label for="package-name">Package name</label><div class="package-add"><input id="package-name" placeholder="e.g. numpy or six==1.17.0" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="primary" id="package-install">Install</button></div><div id="package-error" role="alert"></div></form><div class="package-list" id="package-list" aria-label="Workspace packages"></div><p class="package-note">Compatible Python and WebAssembly packages only. Dependencies are restored when a program starts.</p></dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="package-head"><h2 id="settings-title">Settings</h2><button class="icon" id="settings-close" type="button" aria-label="Close settings" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="settings-form"><div class="settings-section">Editor</div><label class="setting-row" for="setting-fontSize"><span>Font size</span><select id="setting-fontSize" name="fontSize"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>20</option><option>22</option><option>24</option></select></label><label class="setting-row" for="setting-tabSize"><span>Indent size</span><select id="setting-tabSize" name="tabSize"><option>2</option><option>4</option><option>8</option></select></label><label class="setting-row" for="setting-wordWrap"><span>Word wrap</span><input type="checkbox" id="setting-wordWrap" name="wordWrap" role="switch"></label><label class="setting-row" for="setting-lineNumbers"><span>Line numbers</span><input type="checkbox" id="setting-lineNumbers" name="lineNumbers" role="switch"></label><label class="setting-row" for="setting-minimap"><span>Minimap</span><input type="checkbox" id="setting-minimap" name="minimap" role="switch"></label><label class="setting-row" for="setting-suggestions"><span>Automatic suggestions</span><input type="checkbox" id="setting-suggestions" name="suggestions" role="switch"></label><label class="setting-row" for="setting-pairBrackets"><span>Automatic bracket and quote pairing</span><input type="checkbox" id="setting-pairBrackets" name="pairBrackets" role="switch"></label><div class="settings-section">Terminal</div><label class="setting-row" for="setting-terminalFont"><span>Font size</span><select id="setting-terminalFont" name="terminalFont"><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option></select></label><label class="setting-row" for="setting-clearOutput"><span>Clear output on run</span><input type="checkbox" id="setting-clearOutput" name="clearOutput" role="switch"></label></form><div class="dialog-actions"><button class="secondary" id="settings-reset" type="button">Reset defaults</button><button class="primary" id="settings-done" type="button">Done</button></div></dialog>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="package-head"><h2 id="settings-title">Settings</h2><button class="icon" id="settings-close" type="button" aria-label="Close settings" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="settings-form"><div class="settings-section">Editor</div><div class="settings-group"><label class="setting-row" for="setting-fontSize"><span>Font size</span><select id="setting-fontSize" name="fontSize"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>20</option><option>22</option><option>24</option></select></label><label class="setting-row" for="setting-tabSize"><span>Indent size</span><select id="setting-tabSize" name="tabSize"><option>2</option><option>4</option><option>8</option></select></label><label class="setting-row" for="setting-wordWrap"><span>Word wrap</span><input type="checkbox" id="setting-wordWrap" name="wordWrap" role="switch"></label><label class="setting-row" for="setting-lineNumbers"><span>Line numbers</span><input type="checkbox" id="setting-lineNumbers" name="lineNumbers" role="switch"></label><label class="setting-row" for="setting-minimap"><span>Minimap</span><input type="checkbox" id="setting-minimap" name="minimap" role="switch"></label><label class="setting-row" for="setting-suggestions"><span>Automatic suggestions</span><input type="checkbox" id="setting-suggestions" name="suggestions" role="switch"></label><label class="setting-row" for="setting-pairBrackets"><span>Automatic bracket and quote pairing</span><input type="checkbox" id="setting-pairBrackets" name="pairBrackets" role="switch"></label></div><div class="settings-section">Terminal</div><div class="settings-group"><label class="setting-row" for="setting-terminalFont"><span>Font size</span><select id="setting-terminalFont" name="terminalFont"><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option></select></label><label class="setting-row" for="setting-clearOutput"><span>Clear output on run</span><input type="checkbox" id="setting-clearOutput" name="clearOutput" role="switch"></label></div></form><div class="dialog-actions"><button class="secondary" id="settings-reset" type="button">Reset defaults</button><button class="primary" id="settings-done" type="button">Done</button></div></dialog>
 <script>
 const $=id=>document.getElementById(id);
 const app=$('app'),toggle=$('toggle'),files=$('files'),position=$('position'),saved=$('saved'),tree=$('tree'),dialog=$('file-dialog'),input=$('node-input');
 const small=matchMedia('(max-width:640px)');
 const key='python-workspace.files.v2',legacyKey='python-workspace.main.py.v1';
-const glyphs={close:'<path d="m6 6 12 12M18 6 6 18"/>',file:'<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M10 13l-2 2 2 2m4-4 2 2-2 2"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',chevron:'<path d="m9 18 6-6-6-6"/>',rename:'<path d="m14 5 5 5M4 20l5-1 11-11a2 2 0 0 0-5-5L4 14z"/>',delete:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/>'};
+const glyphs={python:'<path d="M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8zM12 3v8h8m-10 3-2 2 2 2m4-4 2 2-2 2"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',file:'<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M10 13l-2 2 2 2m4-4 2 2-2 2"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',chevron:'<path d="m9 18 6-6-6-6"/>',rename:'<path d="m14 5 5 5M4 20l5-1 11-11a2 2 0 0 0-5-5L4 14z"/>',delete:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/>'};
 function icon(name){return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(name==='chevron'?' class="chevron"':'')+'>'+glyphs[name]+'</svg>';}
 function collapse(value){
   app.dataset.collapsed=String(value);
@@ -460,7 +484,7 @@ function renderTabs(){
     const row=document.createElement('div');row.className='doc-tab';row.dataset.active=String(id===state.active);
     const open=document.createElement('button');open.type='button';open.className='doc-open';open.title=pathOf(id);
     if(id===state.active)open.setAttribute('aria-current','true');
-    open.innerHTML=icon('file');
+    open.innerHTML=icon(languageFor(n.name)==='python'?'python':'file');
     const name=document.createElement('span');name.textContent=n.name;open.append(name);
     open.addEventListener('click',()=>select(id,false));
     const close=actionButton('close','Close '+n.name,()=>closeTab(id));close.classList.add('doc-close');
@@ -484,7 +508,7 @@ function renderTree(){
       const main=document.createElement('button');main.type='button';main.className='node-main';main.title=pathOf(n.id);
       main.dataset.id=n.id;
       const isFolder=n.kind==='folder';
-      main.innerHTML=(isFolder?icon('chevron'):'<span class="spacer"></span>')+icon(n.kind);
+      main.innerHTML=(isFolder?icon('chevron'):'<span class="spacer"></span>')+icon(!isFolder&&languageFor(n.name)==='python'?'python':n.kind);
       const label=document.createElement('span');label.className='node-name';label.textContent=n.name;main.append(label);
       if(isFolder)main.setAttribute('aria-expanded',String(!!n.open));
       else if(n.id===state.active)main.setAttribute('aria-current','true');
@@ -722,10 +746,10 @@ function mountMonaco(attempt){
       ],
       colors:{
         'editor.background':'#000000','editor.foreground':'#FFFFFF',
-        'editorGutter.background':'#000000','editorLineNumber.foreground':'#858585',
+        'editorGutter.background':'#000000','editorLineNumber.foreground':'#929292',
         'editorLineNumber.activeForeground':'#D2D2D2','editorCursor.foreground':'#FFFFFF',
         'editor.selectionBackground':'#91B4E744','editor.inactiveSelectionBackground':'#91B4E726',
-        'editor.lineHighlightBackground':'#0D0D0D','editor.lineHighlightBorder':'#00000000',
+        'editor.lineHighlightBackground':'#101010','editor.lineHighlightBorder':'#00000000',
         'editorIndentGuide.background1':'#242424','editorIndentGuide.activeBackground1':'#505050',
         'editorBracketMatch.background':'#91B4E72C','editorBracketMatch.border':'#91B4E7',
         'editorWidget.background':'#212121','editorWidget.border':'#404040',
@@ -744,7 +768,7 @@ function mountMonaco(attempt){
       fontSize:15,lineHeight:24,fontLigatures:false,
       minimap:{enabled:false},glyphMargin:true,folding:true,
       lineNumbers:'on',lineNumbersMinChars:3,lineDecorationsWidth:12,
-      scrollBeyondLastLine:false,padding:{top:16,bottom:16},
+      scrollBeyondLastLine:false,padding:{top:24,bottom:16},
       renderLineHighlight:'line',renderWhitespace:'selection',roundedSelection:true,
       tabSize:4,insertSpaces:true,detectIndentation:false,autoIndent:'full',
       autoClosingBrackets:'languageDefined',autoClosingQuotes:'languageDefined',
@@ -987,6 +1011,7 @@ function renderDebugger(){
   const run=running;
   const active=run?.mode==='debug';
   debugButton.disabled=!!run||!liveAvailable||loadState!=='ready'||!pythonFile();
+  debugButton.setAttribute('aria-pressed',String(!!active));
   debugButton.title=liveAvailable?'Debug Python':'Debugging requires browser isolation';
   debugPanel.hidden=!active;
   debugInspect.hidden=!active||!run.paused;

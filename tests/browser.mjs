@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium, webkit, devices } from 'playwright';
 import { spawn } from 'node:child_process';
 import { get } from 'node:http';
+import { mkdir } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const base = process.env.TEST_URL || 'http://127.0.0.1:8765/';
@@ -118,6 +119,20 @@ try {
   await page.locator('#settings-done').click();
   await page.mouse.move(0,0);
   pass('Live editor settings, persistence, terminal font and reset');
+  await page.waitForFunction(()=>document.querySelector('.tool-group').getBoundingClientRect().width>0);
+  const visual=await page.evaluate(()=>{
+    const rect=id=>document.getElementById(id).getBoundingClientRect();
+    const style=id=>getComputedStyle(document.getElementById(id));
+    return {canvas:getComputedStyle(document.body).backgroundColor,sidebar:getComputedStyle(document.querySelector('.sidebar')).backgroundColor,run:style('run').backgroundColor,runRadius:style('run').borderRadius,sidebarRadius:getComputedStyle(document.querySelector('.sidebar')).borderRadius,headerOverlap:rect('tabs').right>rect('packages').left};
+  });
+  assert.deepEqual(visual,{canvas:'rgb(0, 0, 0)',sidebar:'rgb(33, 33, 33)',run:'rgb(255, 255, 255)',runRadius:'10px',sidebarRadius:'16px',headerOverlap:false});
+  await mkdir('ui-screenshots',{recursive:true});
+  await page.screenshot({path:'ui-screenshots/desktop.png'});
+  await page.locator('#settings').click();
+  await page.screenshot({path:'ui-screenshots/settings.png'});
+  await page.locator('#settings-done').click();
+  pass('Design tokens, grouped toolbar, and desktop layout');
+
 
   const color=selector=>page.locator(selector).evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
   assert.deepEqual(await color('#run'),{bg:'rgb(255, 255, 255)',fg:'rgb(13, 13, 13)'});
@@ -295,6 +310,14 @@ try {
   await openFile(mobilePage,'main.py');
   assert.equal(await mobilePage.locator('#app').getAttribute('data-collapsed'),'true');
   await checkBounds(mobilePage);
+  const mobileLayout=await mobilePage.evaluate(()=>{
+    const workspace=document.querySelector('.workspace').getBoundingClientRect();
+    const run=document.getElementById('run').getBoundingClientRect();
+    const tabs=document.getElementById('tabs').getBoundingClientRect();
+    return {runVisible:run.right<=workspace.right+1&&run.width>=32,tabVisible:tabs.width>40,overflow:document.documentElement.scrollWidth>innerWidth+1};
+  });
+  assert.deepEqual(mobileLayout,{runVisible:true,tabVisible:true,overflow:false});
+  await mobilePage.screenshot({path:'ui-screenshots/mobile.png'});
   pass('Mobile-sized layout and sidebar interaction (browser emulation)');
   await mobile.close();
 
