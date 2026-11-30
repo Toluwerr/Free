@@ -76,6 +76,24 @@ try {
   await checkBounds(page);
   assert.equal(await activeText(page),'# legacy draft');
   pass('Monaco initialization, layout and legacy draft migration');
+  const color=selector=>page.locator(selector).evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
+  assert.deepEqual(await color('#run'),{bg:'rgb(255, 255, 255)',fg:'rgb(13, 13, 13)'});
+  await page.locator('#run').hover();
+  await page.waitForFunction(()=>getComputedStyle(document.getElementById('run')).backgroundColor==='rgb(230, 230, 230)');
+  assert.equal((await color('#run')).fg,'rgb(13, 13, 13)');
+  await page.mouse.move(0,0);
+  await page.locator('#new-file').click();
+  await page.waitForFunction(()=>getComputedStyle(document.getElementById('submit')).backgroundColor==='rgb(255, 255, 255)');
+  assert.deepEqual(await color('#submit'),{bg:'rgb(255, 255, 255)',fg:'rgb(13, 13, 13)'});
+  await page.locator('#submit').hover();
+  await page.waitForFunction(()=>getComputedStyle(document.getElementById('submit')).backgroundColor==='rgb(230, 230, 230)');
+  assert.equal((await color('#submit')).fg,'rgb(13, 13, 13)');
+  await page.locator('#cancel').hover();
+  await page.waitForFunction(()=>getComputedStyle(document.getElementById('cancel')).backgroundColor==='rgb(48, 48, 48)');
+  assert.equal((await color('#cancel')).fg,'rgb(255, 255, 255)');
+  await page.locator('#cancel').click();
+  await page.locator('#file-dialog').waitFor({state:'hidden'});
+  pass('Run and dialog control foreground/background hover colors');
 
   await page.evaluate(()=>{editor.focus();editor.setPosition({lineNumber:1,column:15});});
   await page.keyboard.press('End');
@@ -182,6 +200,41 @@ try {
   await checkBounds(retryPage);
   pass('Editor CDN failure and retry recovery');
   await retryPage.close();
+
+  const terminalContext=await browser.newContext({viewport:{width:1280,height:800}});
+  const terminalPage=await terminalContext.newPage();
+  await ready(terminalPage);
+  await terminalPage.locator('#toggle-output').click();
+  if(!(await terminalPage.evaluate(()=>crossOriginIsolated))){
+    await Promise.all([terminalPage.waitForEvent('load',{timeout:45000}),terminalPage.locator('#enable-terminal').click()]);
+    await terminalPage.waitForFunction(()=>crossOriginIsolated&&typeof loadState!=='undefined'&&loadState==='ready',null,{timeout:45000});
+  }
+  await checkBounds(terminalPage);
+  assert.ok(await terminalPage.evaluate(()=>typeof SharedArrayBuffer==='function'));
+  await setText(terminalPage,'name = input("Name: ")\nprint("Hello " + name)\n');
+  await terminalPage.locator('#run').click();
+  await terminalPage.locator('#terminal-input').waitFor({state:'visible',timeout:135000});
+  assert.match(await terminalPage.locator('#output-text').textContent(),/Name:/);
+  await terminalPage.locator('#live-input').fill('Ada');
+  await terminalPage.locator('#send-input').click();
+  await terminalPage.waitForFunction(()=>document.getElementById('run-state').textContent==='Finished',null,{timeout:30000});
+  assert.match(await terminalPage.locator('#output-text').textContent(),/Hello Ada/);
+  pass('Live Python input through worker synchronization');
+  await terminalPage.locator('#start-repl').click();
+  await terminalPage.locator('#terminal-input').waitFor({state:'visible',timeout:135000});
+  await terminalPage.locator('#live-input').fill('x = 40');
+  await terminalPage.locator('#send-input').click();
+  await terminalPage.locator('#terminal-input').waitFor({state:'visible',timeout:30000});
+  await terminalPage.locator('#live-input').press('ArrowUp');
+  assert.equal(await terminalPage.locator('#live-input').inputValue(),'x = 40');
+  await terminalPage.locator('#live-input').fill('x + 2');
+  await terminalPage.locator('#send-input').click();
+  await terminalPage.locator('#terminal-input').waitFor({state:'visible',timeout:30000});
+  assert.match(await terminalPage.locator('#output-text').textContent(),/\n42\n/);
+  await terminalPage.locator('#send-eof').click();
+  await terminalPage.waitForFunction(()=>document.getElementById('run-state').textContent==='Finished',null,{timeout:30000});
+  pass('Python REPL state, command history and EOF');
+  await terminalContext.close();
   assert.deepEqual(errors,[]);
   pass('No unexpected desktop page errors');
   console.log('Known upstream Monaco cancellation count: '+monacoCancellations.length);
