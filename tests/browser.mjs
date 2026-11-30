@@ -339,6 +339,7 @@ try {
   await openFile(mobilePage,'main.py');
   assert.equal(await mobilePage.locator('#app').getAttribute('data-collapsed'),'true');
   await checkBounds(mobilePage);
+  await mobilePage.waitForFunction(()=>document.querySelector('.sidebar').getBoundingClientRect().width<=49&&document.querySelector('.workspace').getBoundingClientRect().width>=innerWidth-60);
   const mobileLayout=await mobilePage.evaluate(()=>{
     const workspace=document.querySelector('.workspace').getBoundingClientRect();
     const run=document.getElementById('run').getBoundingClientRect();
