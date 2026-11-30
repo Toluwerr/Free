@@ -546,17 +546,30 @@ const terminalForm=$('terminal-input'),liveInput=$('live-input'),enableTerminal=
 const liveAvailable=window.crossOriginIsolated&&typeof SharedArrayBuffer==='function';
 const inputHistory=[];
 let historyIndex=0,historyDraft='';
-$('terminal-setup').hidden=liveAvailable;
+const isolationURL=new URL('terminal-isolation.js',document.baseURI);
+const isolationControlled=navigator.serviceWorker?.controller?.scriptURL===isolationURL.href;
+if(liveAvailable||isolationControlled){
+  terminalNote.textContent=liveAvailable?'Live input enabled.':'Live input unavailable in this browser. You can disable isolation.';
+  enableTerminal.textContent='Disable';
+}
 if(!liveAvailable&&(!window.isSecureContext||!('serviceWorker' in navigator))){
   enableTerminal.disabled=true;
   terminalNote.textContent='Live input requires a secure browser with service worker support. Pre-enter input below.';
 }
 enableTerminal.addEventListener('click',async()=>{
-  if(running||liveAvailable)return;
+  if(running)return;
   enableTerminal.disabled=true;
+  if(liveAvailable||isolationControlled){
+    try{
+      const registration=await navigator.serviceWorker.getRegistration(new URL('.',document.baseURI).href);
+      if(registration&&(registration.active?.scriptURL===isolationURL.href||registration.waiting?.scriptURL===isolationURL.href))await registration.unregister();
+      capture();persist();location.reload();
+    }catch(error){terminalNote.textContent='Could not disable live input. Retry.';enableTerminal.disabled=false;}
+    return;
+  }
   terminalNote.textContent='Preparing live input…';
   try{
-    const url=new URL('terminal-isolation.js',document.baseURI);
+    const url=isolationURL;
     await navigator.serviceWorker.register(url,{scope:new URL('.',document.baseURI).href});
     await navigator.serviceWorker.ready;
     await new Promise((resolve,reject)=>{
@@ -577,7 +590,7 @@ enableTerminal.addEventListener('click',async()=>{
 function showInput(waiting){
   terminalForm.hidden=!waiting;
   if(waiting){
-    liveInput.value='';
+    liveInput.value='';liveInput.setCustomValidity('');
     historyIndex=inputHistory.length;
     historyDraft='';
     if(!small.matches)liveInput.focus();
