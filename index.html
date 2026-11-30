@@ -122,13 +122,19 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .editor{position:relative;flex:1 1 0%;min-width:0;min-height:0;display:flex;overflow:hidden;background:#0d0d0d;margin:0 4px 8px;border-radius:0 0 16px 16px}
 .monaco-host{position:absolute;inset:0;min-width:0;min-height:0}
 .monaco-host textarea:focus-visible{outline:none}
-:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog){scrollbar-color:#555 transparent;scrollbar-width:thin}
-:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar{width:10px;height:10px}
-:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar-track{background:transparent}
-:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar-thumb{background:#555;border:2px solid transparent;background-clip:padding-box;border-radius:999px}
-:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar-thumb:hover{background-color:#777}
-:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar-thumb:active{background-color:#999}
-:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar-corner{background:transparent}
+/* Native scrolling remains active; the overlay provides the visible thumb. */
+.custom-scroll-source{scrollbar-width:none!important}
+.custom-scroll-source::-webkit-scrollbar{display:none!important}
+.scroll-rail{position:fixed;z-index:4;pointer-events:none;opacity:0;transition:opacity 140ms;touch-action:none}
+.scroll-rail[data-visible=true]{opacity:1}
+.scroll-rail[data-modal=true]{position:absolute;z-index:10}
+.scroll-rail[data-axis=y]{width:12px}
+.scroll-rail[data-axis=x]{height:12px}
+.scroll-thumb{position:absolute;border-radius:999px;background:#606060;pointer-events:auto;cursor:default;touch-action:none;transition:background 140ms}
+.scroll-rail[data-axis=y] .scroll-thumb{width:6px;right:2px}
+.scroll-rail[data-axis=x] .scroll-thumb{height:5px;bottom:2px}
+.scroll-thumb:hover,.scroll-rail[data-dragging=true] .scroll-thumb{background:#929292}
+.scroll-rail[hidden]{display:none}
 .monaco-host .monaco-scrollable-element>.scrollbar>.slider{border-radius:999px!important}
 .monaco-host .monaco-scrollable-element>.scrollbar.vertical>.slider{margin-left:2px;width:6px!important}
 .monaco-host .monaco-scrollable-element>.scrollbar.horizontal>.slider{margin-top:2px;height:6px!important}
@@ -242,7 +248,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .setting-select:hover,.setting-select[aria-expanded=true]{background:var(--pressed)}
 .setting-select svg{width:14px;height:14px;color:var(--muted);transition:transform var(--motion) var(--ease)}
 .setting-select[aria-expanded=true] svg{transform:rotate(180deg)}
-.settings-options{position:absolute;z-index:5;width:152px;max-width:calc(100% - 24px);padding:4px;overflow:auto;overscroll-behavior:contain;background:#303030;border:1px solid var(--border);border-radius:16px;box-shadow:0 6px 18px #0004;animation:options-enter 150ms var(--ease) both}
+.settings-options{position:absolute;z-index:11;width:152px;max-width:calc(100% - 24px);padding:4px;overflow:auto;overscroll-behavior:contain;background:#303030;border:1px solid var(--border);border-radius:16px;box-shadow:0 6px 18px #0004;animation:options-enter 150ms var(--ease) both}
 .settings-options[hidden]{display:none}
 @keyframes options-enter{from{opacity:0;transform:translateY(-3px) scale(.98)}to{opacity:1;transform:none}}
 .setting-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:38px;padding:0 12px;border-radius:10px;text-align:left;white-space:nowrap;font-size:14px}
@@ -505,7 +511,7 @@ optionsMenu.addEventListener('keydown',event=>{
   const next=event.key==='ArrowDown'?Math.min(index+1,options.length-1):event.key==='ArrowUp'?Math.max(index-1,0):event.key==='Home'?0:event.key==='End'?options.length-1:null;
   if(next!==null){event.preventDefault();options[next]?.focus({preventScroll:true});const option=options[next];if(option){if(option.offsetTop<optionsMenu.scrollTop)optionsMenu.scrollTop=option.offsetTop;else if(option.offsetTop+option.offsetHeight>optionsMenu.scrollTop+optionsMenu.clientHeight)optionsMenu.scrollTop=option.offsetTop+option.offsetHeight-optionsMenu.clientHeight;}}
 });
-settingsDialog.addEventListener('pointerdown',event=>{if(activeSetting&&!optionsMenu.contains(event.target)&&!activeSetting.contains(event.target))closeSettingOptions();});
+settingsDialog.addEventListener('pointerdown',event=>{if(activeSetting&&!optionsMenu.contains(event.target)&&!event.target.closest('.scroll-rail')&&!activeSetting.contains(event.target))closeSettingOptions();});
 settingsDialog.addEventListener('scroll',()=>{if(activeSetting)closeSettingOptions();},{passive:true});
 window.addEventListener('resize',()=>{if(activeSetting)placeSettingOptions();});
 settingsDialog.addEventListener('cancel',event=>{if(activeSetting){event.preventDefault();closeSettingOptions(true);}});
@@ -1432,7 +1438,105 @@ document.addEventListener('keydown',event=>{
   }
 });
 
-applySettings();reveal(state.active);showFile();renderTree();persist();prepareRuntime().then(proceed=>{if(proceed)loadMonaco();}).catch(()=>loadMonaco());
+
+function installScrollbars(){
+  if(typeof ResizeObserver!=='function'||typeof MutationObserver!=='function')return;
+  const sources=[...document.querySelectorAll('.tree,.output-text,.debug-list,.package-list,.settings-options,dialog,.tabs')];
+  const rails=[];
+  let frame=0;
+  function requestUpdate(){
+    if(frame)return;
+    frame=requestAnimationFrame(()=>{frame=0;for(const rail of rails)update(rail);});
+  }
+  function update(rail){
+    const {source,element,thumb,axis,modal}=rail;
+    const rect=source.getBoundingClientRect();
+    const vertical=axis==='y';
+    const extent=vertical?source.clientHeight:source.clientWidth;
+    const content=vertical?source.scrollHeight:source.scrollWidth;
+    const offset=vertical?source.scrollTop:source.scrollLeft;
+    const visible=extent>12&&content>extent+1&&rect.width>0&&rect.height>0&&getComputedStyle(source).visibility!=='hidden'&&(!modal||modal.open);
+    if(!visible){element.hidden=true;rail.travel=0;return;}
+    let left=rect.left,top=rect.top,right=rect.right,bottom=rect.bottom;
+    for(let parent=source.parentElement;parent;parent=parent.parentElement){
+      if(parent===document.body||parent===document.documentElement)break;
+      const style=getComputedStyle(parent),bounds=parent.getBoundingClientRect();
+      if(style.overflowX!=='visible'){left=Math.max(left,bounds.left);right=Math.min(right,bounds.right);}
+      if(style.overflowY!=='visible'){top=Math.max(top,bounds.top);bottom=Math.min(bottom,bounds.bottom);}
+    }
+    left=Math.max(0,left);top=Math.max(0,top);right=Math.min(innerWidth,right);bottom=Math.min(innerHeight,bottom);
+    if(right-left<12||bottom-top<12){element.hidden=true;rail.travel=0;return;}
+    let scaleX=1,scaleY=1,originX=0,originY=0;
+    if(modal){
+      const bounds=modal.getBoundingClientRect();
+      scaleX=bounds.width/modal.offsetWidth||1;scaleY=bounds.height/modal.offsetHeight||1;
+      originX=bounds.left+(modal.clientLeft-modal.scrollLeft)*scaleX;
+      originY=bounds.top+(modal.clientTop-modal.scrollTop)*scaleY;
+    }
+    const x=(left-originX)/scaleX,y=(top-originY)/scaleY,w=(right-left)/scaleX,h=(bottom-top)/scaleY;
+    const track=Math.max(0,(vertical?h:w)-8);
+    const length=Math.min(track,Math.max(22,track*extent/content));
+    const travel=Math.max(0,track-length);
+    const position=travel*Math.max(0,Math.min(1,offset/(content-extent)));
+    rail.travel=travel;rail.maximum=content-extent;rail.scale=vertical?scaleY:scaleX;
+    element.hidden=false;element.dataset.visible='true';
+    if(vertical){
+      element.style.left=(x+w-12)+'px';element.style.top=(y+4)+'px';element.style.height=track+'px';
+      thumb.style.height=length+'px';thumb.style.transform='translateY('+position+'px)';
+    }else{
+      element.style.left=(x+4)+'px';element.style.top=(y+h-12)+'px';element.style.width=track+'px';
+      thumb.style.width=length+'px';thumb.style.transform='translateX('+position+'px)';
+    }
+  }
+  const resize=new ResizeObserver(requestUpdate);
+  const mutations=new MutationObserver(requestUpdate);
+  for(const source of sources){
+    source.classList.add('custom-scroll-source');
+    const modal=source.closest('dialog');
+    const axes=source.classList.contains('tabs')?['x']:['y'];
+    for(const axis of axes){
+      const element=document.createElement('div');element.className='scroll-rail';element.hidden=true;element.dataset.axis=axis;
+      if(modal)element.dataset.modal='true';
+      if(source===optionsMenu)element.style.zIndex='12';
+      element.setAttribute('aria-hidden','true');
+      const thumb=document.createElement('div');thumb.className='scroll-thumb';element.append(thumb);
+      (modal??document.body).append(element);
+      const rail={source,element,thumb,axis,modal,travel:0,maximum:0,scale:1};
+      rails.push(rail);
+      let drag=null;
+      thumb.addEventListener('pointerdown',event=>{
+        if(event.button!==0||rail.travel<=0)return;
+        event.preventDefault();event.stopPropagation();
+        const vertical=axis==='y';
+        drag={id:event.pointerId,start:vertical?event.clientY:event.clientX,offset:vertical?source.scrollTop:source.scrollLeft};
+        element.dataset.dragging='true';thumb.setPointerCapture(event.pointerId);
+      });
+      thumb.addEventListener('pointermove',event=>{
+        if(!drag||drag.id!==event.pointerId||rail.travel<=0)return;
+        const vertical=axis==='y';
+        const delta=((vertical?event.clientY:event.clientX)-drag.start)/rail.scale;
+        const offset=drag.offset+delta/rail.travel*rail.maximum;
+        if(vertical)source.scrollTop=offset;else source.scrollLeft=offset;
+        requestUpdate();
+      });
+      const end=event=>{if(drag?.id===event.pointerId){drag=null;element.dataset.dragging='false';}};
+      thumb.addEventListener('pointerup',end);thumb.addEventListener('pointercancel',end);thumb.addEventListener('lostpointercapture',end);
+    }
+    source.addEventListener('scroll',requestUpdate,{passive:true});
+    resize.observe(source);
+    mutations.observe(source,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open','data-collapsed']});
+  }
+  resize.observe(app);
+  resize.observe(document.querySelector('.sidebar'));
+  resize.observe(document.querySelector('.workspace'));
+  document.addEventListener('scroll',requestUpdate,{capture:true,passive:true});
+  document.addEventListener('transitionend',requestUpdate,{capture:true});
+  document.addEventListener('animationend',requestUpdate,{capture:true});
+  window.addEventListener('resize',requestUpdate,{passive:true});
+  requestUpdate();
+}
+
+installScrollbars();applySettings();reveal(state.active);showFile();renderTree();persist();prepareRuntime().then(proceed=>{if(proceed)loadMonaco();}).catch(()=>loadMonaco());
 </script>
 </body>
 </html>
