@@ -79,7 +79,23 @@ async function execute(message){
   py.setStdout({write:buffer=>stdout.write(buffer)});
   py.setStderr({write:buffer=>stderr.write(buffer)});
   stageFiles(py.FS,entries);
-  py.setStdin({stdin:createInput(stdin??"",inputBuffer)});
+  if(inputBuffer){
+    const next=createInput(stdin??"",inputBuffer);
+    const encoder=new TextEncoder();
+    let pending=new Uint8Array(0),offset=0;
+    py.setStdin({read(buffer){
+      if(offset===pending.length){
+        const line=next();
+        if(line===null)return 0;
+        pending=encoder.encode(line+"\n");
+        offset=0;
+      }
+      const count=Math.min(buffer.length,pending.length-offset);
+      buffer.set(pending.subarray(offset,offset+count));
+      offset+=count;
+      return count;
+    }});
+  }else py.setStdin({stdin:inputReader(stdin??"")});
   if(script)py.globals.set("__workspace_script",script);
   send("phase",{phase:"running"});
   try{await py.runPythonAsync(mode==="repl"?repl:bootstrap);}
