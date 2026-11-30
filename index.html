@@ -158,12 +158,14 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 :where(button:not(.monaco-host button)):disabled{cursor:default;opacity:.45}
 
 .terminal-input{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px 10px}
-.terminal-input[hidden],.terminal-input input{min-width:0;flex:1;border:1px solid var(--border);border-radius:8px;background:#141414;color:var(--text);font:13px/1.4 var(--mono);padding:8px 10px;outline:none}
+.terminal-input[hidden]{display:none}
+.terminal-input input{min-width:0;flex:1;border:1px solid var(--border);border-radius:8px;background:#141414;color:var(--text);font:13px/1.4 var(--mono);padding:8px 10px;outline:none}
 .terminal-input input:focus{border-color:var(--accent)}
 .terminal-input .primary{min-height:32px;padding:6px 12px;font-size:12px}
 .terminal-input .icon{width:30px;height:30px}
-@media(max-width:640px){.terminal-input{padding:4px 8px 6px}.analysis-status{font-size:11px;color:var(--muted);max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.analysis-status:empty{display:none}@media(max-width:640px){.analysis-status{display:none}}
-@media(max-width:640px){.terminal-input{padding:4px 8px 6px}.output-panel{height:clamp(170px,40dvh,280px)}}
+.analysis-status{font-size:11px;color:var(--muted);max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.analysis-status:empty{display:none}
+@media(max-width:640px){.terminal-input{padding:4px 8px 6px}.output-panel{height:clamp(170px,40dvh,280px)}.analysis-status{display:none}}
 </style>
 </head>
 <body>
