@@ -110,12 +110,13 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .doc-open svg{width:16px;height:16px;color:var(--muted)}
 .doc-open span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .doc-close{width:26px;height:26px;margin-right:4px;border-radius:8px}
+.doc-close svg{width:14px;height:14px}
 
 
 
 
 
-@media(max-width:640px){.code,.syntax{padding-left:4px}.doc-tab{max-width:170px}}
+@media(max-width:640px){.doc-tab{max-width:170px}}
 
 .workspace-header{gap:8px}
 .tabs{flex:1;min-width:0;width:auto}
@@ -145,6 +146,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .stdin-box textarea{display:block;width:100%;height:54px;min-height:40px;resize:vertical;max-height:100px;margin-top:4px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--hover);color:var(--text);font:12px/1.4 var(--mono)}
 @media(max-width:640px){.workspace-header{gap:4px}.execution-actions{gap:2px}.run-button{padding:0 8px}.run-button span{display:none}.output-panel{height:clamp(130px,34vh,250px)}.output-header{padding:4px 8px}.output-text{padding-left:8px}.run-state{max-width:85px}}
 
+.editor{position:relative;flex:1 1 0%;min-width:0;min-height:0;display:flex;overflow:hidden}
 .monaco-host{position:absolute;inset:0;min-width:0;min-height:0}
 .monaco-host textarea:focus-visible{outline:none}
 .editor-loading{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:var(--canvas);color:var(--muted);text-align:center}
@@ -324,8 +326,8 @@ function renderTree(){
 const MONACO_BASE='https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/';
 const host=$('monaco-host'),loading=$('editor-loading'),editorMessage=$('editor-message'),retry=$('editor-retry');
 let engine=null,editor=null,loadAttempt=0,loadState='idle',loadTimer=null;
-function pythonFile(){return !!node(state.active)?.name.toLowerCase().endsWith('.py');}
-function languageFor(name){const ext=name.toLowerCase().split('.').pop();return ({py:'python',pyw:'python',pyi:'python',json:'json',md:'markdown',js:'javascript',ts:'typescript',html:'html',css:'css',xml:'xml',yaml:'yaml',yml:'yaml',sql:'sql',sh:'shell',ini:'ini'})[ext]??'plaintext';}
+function pythonFile(){return /\.(py|pyw)$/i.test(node(state.active)?.name??'');}
+function languageFor(name){const ext=name.includes('.')?name.toLowerCase().split('.').pop():'';const languages={py:'python',pyw:'python',pyi:'python',json:'json',md:'markdown',js:'javascript',ts:'typescript',html:'html',css:'css',xml:'xml',yaml:'yaml',yml:'yaml',sql:'sql',sh:'shell',ini:'ini'};return Object.hasOwn(languages,ext)?languages[ext]:'plaintext';}
 function modelFor(n){
   if(!engine||!n||n.kind!=='file')return null;
   let model=models.get(n.id);
@@ -431,9 +433,11 @@ function mountMonaco(attempt){
     });
     editor.onDidChangeCursorPosition(updatePosition);
     editor.addCommand(engine.KeyMod.CtrlCmd|engine.KeyCode.Enter,()=>{if(!running&&!dialog.open)startRun();});
-    clearTimeout(loadTimer);loadState='ready';loading.hidden=true;retry.hidden=true;showFile();
+    showFile();clearTimeout(loadTimer);loadState='ready';loading.hidden=true;retry.hidden=true;
   }catch(error){
-    editor?.dispose();editor=null;engine=null;
+    editor?.dispose();editor=null;
+    for(const model of models.values())model.dispose();
+    models.clear();engine=null;
     failEditor(attempt,'Monaco could not initialize. Retry to load the editor.');
     console.error(error);
   }
