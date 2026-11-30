@@ -63,7 +63,7 @@ function createInput(text,buffer){
     if(Atomics.load(header,0)===2){eof=true;return null;}
     const length=Atomics.load(header,1);
     if(length<0||length>bytes.length)throw new Error("Invalid terminal input length");
-    const line=decoder.decode(bytes.subarray(0,length));
+    const line=decoder.decode(bytes.slice(0,length));
     return line;
   };
 }
