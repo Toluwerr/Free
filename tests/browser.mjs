@@ -88,15 +88,18 @@ try {
   await page.waitForFunction(()=>analysisResults.get(state.active)?.version===editor.getModel().getVersionId()&&monaco.editor.getModelMarkers({owner:'python-syntax',resource:editor.getModel().uri}).length===0,null,{timeout:30000});
   pass('Real Python parser, symbol analysis, and diagnostic recovery');
   await page.locator('#settings').click();
-  await page.locator('#setting-fontSize').selectOption('20');
-  await page.locator('#setting-tabSize').selectOption('2');
+  await page.locator('#setting-fontSize').click();
+  await page.locator('#settings-options').getByRole('option',{name:'20',exact:true}).click();
+  await page.locator('#setting-tabSize').click();
+  await page.locator('#settings-options').getByRole('option',{name:'2',exact:true}).click();
   await page.locator('#setting-wordWrap').check();
 
   await page.locator('#setting-lineNumbers').uncheck();
   await page.locator('#setting-minimap').check();
   await page.locator('#setting-suggestions').uncheck();
   await page.locator('#setting-pairBrackets').uncheck();
-  await page.locator('#setting-terminalFont').selectOption('16');
+  await page.locator('#setting-terminalFont').click();
+  await page.locator('#settings-options').getByRole('option',{name:'16',exact:true}).click();
   await page.locator('#setting-clearOutput').uncheck();
   assert.equal(await page.evaluate(()=>editor.getOption(monaco.editor.EditorOption.fontSize)),20);
   assert.equal(await page.evaluate(()=>editor.getModel().getOptions().tabSize),2);

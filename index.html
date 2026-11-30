@@ -55,7 +55,7 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .explorer-actions .icon,.node-actions .icon{width:28px;height:28px}
 .explorer-actions svg,.node-actions svg{width:17px;height:17px}
 .destination{font-size:12px;color:var(--muted);margin:0 12px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
-.tree{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:#474747 transparent;display:flex;flex-direction:column;gap:2px}
+.tree{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;display:flex;flex-direction:column;gap:2px}
 .node-row{display:flex;align-items:center;gap:2px;min-width:0;flex:none;border-radius:var(--compact);position:relative;transition:background 150ms}
 .node-row:hover{background:var(--hover)}
 .node-row[data-active=true]{background:var(--selected)}
@@ -81,12 +81,12 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .app[data-collapsed=true] .settings-button span{display:none}
 
 .workspace{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
-.workspace-header{height:60px;display:flex;align-items:center;padding:0 8px 0 4px;flex:none;gap:12px;border-bottom:1px solid var(--border)}
+.workspace-header{height:60px;display:flex;align-items:center;padding:0 8px 0 4px;flex:none;gap:12px}
 .tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .doc-tab{position:relative;display:flex;align-items:center;flex:none;max-width:220px;height:40px;border-radius:var(--compact);background:transparent;transition:background var(--quick),color var(--quick);color:var(--muted)}
 .doc-tab:hover{background:var(--hover)}
-.doc-tab[data-active=true]{background:var(--selected);color:var(--text)}
+.doc-tab[data-active=true]{background:var(--surface);color:var(--text)}
 .doc-tab[data-active=true]:hover{background:var(--pressed)}
 .doc-open{display:flex;align-items:center;gap:8px;min-width:0;flex:1;height:40px;padding:0 4px 0 12px;text-align:left;border-radius:var(--compact)}
 .doc-open svg{width:18px;height:18px;color:var(--muted)}
@@ -112,23 +112,37 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .run-button svg{width:16px;height:16px;stroke-width:1.8}
 :where(.icon,.run-button,.primary,.secondary,.destructive,.settings-button){transition-property:background,color,transform;transition-duration:var(--quick);transition-timing-function:var(--ease)}
 :where(.icon,.run-button,.primary,.secondary,.destructive,.settings-button):not(:disabled):active{transform:scale(.96)}
-.editor-path{display:flex;align-items:center;gap:6px;flex:none;min-width:0;height:32px;padding:0 16px;color:var(--muted);font-size:12px;overflow:hidden;white-space:nowrap}
+.editor-path{display:flex;align-items:center;gap:8px;flex:none;min-width:0;height:38px;padding:0 16px;margin:0 4px;background:#111;border-radius:16px 16px 0 0;color:var(--muted);font-size:12px;overflow:hidden;white-space:nowrap}
 .editor-path[hidden]{display:none}
 .editor-path svg{width:14px;height:14px}
 .editor-path span{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .editor-path .path-current{color:var(--text);font-weight:500}
 .editor-path .path-parent{flex:0 1 auto}
 .editor-path .path-current{flex:0 0 auto;max-width:65%}
-.editor{position:relative;flex:1 1 0%;min-width:0;min-height:0;display:flex;overflow:hidden}
+.editor{position:relative;flex:1 1 0%;min-width:0;min-height:0;display:flex;overflow:hidden;background:#0d0d0d;margin:0 4px 8px;border-radius:0 0 16px 16px}
 .monaco-host{position:absolute;inset:0;min-width:0;min-height:0}
 .monaco-host textarea:focus-visible{outline:none}
+:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog){scrollbar-color:#555 transparent;scrollbar-width:thin}
+:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar{width:10px;height:10px}
+:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar-track{background:transparent}
+:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar-thumb{background:#555;border:2px solid transparent;background-clip:padding-box;border-radius:999px}
+:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar-thumb:hover{background-color:#777}
+:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar-thumb:active{background-color:#999}
+:where(.tree,.output-text,.debug-list,.package-list,.settings-options,dialog)::-webkit-scrollbar-corner{background:transparent}
+.monaco-host .monaco-scrollable-element>.scrollbar>.slider{border-radius:999px!important}
+.monaco-host .monaco-scrollable-element>.scrollbar.vertical>.slider{margin-left:2px;width:6px!important}
+.monaco-host .monaco-scrollable-element>.scrollbar.horizontal>.slider{margin-top:2px;height:6px!important}
+.monaco-host .monaco-scrollable-element>.shadow{box-shadow:none!important}
+.monaco-host .suggest-widget,.monaco-host .monaco-hover,.monaco-host .parameter-hints-widget,.monaco-host .find-widget{border-radius:12px!important;overflow:hidden}
+.monaco-host .suggest-widget .monaco-list-row{border-radius:6px}
+
 .editor[hidden],.empty-editor[hidden],#name-field[hidden]{display:none}
 .empty-editor{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
 .empty-editor h2{font-size:22px;font-weight:600;letter-spacing:-.03em;margin:0}
 .empty-editor p{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 4px;max-width:300px}
-.editor-loading{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:var(--canvas);color:var(--muted);text-align:center}
+.editor-loading{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#0d0d0d;color:var(--muted);text-align:center}
 .editor-loading[hidden],#editor-retry[hidden]{display:none}
-.status{min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 12px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;flex:none}
+.status{min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 12px;color:var(--muted);font-size:12px;flex:none}
 .status-right{display:flex;align-items:center;gap:12px;min-width:0;white-space:nowrap}
 .status-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .save-error{color:#e7acac}
@@ -224,8 +238,18 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 #settings-form .setting-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:12px 0;min-height:56px;color:var(--text);font-size:16px;font-weight:400;cursor:pointer}
 #settings-form .setting-row:focus-within{color:var(--text)}
 .setting-row span{min-width:0;line-height:1.35}
-.setting-row select{appearance:none;min-width:76px;flex:none;border:0;border-radius:var(--pill);background-color:var(--selected);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3' fill='none' stroke='%23b8b8b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;color:var(--muted);font:inherit;padding:7px 28px 7px 12px;text-align:right;cursor:pointer;transition:background-color var(--quick),color var(--quick)}
-.setting-row select:hover{background-color:var(--pressed);color:var(--text)}
+.setting-select{min-width:84px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;border-radius:var(--pill);background:var(--selected);color:var(--text);font:inherit;padding:8px 12px;transition:background var(--quick),color var(--quick)}
+.setting-select:hover,.setting-select[aria-expanded=true]{background:var(--pressed)}
+.setting-select svg{width:14px;height:14px;color:var(--muted);transition:transform var(--motion) var(--ease)}
+.setting-select[aria-expanded=true] svg{transform:rotate(180deg)}
+.settings-options{position:absolute;z-index:5;width:152px;max-width:calc(100% - 24px);padding:4px;overflow:auto;overscroll-behavior:contain;background:#303030;border:1px solid var(--border);border-radius:16px;box-shadow:0 6px 18px #0004;animation:options-enter 150ms var(--ease) both}
+.settings-options[hidden]{display:none}
+@keyframes options-enter{from{opacity:0;transform:translateY(-3px) scale(.98)}to{opacity:1;transform:none}}
+.setting-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:38px;padding:0 12px;border-radius:10px;text-align:left;white-space:nowrap;font-size:14px}
+.setting-option:hover,.setting-option:focus-visible{background:#424242}
+.setting-option[aria-selected=true]{font-weight:600}
+.setting-option svg{width:16px;height:16px;color:var(--accent);visibility:hidden}
+.setting-option[aria-selected=true] svg{visibility:visible}
 .switch-track{position:relative;display:block;flex:none;width:60px;height:28px;border-radius:var(--pill)}
 #settings-form .switch-track input[type=checkbox]{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer;z-index:1;touch-action:manipulation}
 .switch-face{position:absolute;inset:0;display:flex;align-items:center;border-radius:inherit;background:#929297;pointer-events:none;transition:background-color 180ms var(--ease)}
@@ -234,7 +258,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .switch-track input:checked+.switch-face::before{transform:translateX(22px)}
 .switch-track input:active+.switch-face::before{width:37px}
 .switch-track input:checked:active+.switch-face::before{transform:translateX(19px)}
-.switch-track input:focus-visible+.switch-face,.setting-row select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.switch-track input:focus-visible+.switch-face,.setting-select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #settings-dialog .dialog-actions{margin-top:24px;align-items:center}
 #settings-dialog .dialog-actions .primary,#settings-dialog .dialog-actions .secondary{border-radius:var(--pill);min-height:44px;padding:0 20px}
 
@@ -246,7 +270,8 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
   .app:not([data-collapsed=true]) .workspace{margin-left:calc(var(--rail) + 4px)}
   .side-top,.workspace-header{height:52px}
   .workspace-header{padding:0 4px;gap:4px}
-  .editor-path{height:26px;padding:0 8px;font-size:11px}
+  .editor-path{height:30px;padding:0 10px;margin:0 4px 0 0;font-size:11px}
+  .editor{margin:0 4px 4px 0}
   .execution-actions{gap:4px}
   .tool-group{gap:0;padding:0}
   .tool-group .icon{width:32px;height:36px}
@@ -288,6 +313,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 }
 @media(max-height:430px){
   .editor-path{display:none}
+  .editor{border-radius:16px}
   .output-panel{height:clamp(120px,42dvh,175px)}
   .output-panel:has(.debug-panel:not([hidden])){height:clamp(160px,52dvh,220px)}
   .debug-list{max-height:44px}
@@ -316,7 +342,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 </main>
 <dialog id="file-dialog" aria-labelledby="dialog-title"><form id="file-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="name-field"><label for="node-input">Name</label><input id="node-input" autocomplete="off" spellcheck="false" maxlength="120"></div><div id="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div></form></dialog>
 <dialog id="package-dialog" aria-labelledby="package-title"><div class="package-head"><h2 id="package-title">Packages</h2><button class="icon" id="package-close" type="button" title="Close" aria-label="Close packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="package-form"><label for="package-name">Package name</label><div class="package-add"><input id="package-name" placeholder="e.g. numpy or six==1.17.0" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="primary" id="package-install">Install</button></div><div id="package-error" role="alert"></div></form><div class="package-list" id="package-list" aria-label="Workspace packages"></div><p class="package-note">Compatible Python and WebAssembly packages only. Dependencies are restored when a program starts.</p></dialog>
-<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="package-head"><h2 id="settings-title">Settings</h2><button class="icon" id="settings-close" type="button" aria-label="Close settings" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="settings-form"><div class="settings-section">Editor</div><div class="settings-group"><label class="setting-row" for="setting-fontSize"><span>Font size</span><select id="setting-fontSize" name="fontSize"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>20</option><option>22</option><option>24</option></select></label><label class="setting-row" for="setting-tabSize"><span>Indent size</span><select id="setting-tabSize" name="tabSize"><option>2</option><option>4</option><option>8</option></select></label><label class="setting-row" for="setting-wordWrap"><span>Word wrap</span><span class="switch-track"><input type="checkbox" id="setting-wordWrap" name="wordWrap" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label><label class="setting-row" for="setting-lineNumbers"><span>Line numbers</span><span class="switch-track"><input type="checkbox" id="setting-lineNumbers" name="lineNumbers" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label><label class="setting-row" for="setting-minimap"><span>Minimap</span><span class="switch-track"><input type="checkbox" id="setting-minimap" name="minimap" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label><label class="setting-row" for="setting-suggestions"><span>Automatic suggestions</span><span class="switch-track"><input type="checkbox" id="setting-suggestions" name="suggestions" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label><label class="setting-row" for="setting-pairBrackets"><span>Automatic bracket and quote pairing</span><span class="switch-track"><input type="checkbox" id="setting-pairBrackets" name="pairBrackets" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label></div><div class="settings-section">Terminal</div><div class="settings-group"><label class="setting-row" for="setting-terminalFont"><span>Font size</span><select id="setting-terminalFont" name="terminalFont"><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option></select></label><label class="setting-row" for="setting-clearOutput"><span>Clear output on run</span><span class="switch-track"><input type="checkbox" id="setting-clearOutput" name="clearOutput" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label></div></form><div class="dialog-actions"><button class="secondary" id="settings-reset" type="button">Reset defaults</button><button class="primary" id="settings-done" type="button">Done</button></div></dialog>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="package-head"><h2 id="settings-title">Settings</h2><button class="icon" id="settings-close" type="button" aria-label="Close settings" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="settings-form"><div class="settings-section">Editor</div><div class="settings-group"><div class="setting-row"><span id="label-fontSize">Font size</span><button class="setting-select" id="setting-fontSize" type="button" data-setting="fontSize" aria-haspopup="listbox" aria-expanded="false" aria-controls="settings-options" aria-labelledby="label-fontSize value-fontSize"><span id="value-fontSize"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><div class="setting-row"><span id="label-tabSize">Indent size</span><button class="setting-select" id="setting-tabSize" type="button" data-setting="tabSize" aria-haspopup="listbox" aria-expanded="false" aria-controls="settings-options" aria-labelledby="label-tabSize value-tabSize"><span id="value-tabSize"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><label class="setting-row" for="setting-wordWrap"><span>Word wrap</span><span class="switch-track"><input type="checkbox" id="setting-wordWrap" name="wordWrap" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label><label class="setting-row" for="setting-lineNumbers"><span>Line numbers</span><span class="switch-track"><input type="checkbox" id="setting-lineNumbers" name="lineNumbers" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label><label class="setting-row" for="setting-minimap"><span>Minimap</span><span class="switch-track"><input type="checkbox" id="setting-minimap" name="minimap" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label><label class="setting-row" for="setting-suggestions"><span>Automatic suggestions</span><span class="switch-track"><input type="checkbox" id="setting-suggestions" name="suggestions" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label><label class="setting-row" for="setting-pairBrackets"><span>Automatic bracket and quote pairing</span><span class="switch-track"><input type="checkbox" id="setting-pairBrackets" name="pairBrackets" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label></div><div class="settings-section">Terminal</div><div class="settings-group"><div class="setting-row"><span id="label-terminalFont">Font size</span><button class="setting-select" id="setting-terminalFont" type="button" data-setting="terminalFont" aria-haspopup="listbox" aria-expanded="false" aria-controls="settings-options" aria-labelledby="label-terminalFont value-terminalFont"><span id="value-terminalFont"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><label class="setting-row" for="setting-clearOutput"><span>Clear output on run</span><span class="switch-track"><input type="checkbox" id="setting-clearOutput" name="clearOutput" role="switch"><span class="switch-face" aria-hidden="true"></span></span></label></div></form><div class="dialog-actions"><button class="secondary" id="settings-reset" type="button">Reset defaults</button><button class="primary" id="settings-done" type="button">Done</button></div><div class="settings-options" id="settings-options" role="listbox" aria-label="Setting values" hidden></div></dialog>
 <script>
 const $=id=>document.getElementById(id);
 const app=$('app'),toggle=$('toggle'),files=$('files'),position=$('position'),saved=$('saved'),tree=$('tree'),dialog=$('file-dialog'),input=$('node-input');
@@ -408,13 +434,82 @@ function applySettings(){
   }
 }
 const settingsDialog=$('settings-dialog'),settingsForm=$('settings-form');
+const optionsMenu=$('settings-options');
+let activeSetting=null;
 function renderSettings(){
   for(const [name,value] of Object.entries(state.settings)){
-    const field=settingsForm.elements.namedItem(name);
-    if(field.type==='checkbox')field.checked=value;
-    else field.value=String(value);
+    if(typeof value==='boolean')settingsForm.elements.namedItem(name).checked=value;
+    else $('value-'+name).textContent=String(value);
   }
 }
+function closeSettingOptions(restore=false){
+  if(!activeSetting)return;
+  const trigger=activeSetting;
+  activeSetting=null;optionsMenu.hidden=true;
+  trigger.setAttribute('aria-expanded','false');
+  if(restore&&settingsDialog.open)trigger.focus({preventScroll:true});
+}
+function placeSettingOptions(){
+  if(!activeSetting)return;
+  const r=activeSetting.getBoundingClientRect(),d=settingsDialog.getBoundingClientRect();
+  const visibleTop=Math.max(d.top,0),visibleBottom=Math.min(d.bottom,innerHeight);
+  const below=visibleBottom-r.bottom-12,above=r.top-visibleTop-12;
+  const openingUp=below<160&&above>below;
+  const available=Math.max(50,openingUp?above:below);
+  const scaleX=d.width/settingsDialog.offsetWidth||1,scaleY=d.height/settingsDialog.offsetHeight||1;
+  optionsMenu.style.maxHeight=Math.min(260,available/scaleY)+'px';
+  const localRight=(r.right-d.left)/scaleX+settingsDialog.scrollLeft;
+  optionsMenu.style.left=Math.max(12,Math.min(settingsDialog.clientWidth-optionsMenu.offsetWidth-12,localRight-optionsMenu.offsetWidth))+'px';
+  const anchor=(openingUp?r.top:r.bottom)-d.top;
+  optionsMenu.style.top=(anchor/scaleY+settingsDialog.scrollTop+(openingUp?-optionsMenu.offsetHeight-5:5))+'px';
+}
+function openSettingOptions(trigger){
+  if(activeSetting===trigger){closeSettingOptions(true);return;}
+  closeSettingOptions();
+  activeSetting=trigger;trigger.setAttribute('aria-expanded','true');
+  const name=trigger.dataset.setting;
+  optionsMenu.setAttribute('aria-labelledby','label-'+name);
+  optionsMenu.replaceChildren();
+  for(const value of settingsChoices[name]){
+    const option=document.createElement('button');
+    option.type='button';option.className='setting-option';option.setAttribute('role','option');
+    option.setAttribute('aria-selected',String(state.settings[name]===value));option.dataset.value=String(value);
+    option.tabIndex=-1;
+    const label=document.createElement('span');label.textContent=String(value);
+    const check=document.createElement('span');check.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+    option.append(label,check);
+    option.addEventListener('click',()=>{
+      state.settings=normalizeSettings({...state.settings,[name]:value});
+      renderSettings();applySettings();persist();closeSettingOptions(true);
+    });
+    optionsMenu.append(option);
+  }
+  optionsMenu.hidden=false;
+  placeSettingOptions();
+  optionsMenu.querySelector('[aria-selected=true]')?.focus({preventScroll:true});
+  const selected=optionsMenu.querySelector('[aria-selected=true]');
+  if(selected)optionsMenu.scrollTop=Math.max(0,selected.offsetTop-optionsMenu.clientHeight/2);
+}
+for(const trigger of settingsForm.querySelectorAll('.setting-select')){
+  trigger.addEventListener('click',()=>openSettingOptions(trigger));
+  trigger.addEventListener('keydown',event=>{
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();openSettingOptions(trigger);}
+  });
+}
+optionsMenu.addEventListener('keydown',event=>{
+  const options=[...optionsMenu.querySelectorAll('.setting-option')],index=options.indexOf(document.activeElement);
+  if(event.key==='Escape'||event.key==='Tab'){
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();}
+    closeSettingOptions(true);return;
+  }
+  const next=event.key==='ArrowDown'?Math.min(index+1,options.length-1):event.key==='ArrowUp'?Math.max(index-1,0):event.key==='Home'?0:event.key==='End'?options.length-1:null;
+  if(next!==null){event.preventDefault();options[next]?.focus({preventScroll:true});const option=options[next];if(option){if(option.offsetTop<optionsMenu.scrollTop)optionsMenu.scrollTop=option.offsetTop;else if(option.offsetTop+option.offsetHeight>optionsMenu.scrollTop+optionsMenu.clientHeight)optionsMenu.scrollTop=option.offsetTop+option.offsetHeight-optionsMenu.clientHeight;}}
+});
+settingsDialog.addEventListener('pointerdown',event=>{if(activeSetting&&!optionsMenu.contains(event.target)&&!activeSetting.contains(event.target))closeSettingOptions();});
+settingsDialog.addEventListener('scroll',()=>{if(activeSetting)closeSettingOptions();},{passive:true});
+window.addEventListener('resize',()=>{if(activeSetting)placeSettingOptions();});
+settingsDialog.addEventListener('cancel',event=>{if(activeSetting){event.preventDefault();closeSettingOptions(true);}});
+
 $('settings').addEventListener('click',()=>{renderSettings();settingsDialog.showModal();});
 for(const id of ['settings-close','settings-done'])$(id).addEventListener('click',()=>settingsDialog.close());
 settingsForm.addEventListener('submit',event=>event.preventDefault());
@@ -426,9 +521,9 @@ settingsForm.addEventListener('change',event=>{
   applySettings();persist();
 });
 $('settings-reset').addEventListener('click',()=>{
-  state.settings={...defaultSettings};renderSettings();applySettings();persist();
+  closeSettingOptions();state.settings={...defaultSettings};renderSettings();applySettings();persist();
 });
-settingsDialog.addEventListener('close',()=>{$('settings').focus();});
+settingsDialog.addEventListener('close',()=>{closeSettingOptions();$('settings').focus();});
 
 state.breakpoints=Object.fromEntries(Object.entries(state.breakpoints&&typeof state.breakpoints==='object'?state.breakpoints:{}).filter(([id,lines])=>node(id)?.kind==='file'&&Array.isArray(lines)).map(([id,lines])=>[id,[...new Set(lines.filter(line=>Number.isInteger(line)&&line>0&&line<=100000))].sort((a,b)=>a-b)]));
 const breakpointDecorations=new Map();
@@ -855,20 +950,26 @@ function mountMonaco(attempt){
     engine.editor.defineTheme('workspace-black',{
       base:'vs-dark',inherit:true,
       rules:[
-        {token:'comment',foreground:'858585'},
+        {token:'comment',foreground:'929292',fontStyle:'italic'},
         {token:'keyword',foreground:'C7A5E7'},
         {token:'string',foreground:'A8C99D'},
         {token:'number',foreground:'DFBD96'},
         {token:'type',foreground:'9FC2E8'},
-        {token:'delimiter',foreground:'B8B8B8'}
+        {token:'delimiter',foreground:'B8B8B8'},
+        {token:'operator',foreground:'B9C9E0'},
+        {token:'identifier',foreground:'E7E7E7'},
+        {token:'constant',foreground:'E1BB8E'}
       ],
       colors:{
-        'editor.background':'#000000','editor.foreground':'#FFFFFF',
-        'editorGutter.background':'#000000','editorLineNumber.foreground':'#929292',
-        'editorLineNumber.activeForeground':'#D2D2D2','editorCursor.foreground':'#FFFFFF',
+        'editor.background':'#0D0D0D','editor.foreground':'#E8E8E8',
+        'editorGutter.background':'#0D0D0D','editorLineNumber.foreground':'#888888',
+        'editorLineNumber.activeForeground':'#F0F0F0','editorCursor.foreground':'#91B4E7',
         'editor.selectionBackground':'#91B4E744','editor.inactiveSelectionBackground':'#91B4E726',
-        'editor.lineHighlightBackground':'#101010','editor.lineHighlightBorder':'#00000000',
-        'editorIndentGuide.background1':'#242424','editorIndentGuide.activeBackground1':'#505050',
+        'editor.lineHighlightBackground':'#191919','editor.lineHighlightBorder':'#00000000',
+        'editorIndentGuide.background1':'#292929','editorIndentGuide.activeBackground1':'#555555',
+        'editorBracketHighlight.foreground1':'#D7B67D','editorBracketHighlight.foreground2':'#C4A5DF','editorBracketHighlight.foreground3':'#9FC2E8',
+        'editorBracketHighlight.foreground4':'#A8C99D','editorBracketHighlight.foreground5':'#D7B67D','editorBracketHighlight.foreground6':'#9FC2E8',
+        'editorBracketHighlight.unexpectedBracket.foreground':'#E7ACAC',
         'editorBracketMatch.background':'#91B4E72C','editorBracketMatch.border':'#91B4E7',
         'editorWidget.background':'#212121','editorWidget.border':'#404040',
         'editorSuggestWidget.background':'#212121','editorSuggestWidget.border':'#404040',
@@ -876,8 +977,8 @@ function mountMonaco(attempt){
         'editorHoverWidget.border':'#404040','input.background':'#1A1A1A',
         'input.foreground':'#FFFFFF','input.border':'#404040','focusBorder':'#91B4E7',
         'list.activeSelectionBackground':'#303030','list.hoverBackground':'#292929',
-        'scrollbarSlider.background':'#FFFFFF22','scrollbarSlider.hoverBackground':'#FFFFFF35',
-        'scrollbarSlider.activeBackground':'#FFFFFF50'
+        'scrollbarSlider.background':'#FFFFFF30','scrollbarSlider.hoverBackground':'#FFFFFF48',
+        'scrollbarSlider.activeBackground':'#FFFFFF65'
       }
     });
     editor=engine.editor.create(host,{
@@ -885,17 +986,18 @@ function mountMonaco(attempt){
       fontFamily:'ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace',
       fontSize:15,lineHeight:24,fontLigatures:false,
       minimap:{enabled:false},glyphMargin:true,folding:true,
-      lineNumbers:'on',lineNumbersMinChars:3,lineDecorationsWidth:12,
-      scrollBeyondLastLine:false,padding:{top:24,bottom:16},
+      lineNumbers:'on',lineNumbersMinChars:3,lineDecorationsWidth:16,
+      scrollBeyondLastLine:false,padding:{top:16,bottom:24},
+      cursorSmoothCaretAnimation:'on',cursorBlinking:'smooth',
       renderLineHighlight:'line',renderWhitespace:'selection',roundedSelection:true,
       tabSize:4,insertSpaces:true,detectIndentation:false,autoIndent:'full',
       autoClosingBrackets:'languageDefined',autoClosingQuotes:'languageDefined',
-      matchBrackets:'always',bracketPairColorization:{enabled:false},
+      matchBrackets:'always',bracketPairColorization:{enabled:true},guides:{indentation:true,highlightActiveIndentation:true,bracketPairs:'active'},
       wordWrap:'off',smoothScrolling:true,
       quickSuggestions:{other:true,comments:false,strings:false},
-      suggest:{showWords:true},wordBasedSuggestions:'matchingDocuments',
+      suggest:{showWords:true,preview:true},wordBasedSuggestions:'matchingDocuments',
       overviewRulerLanes:0,hideCursorInOverviewRuler:true,
-      scrollbar:{verticalScrollbarSize:8,horizontalScrollbarSize:8},
+      scrollbar:{verticalScrollbarSize:10,horizontalScrollbarSize:10,verticalSliderSize:6,horizontalSliderSize:6,useShadows:false},
       accessibilitySupport:'auto',...editorPreferences()
     });
     applySettings();
