@@ -9,10 +9,10 @@
 :root{color-scheme:dark;--canvas:#000;--surface:#212121;--hover:#1a1a1a;--selected:#292929;--pressed:#303030;--text:#fff;--muted:#b8b8b8;--border:rgba(255,255,255,.15);--accent:#91b4e7;--sidebar:248px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
-button,textarea{font:inherit}
-button{color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+button:not(.monaco-host button),textarea:not(.monaco-host textarea){font:inherit}
+button:not(.monaco-host button){color:inherit;cursor:pointer;border:0;background:none}
+button:not(.monaco-host button):focus-visible,textarea:not(.monaco-host textarea):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+svg:not(.monaco-host svg){width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .app{height:100vh;height:100dvh;display:flex;overflow:hidden;padding:8px;gap:8px}
 .sidebar{width:var(--sidebar);flex:none;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border-radius:16px;transition:width 180ms ease}
 .app[data-collapsed=true] .sidebar{width:48px}
@@ -378,7 +378,7 @@ function showFile(){
 function failEditor(attempt,message){
   if(attempt!==loadAttempt||loadState!=='loading')return;
   clearTimeout(loadTimer);loadState='failed';
-  editorMessage.textContent=message;retry.hidden=false;loading.hidden=false;
+  editorMessage.textContent=message;retry.hidden=false;loading.hidden=false;renderRunControls();
 }
 function mountMonaco(attempt){
   if(attempt!==loadAttempt||loadState!=='loading')return;
@@ -433,7 +433,7 @@ function mountMonaco(attempt){
     });
     editor.onDidChangeCursorPosition(updatePosition);
     editor.addCommand(engine.KeyMod.CtrlCmd|engine.KeyCode.Enter,()=>{if(!running&&!dialog.open)startRun();});
-    showFile();clearTimeout(loadTimer);loadState='ready';loading.hidden=true;retry.hidden=true;
+    showFile();clearTimeout(loadTimer);loadState='ready';loading.hidden=true;retry.hidden=true;renderRunControls();
   }catch(error){
     editor?.dispose();editor=null;
     for(const model of models.values())model.dispose();
@@ -515,7 +515,7 @@ $('file-form').addEventListener('submit',event=>{
   else if(!files.inert)$('root').focus();
 });
 $('cancel').addEventListener('click',()=>dialog.close());
-dialog.addEventListener('close',()=>{operation=null;});
+dialog.addEventListener('close',()=>{if(!dialog.open)operation=null;});
 $('root').addEventListener('click',()=>{state.target=null;renderTree();persist();});
 $('new-file').addEventListener('click',()=>openDialog('file'));
 $('new-folder').addEventListener('click',()=>openDialog('folder'));
@@ -535,7 +535,7 @@ function setOutputVisible(visible){
 function renderRunControls(){
   const busy=!!running;
   runButton.dataset.running=String(busy);
-  runButton.disabled=!busy&&!pythonFile();
+  runButton.disabled=!busy&&(!pythonFile()||loadState!=='ready');
   runButton.querySelector('svg').innerHTML=busy?stopIcon:playIcon;
   runButton.querySelector('span').textContent=busy?'Stop':'Run';
   runButton.title=busy?'Stop Python':'Run Python (Ctrl+Enter)';
@@ -564,7 +564,7 @@ function stopRun(){
   if(running)finishRun(running,'Stopped','Program stopped.');
 }
 function startRun(){
-  if(running||!pythonFile())return;
+  if(running||!pythonFile()||loadState!=='ready')return;
   const entry=pathOf(state.active);
   const entries=workspaceSnapshot();
   persist();
