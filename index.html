@@ -33,12 +33,10 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .tab{display:flex;align-items:center;gap:8px;min-width:0;height:36px;padding:0 12px;background:var(--hover);border-radius:10px;font-weight:500}
 .tab svg{width:18px;height:18px;color:var(--muted)}
 .tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.editor{flex:1;min-height:0;display:flex;position:relative;overflow:hidden;padding-top:16px;--line-height:24px;--code-size:15px}
-.gutter{flex:none;min-width:48px;max-width:96px;overflow:hidden;padding:0 12px 0 8px;text-align:right;color:#858585;font:var(--code-size)/var(--line-height) var(--mono);user-select:none}
-.gutter span{display:block;height:var(--line-height)}
-.code{display:block;flex:1;min-width:0;resize:none;overflow:auto;border:0;border-radius:0;background:transparent;color:var(--text);font:var(--code-size)/var(--line-height) var(--mono);padding:0 16px 0 8px;white-space:pre;tab-size:4;caret-color:var(--text);outline:none}
-.code:focus-visible{outline:none}
-.editor:focus-within .gutter{color:var(--muted)}
+
+
+
+
 .status{min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 16px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;flex:none}
 .status-right{display:flex;align-items:center;gap:16px;white-space:nowrap}
 .save-error{color:#e7acac}
@@ -51,8 +49,8 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
   .workspace-header{padding:0 8px}
   .status{padding:4px 8px;gap:8px}
   .status-right{gap:8px}
-  .gutter{min-width:36px;padding:0 6px}
-  .code{font-size:15px;padding-left:4px}
+
+
 }
 
 .side-content{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
@@ -112,16 +110,11 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .doc-open svg{width:16px;height:16px;color:var(--muted)}
 .doc-open span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .doc-close{width:26px;height:26px;margin-right:4px;border-radius:8px}
-.doc-close svg{width:14px;height:14px}
-.code-area{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
-.code,.syntax{font:var(--code-size)/var(--line-height) var(--mono);font-variant-ligatures:none;letter-spacing:0;tab-size:4;white-space:pre;word-spacing:0;box-sizing:border-box;padding:0 16px 0 8px;margin:0;border:0}
-.code{position:absolute;inset:0;width:100%;height:100%;z-index:1;color:transparent;-webkit-text-fill-color:transparent;caret-color:white;background:transparent;resize:none}
-.code::selection{background:rgba(145,180,231,.28);color:transparent}
-.syntax-viewport{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.syntax{position:absolute;top:0;left:0;min-width:100%;width:max-content;color:var(--text);pointer-events:none}
-.syntax .kw{color:#c7a5e7}.syntax .str{color:#a8c99d}.syntax .num{color:#dfbd96}.syntax .comment{color:#858585}.syntax .builtin{color:#9fc2e8}.syntax .op{color:#b8b8b8}
-.syntax .match{background:rgba(145,180,231,.23);outline:1px solid var(--accent);border-radius:2px}
-.syntax .unmatched{background:rgba(231,140,140,.16);outline:1px solid #e7acac;border-radius:2px}
+
+
+
+
+
 @media(max-width:640px){.code,.syntax{padding-left:4px}.doc-tab{max-width:170px}}
 
 .workspace-header{gap:8px}
@@ -151,6 +144,11 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .stdin-box summary{cursor:pointer;padding:4px 2px}
 .stdin-box textarea{display:block;width:100%;height:54px;min-height:40px;resize:vertical;max-height:100px;margin-top:4px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--hover);color:var(--text);font:12px/1.4 var(--mono)}
 @media(max-width:640px){.workspace-header{gap:4px}.execution-actions{gap:2px}.run-button{padding:0 8px}.run-button span{display:none}.output-panel{height:clamp(130px,34vh,250px)}.output-header{padding:4px 8px}.output-text{padding-left:8px}.run-state{max-width:85px}}
+
+.monaco-host{position:absolute;inset:0;min-width:0;min-height:0}
+.monaco-host textarea:focus-visible{outline:none}
+.editor-loading{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:var(--canvas);color:var(--muted);text-align:center}
+.editor-loading[hidden],#editor-retry[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -166,14 +164,14 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
   </aside>
   <section class="workspace" aria-label="Editor workspace">
     <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions"><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></header>
-    <div class="editor" id="editor"><div class="gutter" id="gutter" aria-hidden="true"><span>1</span></div><div class="code-area"><div class="syntax-viewport" id="syntax-viewport" aria-hidden="true"><pre class="syntax" id="syntax"></pre></div><textarea class="code" id="code" aria-label="Python source code for main.py" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div></div>
+    <div class="editor" id="editor"><div id="monaco-host" class="monaco-host"></div><div class="editor-loading" id="editor-loading"><div id="editor-message" role="status">Loading Monaco Editor…</div><button class="secondary" id="editor-retry" type="button" hidden>Retry</button></div></div>
     <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title">Output</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><details class="stdin-box" id="stdin-box"><summary>Standard input</summary><textarea id="stdin" aria-label="Standard input, one line per input call" placeholder="Enter input lines before running" spellcheck="false" autocapitalize="off"></textarea></details></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
   </section>
 </main>
 <dialog id="file-dialog" aria-labelledby="dialog-title"><form id="file-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="name-field"><label for="node-input">Name</label><input id="node-input" autocomplete="off" spellcheck="false" maxlength="120"></div><div id="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div></form></dialog>
 <script>
 const $=id=>document.getElementById(id);
-const app=$('app'),toggle=$('toggle'),files=$('files'),code=$('code'),gutter=$('gutter'),position=$('position'),saved=$('saved'),tree=$('tree'),dialog=$('file-dialog'),input=$('node-input');
+const app=$('app'),toggle=$('toggle'),files=$('files'),position=$('position'),saved=$('saved'),tree=$('tree'),dialog=$('file-dialog'),input=$('node-input');
 const small=matchMedia('(max-width:640px)');
 const key='python-workspace.files.v2',legacyKey='python-workspace.main.py.v1';
 const glyphs={close:'<path d="m6 6 12 12M18 6 6 18"/>',file:'<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M10 13l-2 2 2 2m4-4 2 2-2 2"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',chevron:'<path d="m9 18 6-6-6-6"/>',rename:'<path d="m14 5 5 5M4 20l5-1 11-11a2 2 0 0 0-5-5L4 14z"/>',delete:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/>'};
@@ -235,7 +233,7 @@ if(!Array.isArray(state.tabs)){
   state.tabs=[...new Set(state.tabs.filter(id=>node(id)?.kind==='file'))];
   if(!state.tabs.includes(state.active))state.active=state.tabs.at(-1)??null;
 }
-const histories=new Map(),views=new Map();
+const models=new Map(),views=new Map();
 if(node(state.target)?.kind!=='folder')state.target=null;
 function persist(){
   if(storageBlocked)return;
@@ -247,7 +245,7 @@ function persist(){
 function children(parent){return state.nodes.filter(n=>n.parent===parent).sort((a,b)=>a.kind===b.kind?a.name.localeCompare(b.name,undefined,{numeric:true}):a.kind==='folder'?-1:1);}
 function pathOf(id){const parts=[];for(let n=node(id);n;n=node(n.parent))parts.unshift(n.name);return parts.join('/');}
 function reveal(id){for(let n=node(id);n;n=node(n.parent))if(n.kind==='folder')n.open=true;}
-function capture(){const n=node(state.active);if(n?.kind==='file')n.text=code.value;}
+function capture(){const n=node(state.active),model=models.get(state.active);if(n?.kind==='file'&&model)n.text=model.getValue();}
 function select(id,fromTree=true){
   if(node(id)?.kind!=='file')return;
   rememberView();capture();
@@ -255,7 +253,7 @@ function select(id,fromTree=true){
   state.active=id;state.target=node(id).parent;reveal(id);
   showFile();renderTree();persist();
   if(fromTree&&small.matches)collapse(true);
-  if(!small.matches)code.focus();
+  if(!small.matches)focusEditor();
 }
 function closeTab(id){
   rememberView();capture();
@@ -322,225 +320,148 @@ function renderTree(){
   $('destination').title=$('destination').textContent;
 }
 
-const syntax=$('syntax'),viewport=$('syntax-viewport');
-const keywords=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
-const builtins=new Set('abs all any ascii bin bool breakpoint bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval exec filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple type vars zip __import__'.split(' '));
-function tokenize(text){
-  const out=[];let i=0;
-  const emit=(end,kind='')=>{out.push({start:i,end,kind});i=end;};
-  while(i<text.length){
-    const tail=text.slice(i),c=text[i];
-    if(c==='#'){const j=text.indexOf('\n',i);emit(j<0?text.length:j,'comment');continue;}
-    const string=tail.match(/^(?:br|rb|fr|rf|r|u|b|f)?("""|'''|"|')/i);
-    if(string){
-      const quote=string[1],triple=quote.length===3;let j=i+string[0].length;
-      while(j<text.length){
-        if(text[j]==='\\'){j=Math.min(j+2,text.length);continue;}
-        if(text.startsWith(quote,j)){j+=quote.length;break;}
-        if(!triple&&text[j]==='\n')break;
-        j++;
-      }
-      emit(j,'str');continue;
-    }
-    const word=tail.match(/^[\p{ID_Start}_][\p{ID_Continue}_]*/u);
-    if(word){const w=word[0];emit(i+w.length,keywords.has(w)?'kw':builtins.has(w)?'builtin':'');continue;}
-    const number=tail.match(/^(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(?:\d[\d_]*(?:\.[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?\d[\d_]*)?)[jJ]?/);
-    if(number){emit(i+number[0].length,'num');continue;}
-    if('()[]{}:;,.+-*/%@&|^~<>=!'.includes(c)){emit(i+1,'op');continue;}
-    const space=tail.match(/^\s+/);if(space){emit(i+space[0].length);continue;}
-    emit(i+1);
-  }
-  return out;
-}
-const pairs={'(':')','[':']','{':'}'};
-function bracketMap(text,tokens){
-  const stack=[],map=new Map();
-  for(const t of tokens){
-    if(t.kind!=='op')continue;
-    const c=text[t.start];
-    if(c in pairs){stack.push(t.start);map.set(t.start,-1);}
-    else if(Object.values(pairs).includes(c)){
-      const last=stack.at(-1);
-      if(last!==undefined&&pairs[text[last]]===c){stack.pop();map.set(last,t.start);map.set(t.start,last);}
-      else{map.set(t.start,-1);stack.length=0;}
-    }
-  }
-  return map;
-}
+
+const MONACO_BASE='https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/';
+const host=$('monaco-host'),loading=$('editor-loading'),editorMessage=$('editor-message'),retry=$('editor-retry');
+let engine=null,editor=null,loadAttempt=0,loadState='idle',loadTimer=null;
 function pythonFile(){return !!node(state.active)?.name.toLowerCase().endsWith('.py');}
-let cachedText=null,cachedPython=null,tokens=[],brackets=new Map(),lastMark=null;
-function updateSyntax(){
-  const text=code.value,python=pythonFile();
-  const changed=text!==cachedText||python!==cachedPython;
-  if(changed){
-    cachedText=text;cachedPython=python;
-    tokens=python?tokenize(text):[{start:0,end:text.length,kind:''}];
-    brackets=python?bracketMap(text,tokens):new Map();
-  }
-  let index=-1,other=-1;
-  if(code.selectionStart===code.selectionEnd&&python){
-    const p=code.selectionEnd;
-    if(brackets.has(p-1))index=p-1;
-    else if(brackets.has(p))index=p;
-    if(index!==-1)other=brackets.get(index);
-  }
-  const signature=index+':'+other;
-  if(!changed&&signature===lastMark)return;
-  lastMark=signature;
-  const fragment=document.createDocumentFragment();
-  let plain='';
-  const flush=()=>{if(plain){fragment.append(document.createTextNode(plain));plain='';}};
-  for(const t of tokens){
-    const value=text.slice(t.start,t.end),marked=index!==-1&&(t.start===index||t.start===other);
-    if(!t.kind&&!marked){plain+=value;continue;}
-    flush();
-    const span=document.createElement('span');span.className=t.kind+(marked?(other===-1?' unmatched':' match'):'');span.textContent=value;fragment.append(span);
-  }
-  flush();fragment.append(document.createTextNode('\n'));syntax.replaceChildren(fragment);
+function languageFor(name){const ext=name.toLowerCase().split('.').pop();return ({py:'python',pyw:'python',pyi:'python',json:'json',md:'markdown',js:'javascript',ts:'typescript',html:'html',css:'css',xml:'xml',yaml:'yaml',yml:'yaml',sql:'sql',sh:'shell',ini:'ini'})[ext]??'plaintext';}
+function modelFor(n){
+  if(!engine||!n||n.kind!=='file')return null;
+  let model=models.get(n.id);
+  const language=languageFor(n.name);
+  if(!model){
+    const uri=engine.Uri.from({scheme:'inmemory',path:'/workspace/'+n.id});
+    model=engine.editor.createModel(n.text,language,uri);
+    model.updateOptions({tabSize:4,indentSize:4,insertSpaces:true,trimAutoWhitespace:true});
+    models.set(n.id,model);
+    model.onDidChangeContent(()=>{
+      const current=node(n.id);
+      if(current){current.text=model.getValue();persist();}
+    });
+  }else if(model.getLanguageId()!==language)engine.editor.setModelLanguage(model,language);
+  return model;
 }
-let lineCount=1;
-function syncScroll(){
-  gutter.scrollTop=code.scrollTop;
-  viewport.style.width=code.clientWidth+'px';viewport.style.height=code.clientHeight+'px';
-  syntax.style.transform='translate('+(-code.scrollLeft)+'px,'+(-code.scrollTop)+'px)';
-}
-function updatePosition(){
-  const before=code.value.slice(0,code.selectionEnd).split('\n');
-  position.textContent='Ln '+before.length+', Col '+(before.at(-1).length+1);
-  updateSyntax();
-}
-function renderEditor(){
-  const count=code.value.split('\n').length;
-  if(count!==lineCount){
-    const fragment=document.createDocumentFragment();
-    for(let i=1;i<=count;i++){const line=document.createElement('span');line.textContent=i;fragment.append(line);}
-    gutter.replaceChildren(fragment);lineCount=count;
-  }
-  syncScroll();updatePosition();
-}
-function snapshot(){return {text:code.value,start:code.selectionStart,end:code.selectionEnd};}
 function rememberView(){
-  if(state.active&&node(state.active)){
-    views.set(state.active,{start:code.selectionStart,end:code.selectionEnd,top:code.scrollTop,left:code.scrollLeft});
+  if(editor&&state.active&&editor.getModel()===models.get(state.active)){
+    const view=editor.saveViewState();if(view)views.set(state.active,view);
   }
 }
-function history(){
-  let h=histories.get(state.active);
-  if(!h){h={undo:[],redo:[],lastType:'',lastTime:0};histories.set(state.active,h);}
-  return h;
+function disposeDocument(id){
+  const model=models.get(id);
+  if(model){if(editor?.getModel()===model)editor.setModel(null);model.dispose();models.delete(id);}
+  views.delete(id);
 }
-function record(before,type='',group=false){
-  if(before.text===code.value)return;
-  const h=history(),now=Date.now();
-  const join=group&&type===h.lastType&&now-h.lastTime<700&&h.undo.length&&h.lastEnd===before.start&&before.start===before.end;
-  if(!join){h.undo.push(before);if(h.undo.length>100)h.undo.shift();}
-  h.redo.length=0;h.lastType=type;h.lastTime=now;h.lastEnd=code.selectionEnd;
-}
-function changed(before,type='',group=false){record(before,type,group);capture();renderEditor();persist();}
-function undo(redo=false){
-  if(!state.active)return;
-  const h=history(),from=redo?h.redo:h.undo,to=redo?h.undo:h.redo;
-  if(!from.length)return;
-  to.push(snapshot());const next=from.pop();
-  code.value=next.text;code.setSelectionRange(next.start,next.end);
-  h.lastType='';capture();renderEditor();persist();
+function syncScroll(){editor?.layout();}
+function focusEditor(){editor?.focus();}
+function updatePosition(){
+  const p=editor?.getPosition();
+  position.textContent=p?'Ln '+p.lineNumber+', Col '+p.column:'Ln 1, Col 1';
 }
 function showFile(){
   const n=node(state.active);
-  $('editor').hidden=!n;$('empty').hidden=!!n;
-  $('language').textContent=n?(n.name.toLowerCase().endsWith('.py')?'Python':'Plain text'):'';
-  position.hidden=!n;
-  code.setAttribute('aria-label','Source code for '+(n?.name??'file'));
-  if(code.value!==(n?.text??''))code.value=n?.text??'';
-  const view=views.get(state.active);
-  code.setSelectionRange(view?.start??0,view?.end??0);code.scrollTop=view?.top??0;code.scrollLeft=view?.left??0;
-  pending=null;lastInput=snapshot();renderTabs();renderEditor();renderRunControls();
-}
-function edit(text,start,end,selectionStart,selectionEnd=selectionStart){
-  const before=snapshot();code.setRangeText(text,start,end,'end');
-  code.setSelectionRange(selectionStart,selectionEnd);
-  changed(before);lastInput=snapshot();
-}
-function lineBeginning(text,pos){return text.slice(0,pos).lastIndexOf('\n')+1;}
-function indentation(text,start,end,outdent){
-  if(start===end&&!outdent){
-    const lineStart=lineBeginning(text,start);
-    const count=4-(start-lineStart)%4;
-    return {text:' '.repeat(count),start,end,selectionStart:start+count,selectionEnd:start+count};
-  }
-  const first=lineBeginning(text,start);
-  const effectiveEnd=end>start&&text[end-1]==='\n'?end-1:end;
-  let last=text.indexOf('\n',effectiveEnd);if(last<0)last=text.length;
-  let shiftFirst=0,shiftTotal=0;
-  const replacement=text.slice(first,last).split('\n').map((line,i)=>{
-    const removed=outdent?(line.startsWith('\t')?1:(line.match(/^ {1,4}/)?.[0].length??0)):0;
-    const delta=outdent?-removed:4;
-    if(i===0)shiftFirst=delta;shiftTotal+=delta;
-    return outdent?line.slice(removed):'    '+line;
-  }).join('\n');
-  const s=Math.max(first,start+shiftFirst),e=Math.max(s,end+shiftTotal);
-  return {text:replacement,start:first,end:last,selectionStart:s,selectionEnd:e};
-}
-function newlineIndent(text,start,end){
-  const lineStart=lineBeginning(text,start);
-  const prefix=text.slice(lineStart,start),leading=prefix.match(/^[ \t]*/)[0];
-  const ts=tokenize(prefix);
-  const meaningful=ts.filter(t=>t.kind!=='comment'&&prefix.slice(t.start,t.end).trim());
-  const last=meaningful.at(-1),lastChar=last?.kind==='op'?prefix[last.start]:'';
-  const base=leading+(lastChar&&':([{'.includes(lastChar)?'    ':'');
-  if(lastChar in pairs&&pairs[lastChar]===text[end])return {value:'\n'+base+'\n'+leading,offset:1+base.length};
-  return {value:'\n'+base,offset:1+base.length};
-}
-
-let pending=null,lastInput=snapshot();
-code.addEventListener('beforeinput',event=>{
-  if(event.inputType==='historyUndo'||event.inputType==='historyRedo'){
-    if(event.cancelable){event.preventDefault();undo(event.inputType==='historyRedo');lastInput=snapshot();}
-    return;
-  }
-  if(event.inputType==='insertLineBreak'&&pythonFile()&&!event.isComposing&&event.cancelable){
-    event.preventDefault();const s=code.selectionStart,e=code.selectionEnd,t=newlineIndent(code.value,s,e);edit(t.value,s,e,s+t.offset);return;
-  }
-  pending=snapshot();
-});
-code.addEventListener('input',event=>{
-  const before=pending??lastInput;pending=null;
-  changed(before,event.inputType,['insertText','deleteContentBackward','deleteContentForward'].includes(event.inputType)&&!event.isComposing);
-  lastInput=snapshot();
-});
-code.addEventListener('keydown',event=>{
-  if(event.isComposing)return;
-  const key=event.key,s=code.selectionStart,e=code.selectionEnd,text=code.value;
-  if((event.ctrlKey||event.metaKey)&&!event.altKey){
-    if(key.toLowerCase()==='z'||key.toLowerCase()==='y'){
-      event.preventDefault();undo(key.toLowerCase()==='y'||event.shiftKey);lastInput=snapshot();
+  $('editor').hidden=!n;$('empty').hidden=!!n;position.hidden=!n;
+  $('language').textContent=n?(languageFor(n.name)==='python'?'Python':languageFor(n.name)==='plaintext'?'Plain text':languageFor(n.name)):'';
+  if(editor){
+    const model=modelFor(n);
+    if(editor.getModel()!==model){
+      editor.setModel(model);
+      const view=views.get(n?.id);if(view&&model)editor.restoreViewState(view);
     }
-    return;
+    editor.updateOptions({ariaLabel:n?'Source code for '+n.name:'Code editor'});
+    updatePosition();requestAnimationFrame(syncScroll);
   }
-  if(event.altKey||!pythonFile())return;
-  if(key==='Tab'){
-    event.preventDefault();const t=indentation(text,s,e,event.shiftKey);edit(t.text,t.start,t.end,t.selectionStart,t.selectionEnd);return;
+  renderTabs();renderRunControls();
+}
+function failEditor(attempt,message){
+  if(attempt!==loadAttempt||loadState!=='loading')return;
+  clearTimeout(loadTimer);loadState='failed';
+  editorMessage.textContent=message;retry.hidden=false;loading.hidden=false;
+}
+function mountMonaco(attempt){
+  if(attempt!==loadAttempt||loadState!=='loading')return;
+  try{
+    engine=window.monaco;
+    if(!engine?.editor)throw Error('Editor module unavailable');
+    engine.editor.defineTheme('workspace-black',{
+      base:'vs-dark',inherit:true,
+      rules:[
+        {token:'comment',foreground:'858585'},
+        {token:'keyword',foreground:'C7A5E7'},
+        {token:'string',foreground:'A8C99D'},
+        {token:'number',foreground:'DFBD96'},
+        {token:'type',foreground:'9FC2E8'},
+        {token:'delimiter',foreground:'B8B8B8'}
+      ],
+      colors:{
+        'editor.background':'#000000','editor.foreground':'#FFFFFF',
+        'editorGutter.background':'#000000','editorLineNumber.foreground':'#858585',
+        'editorLineNumber.activeForeground':'#D2D2D2','editorCursor.foreground':'#FFFFFF',
+        'editor.selectionBackground':'#91B4E744','editor.inactiveSelectionBackground':'#91B4E726',
+        'editor.lineHighlightBackground':'#0D0D0D','editor.lineHighlightBorder':'#00000000',
+        'editorIndentGuide.background1':'#242424','editorIndentGuide.activeBackground1':'#505050',
+        'editorBracketMatch.background':'#91B4E72C','editorBracketMatch.border':'#91B4E7',
+        'editorWidget.background':'#212121','editorWidget.border':'#404040',
+        'editorSuggestWidget.background':'#212121','editorSuggestWidget.border':'#404040',
+        'editorSuggestWidget.selectedBackground':'#303030','editorHoverWidget.background':'#212121',
+        'editorHoverWidget.border':'#404040','input.background':'#1A1A1A',
+        'input.foreground':'#FFFFFF','input.border':'#404040','focusBorder':'#91B4E7',
+        'list.activeSelectionBackground':'#303030','list.hoverBackground':'#292929',
+        'scrollbarSlider.background':'#FFFFFF22','scrollbarSlider.hoverBackground':'#FFFFFF35',
+        'scrollbarSlider.activeBackground':'#FFFFFF50'
+      }
+    });
+    editor=engine.editor.create(host,{
+      model:null,theme:'workspace-black',automaticLayout:true,
+      fontFamily:'ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace',
+      fontSize:15,lineHeight:24,fontLigatures:false,
+      minimap:{enabled:false},glyphMargin:false,folding:true,
+      lineNumbers:'on',lineNumbersMinChars:3,lineDecorationsWidth:12,
+      scrollBeyondLastLine:false,padding:{top:16,bottom:16},
+      renderLineHighlight:'line',renderWhitespace:'selection',roundedSelection:true,
+      tabSize:4,insertSpaces:true,detectIndentation:false,autoIndent:'full',
+      autoClosingBrackets:'languageDefined',autoClosingQuotes:'languageDefined',
+      matchBrackets:'always',bracketPairColorization:{enabled:false},
+      wordWrap:'off',smoothScrolling:true,
+      quickSuggestions:{other:true,comments:false,strings:false},
+      suggest:{showWords:true},wordBasedSuggestions:'matchingDocuments',
+      overviewRulerLanes:0,hideCursorInOverviewRuler:true,
+      scrollbar:{verticalScrollbarSize:8,horizontalScrollbarSize:8},
+      accessibilitySupport:'auto'
+    });
+    editor.onDidChangeCursorPosition(updatePosition);
+    editor.addCommand(engine.KeyMod.CtrlCmd|engine.KeyCode.Enter,()=>{if(!running&&!dialog.open)startRun();});
+    clearTimeout(loadTimer);loadState='ready';loading.hidden=true;retry.hidden=true;showFile();
+  }catch(error){
+    editor?.dispose();editor=null;engine=null;
+    failEditor(attempt,'Monaco could not initialize. Retry to load the editor.');
+    console.error(error);
   }
-  if(key==='Enter'){
-    event.preventDefault();const t=newlineIndent(text,s,e);edit(t.value,s,e,s+t.offset);return;
+}
+function loadMonaco(){
+  if(loadState==='ready'||loadState==='loading')return;
+  const attempt=++loadAttempt;loadState='loading';loading.hidden=false;retry.hidden=true;
+  editorMessage.textContent='Loading Monaco Editor…';
+  loadTimer=setTimeout(()=>failEditor(attempt,'Monaco could not load. Check your connection and retry.'),30000);
+  function configure(){
+    if(attempt!==loadAttempt||loadState!=='loading')return;
+    try{
+      window.MonacoEnvironment={getWorkerUrl(){
+        const source='self.MonacoEnvironment = { baseUrl: '+JSON.stringify(MONACO_BASE)+' }; importScripts('+JSON.stringify(MONACO_BASE+'vs/base/worker/workerMain.js')+');';
+        return 'data:text/javascript;charset=utf-8,'+encodeURIComponent(source);
+      }};
+      window.require.config({paths:{vs:MONACO_BASE+'vs'}});
+      window.require(['vs/editor/editor.main'],()=>mountMonaco(attempt),()=>failEditor(attempt,'Monaco could not load. Check your connection and retry.'));
+    }catch(error){failEditor(attempt,'Monaco could not load. Check your connection and retry.');}
   }
-  if(key==='Backspace'&&s===e){
-    const prefix=text.slice(lineBeginning(text,s),s);
-    if(/^ +$/.test(prefix)){event.preventDefault();const count=(prefix.length%4)||4;edit('',s-count,s,s-count);return;}
-    if(s>0&&brackets.get(s-1)===s){event.preventDefault();edit('',s-1,s+1,s-1);return;}
-  }
-  if(s===e&&Object.values(pairs).includes(key)&&text[s]===key&&brackets.get(s)>=0){event.preventDefault();code.setSelectionRange(s+1,s+1);updatePosition();return;}
-  if(key in pairs){
-    const inside=tokens.some(t=>(t.kind==='str'||t.kind==='comment')&&t.start<s&&s<t.end);
-    if(!inside){
-      event.preventDefault();edit(key+text.slice(s,e)+pairs[key],s,e,s+1,e+1);
-    }
-  }
-});
-code.addEventListener('scroll',syncScroll);
-for(const event of ['click','keyup','select'])code.addEventListener(event,updatePosition);
-document.addEventListener('selectionchange',()=>{if(document.activeElement===code)updatePosition();});
-if(typeof ResizeObserver==='function')new ResizeObserver(syncScroll).observe(code);
+  if(window.monaco?.editor){mountMonaco(attempt);return;}
+  if(typeof window.require==='function'&&typeof window.require.config==='function'){configure();return;}
+  const script=document.createElement('script');
+  script.src=MONACO_BASE+'vs/loader.js';script.async=true;
+  script.onload=configure;script.onerror=()=>{script.remove();failEditor(attempt,'Monaco could not load. Check your connection and retry.');};
+  document.head.append(script);
+}
+retry.addEventListener('click',loadMonaco);
 
 let operation=null;
 function openDialog(kind,id=null){
@@ -582,11 +503,11 @@ $('file-form').addEventListener('submit',event=>{
     if(ids.has(state.target))state.target=n.parent;
     state.nodes=state.nodes.filter(item=>!ids.has(item.id));
     const activeIndex=state.tabs.indexOf(state.active);state.tabs=state.tabs.filter(id=>!ids.has(id));
-    for(const id of ids){histories.delete(id);views.delete(id);}
+    for(const id of ids)disposeDocument(id);
     if(ids.has(state.active)){state.active=state.tabs[Math.min(activeIndex,state.tabs.length-1)]??null;reveal(state.active);}
   }
   dialog.close();operation=null;showFile();renderTree();persist();
-  if(kind==='file'){if(small.matches)collapse(true);code.focus();}
+  if(kind==='file'){if(small.matches)collapse(true);else focusEditor();}
   else if(!files.inert)$('root').focus();
 });
 $('cancel').addEventListener('click',()=>dialog.close());
@@ -678,12 +599,12 @@ outputToggle.addEventListener('click',()=>setOutputVisible(outputPanel.hidden));
 $('close-output').addEventListener('click',()=>{setOutputVisible(false);outputToggle.focus();});
 $('clear-output').addEventListener('click',()=>outputText.replaceChildren());
 document.addEventListener('keydown',event=>{
-  if((event.ctrlKey||event.metaKey)&&event.key==='Enter'&&!event.altKey&&!dialog.open&&!event.isComposing){
+  if((event.ctrlKey||event.metaKey)&&event.key==='Enter'&&!event.altKey&&!dialog.open&&!event.isComposing&&!editor?.hasTextFocus()){
     event.preventDefault();if(!running)startRun();
   }
 });
 
-reveal(state.active);showFile();renderTree();persist();
+reveal(state.active);showFile();renderTree();persist();loadMonaco();
 </script>
 </body>
 </html>
