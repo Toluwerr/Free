@@ -81,8 +81,11 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .app[data-collapsed=true] .settings-button span{display:none}
 
 .workspace{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
-.workspace-header{height:60px;display:flex;align-items:center;padding:0 12px 0 4px;flex:none;gap:8px}
-.tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none;padding:2px 0}
+.workspace-header{height:60px;display:flex;align-items:center;padding:0 12px 0 4px;flex:none;gap:8px;overflow:hidden;transition:height var(--motion) var(--ease),opacity var(--quick)}
+.app[data-toolbar-hidden=true] .workspace-header{height:0;opacity:0;pointer-events:none}
+.app[data-toolbar-hidden=true] .editor-path{display:none}
+.app[data-toolbar-hidden=true] .editor{border-radius:16px 0 0 16px}
+.tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;min-width:0;flex:1;scrollbar-width:none;padding:2px 0 10px}
 .tabs::-webkit-scrollbar{display:none}
 .doc-tab{position:relative;display:flex;align-items:center;flex:none;max-width:240px;height:40px;border-radius:var(--pill);background:transparent;transition:background var(--quick),color var(--quick);color:var(--muted)}
 .doc-tab:hover{background:var(--hover)}
@@ -101,13 +104,14 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .doc-tab:hover .doc-close,.doc-tab:focus-within .doc-close{opacity:1}
 .execution-actions{display:flex;align-items:center;gap:6px;flex:none}
 .execution-controls{display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
-.execution-reveal{display:flex;align-items:center;max-width:224px;min-width:0;overflow:hidden;opacity:1;transition:max-width var(--motion) var(--ease),opacity var(--quick),transform var(--motion) var(--ease)}
-.execution-actions[data-hidden=true]{gap:0}
-.execution-actions[data-hidden=true] .execution-reveal{max-width:0;opacity:0;transform:translateX(6px);pointer-events:none}
+.execution-reveal{display:flex;align-items:center;min-width:0;overflow:hidden}
 #toolbar-toggle{width:34px;height:38px;border-radius:var(--pill);background:var(--hover)}
 #toolbar-toggle:not(:disabled):hover{background:var(--pressed)}
 #toolbar-toggle svg{width:18px;height:18px;transition:transform var(--motion) var(--ease)}
-#toolbar-toggle[aria-expanded=false] svg{transform:rotate(180deg)}
+#toolbar-restore{width:28px;height:28px;border-radius:var(--pill);background:var(--hover)}
+#toolbar-restore[hidden]{display:none}
+#toolbar-restore svg{width:16px;height:16px}
+#toolbar-restore:hover{background:var(--pressed)}
 
 .tool-group{display:flex;align-items:center;gap:2px;padding:2px;background:var(--hover);border-radius:var(--pill)}
 .tool-group .icon{width:34px;height:34px;border-radius:var(--pill)}
@@ -135,6 +139,20 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 /* Native scrolling remains active; the overlay provides the visible thumb. */
 .custom-scroll-source{scrollbar-width:none!important}
 .custom-scroll-source::-webkit-scrollbar{display:none!important}
+/* Reserve a dedicated gutter inside each scrolling surface. */
+.tree.custom-scroll-source,.debug-list.custom-scroll-source,.package-list.custom-scroll-source{padding-right:14px}
+#settings-form.custom-scroll-source{padding-right:14px}
+.settings-options.custom-scroll-source{padding-right:16px}
+.output-text.custom-scroll-source{padding-right:24px}
+.tabs.custom-scroll-source{padding-bottom:10px}
+dialog.custom-scroll-source{padding-right:36px}
+#settings-dialog{padding-right:24px}
+@media(max-width:640px){
+  dialog.custom-scroll-source{padding-right:28px}
+  #settings-dialog{padding-right:16px}
+  .output-text.custom-scroll-source{padding-right:20px}
+}
+
 .scroll-rail{position:fixed;z-index:4;pointer-events:none;opacity:0;transition:opacity 140ms;touch-action:none}
 .scroll-rail[data-visible=true]{opacity:1}
 .scroll-rail[data-modal=true]{position:absolute;z-index:10}
@@ -260,7 +278,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .setting-select:hover,.setting-select[aria-expanded=true]{background:var(--pressed)}
 .setting-select svg{width:14px;height:14px;color:var(--muted);transition:transform var(--motion) var(--ease)}
 .setting-select[aria-expanded=true] svg{transform:rotate(180deg)}
-.settings-options{position:absolute;z-index:11;width:152px;max-width:calc(100% - 24px);padding:4px;overflow:auto;overscroll-behavior:contain;background:#303030;border:1px solid var(--border);border-radius:16px;box-shadow:0 6px 18px #0004;animation:options-enter 150ms var(--ease) both}
+.settings-options{position:absolute;z-index:11;width:164px;max-width:calc(100% - 24px);padding:4px;overflow:auto;overscroll-behavior:contain;background:#303030;border:1px solid var(--border);border-radius:16px;box-shadow:0 6px 18px #0004;animation:options-enter 150ms var(--ease) both}
 .settings-options[hidden]{display:none}
 @keyframes options-enter{from{opacity:0;transform:translateY(-3px) scale(.98)}to{opacity:1;transform:none}}
 .setting-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:38px;padding:0 12px;border-radius:10px;text-align:left;white-space:nowrap;font-size:14px}
@@ -292,7 +310,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
   .editor{margin:0 0 4px 0}
   .execution-actions{gap:4px}
   .execution-controls{gap:4px}
-  .execution-reveal{max-width:144px}
+   .execution-reveal{max-width:none}
   #toolbar-toggle{width:30px;height:36px}
   .tool-group{gap:0;padding:0}
   .tool-group .icon{width:32px;height:36px}
@@ -355,10 +373,10 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
     <div class="sidebar-bottom"><button class="settings-button" id="settings" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.54V21a2 2 0 0 1-4 0v-.08A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.54-1H3a2 2 0 0 1 0-4h.08A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.54V3a2 2 0 0 1 4 0v.08A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.54 1H21a2 2 0 0 1 0 4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg><span>Settings</span></button></div>
   </aside>
   <section class="workspace" aria-label="Editor workspace">
-    <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions" id="execution-actions" data-hidden="false"><div class="execution-reveal" id="execution-reveal"><div class="execution-controls" id="execution-controls"><div class="tool-group" role="group" aria-label="Workspace tools"><button class="icon" id="packages" type="button" title="Packages" aria-label="Packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></button><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="icon" id="debug" type="button" aria-label="Debug Python" title="Debug Python" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m9 6-2-3m8 3 2-3M4 9l4 2m12-2-4 2M3 15h5m8 0h5m-17 6 5-4m11 4-5-4M8 13h8"/></svg></button></div><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></div><button class="icon" id="toolbar-toggle" type="button" title="Hide toolbar actions" aria-label="Hide toolbar actions" aria-controls="execution-controls" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></header>
+    <header class="workspace-header" id="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions" id="execution-actions" data-hidden="false"><div class="execution-reveal" id="execution-reveal"><div class="execution-controls" id="execution-controls"><div class="tool-group" role="group" aria-label="Workspace tools"><button class="icon" id="packages" type="button" title="Packages" aria-label="Packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></button><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="icon" id="debug" type="button" aria-label="Debug Python" title="Debug Python" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m9 6-2-3m8 3 2-3M4 9l4 2m12-2-4 2M3 15h5m8 0h5m-17 6 5-4m11 4-5-4M8 13h8"/></svg></button></div><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></div><button class="icon" id="toolbar-toggle" type="button" title="Hide top bar" aria-label="Hide top bar" aria-controls="workspace-header" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div></header>
     <div class="editor-path" id="editor-path" aria-label="Current file path" hidden></div>
     <div class="editor" id="editor"><div id="monaco-host" class="monaco-host"></div><div class="editor-loading" id="editor-loading"><div id="editor-message" role="status">Loading Monaco Editor…</div><button class="secondary" id="editor-retry" type="button" hidden>Retry</button></div></div>
-    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg>Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><section id="debug-panel" class="debug-panel" aria-label="Debugger" hidden><div class="debug-toolbar"><span id="debug-location">Debugger</span><button class="icon" id="debug-continue" aria-label="Continue" title="Continue" type="button"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg></button><button class="icon" id="debug-into" aria-label="Step into" title="Step into" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 21h14"/></svg></button><button class="icon" id="debug-over" aria-label="Step over" title="Step over" type="button"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3m-5-5 5 5 3-5M6 21h12"/></svg></button><button class="icon" id="debug-out" aria-label="Step out" title="Step out" type="button"><svg viewBox="0 0 24 24"><path d="M12 20V7m-5 5 5-5 5 5M5 3h14"/></svg></button></div><div id="debug-inspect" class="debug-inspect" hidden><div class="debug-column"><span class="debug-label">Call stack</span><div id="debug-frames" class="debug-list"></div></div><div class="debug-column"><span class="debug-label">Variables</span><div id="debug-values" class="debug-list"></div></div></div></section><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
+    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg>Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><section id="debug-panel" class="debug-panel" aria-label="Debugger" hidden><div class="debug-toolbar"><span id="debug-location">Debugger</span><button class="icon" id="debug-continue" aria-label="Continue" title="Continue" type="button"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg></button><button class="icon" id="debug-into" aria-label="Step into" title="Step into" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 21h14"/></svg></button><button class="icon" id="debug-over" aria-label="Step over" title="Step over" type="button"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3m-5-5 5 5 3-5M6 21h12"/></svg></button><button class="icon" id="debug-out" aria-label="Step out" title="Step out" type="button"><svg viewBox="0 0 24 24"><path d="M12 20V7m-5 5 5-5 5 5M5 3h14"/></svg></button></div><div id="debug-inspect" class="debug-inspect" hidden><div class="debug-column"><span class="debug-label">Call stack</span><div id="debug-frames" class="debug-list"></div></div><div class="debug-column"><span class="debug-label">Variables</span><div id="debug-values" class="debug-list"></div></div></div></section><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span><button class="icon" id="toolbar-restore" type="button" title="Show top bar" aria-label="Show top bar" aria-controls="workspace-header" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M6 10l6 6 6-6"/></svg></button></div></footer>
   </section>
 </main>
 <dialog id="file-dialog" aria-labelledby="dialog-title"><form id="file-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="name-field"><label for="node-input">Name</label><input id="node-input" autocomplete="off" spellcheck="false" maxlength="120"></div><div id="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div></form></dialog>
@@ -421,20 +439,22 @@ try{
   }else state=initial(localStorage.getItem(legacyKey)??'');
 }catch{storageBlocked=true;storageError();}
 const node=id=>state.nodes.find(n=>n.id===id);
-const toolbarToggle=$('toolbar-toggle'),executionActions=$('execution-actions'),executionControls=$('execution-reveal');
+const toolbarToggle=$('toolbar-toggle'),toolbarRestore=$('toolbar-restore'),workspaceHeader=$('workspace-header');
 function setToolbarHidden(hidden,save=true){
   const value=!!hidden;
-  if(value&&executionControls.contains(document.activeElement))toolbarToggle.focus({preventScroll:true});
-  executionActions.dataset.hidden=String(value);
-  executionControls.inert=value;
+  app.dataset.toolbarHidden=String(value);
+  toolbarRestore.hidden=!value;
+  if(value&&workspaceHeader.contains(document.activeElement))toolbarRestore.focus({preventScroll:true});
+  workspaceHeader.inert=value;
+  workspaceHeader.setAttribute('aria-hidden',String(value));
   toolbarToggle.setAttribute('aria-expanded',String(!value));
-  toolbarToggle.title=value?'Show toolbar actions':'Hide toolbar actions';
-  toolbarToggle.setAttribute('aria-label',toolbarToggle.title);
+  toolbarRestore.setAttribute('aria-expanded',String(!value));
   state.toolbarHidden=value;
-  if(save)persist();
+  if(save){persist();if(!value)toolbarToggle.focus({preventScroll:true});}
 }
 setToolbarHidden(state.toolbarHidden===true,false);
-toolbarToggle.addEventListener('click',()=>setToolbarHidden(executionActions.dataset.hidden!=='true'));
+toolbarToggle.addEventListener('click',()=>setToolbarHidden(true));
+toolbarRestore.addEventListener('click',()=>setToolbarHidden(false));
 
 if(!Array.isArray(state.tabs)){
   if(node(state.active)?.kind!=='file')state.active=state.nodes.find(n=>n.kind==='file')?.id??null;
@@ -1462,7 +1482,7 @@ function launchRuntime(run){
 }
 runButton.addEventListener('click',()=>running?stopRun():startRun());
 outputToggle.addEventListener('click',()=>setOutputVisible(!outputVisible));
-$('close-output').addEventListener('click',()=>{setOutputVisible(false);(executionActions.dataset.hidden==='true'?toolbarToggle:outputToggle).focus();});
+$('close-output').addEventListener('click',()=>{setOutputVisible(false);(app.dataset.toolbarHidden==='true'?toolbarRestore:outputToggle).focus();});
 $('clear-output').addEventListener('click',clearOutput);
 document.addEventListener('keydown',event=>{
   if((event.ctrlKey||event.metaKey)&&event.key==='Enter'&&!event.altKey&&!dialog.open&&!packageDialog.open&&!settingsDialog.open&&!event.isComposing&&!editor?.hasTextFocus()){
@@ -1473,7 +1493,7 @@ document.addEventListener('keydown',event=>{
 
 function installScrollbars(){
   if(typeof ResizeObserver!=='function'||typeof MutationObserver!=='function')return;
-  const sources=[...document.querySelectorAll('.tree,.output-text,.debug-list,.package-list,.settings-options,#settings-form,dialog,.tabs')];
+  const sources=[...document.querySelectorAll('.tree,.output-text,.debug-list,.package-list,.settings-options,#settings-form,dialog:not(#settings-dialog),.tabs')];
   const rails=[];
   let frame=0;
   function requestUpdate(){
@@ -1487,7 +1507,7 @@ function installScrollbars(){
     const extent=vertical?source.clientHeight:source.clientWidth;
     const content=vertical?source.scrollHeight:source.scrollWidth;
     const offset=vertical?source.scrollTop:source.scrollLeft;
-    const visible=extent>12&&content>extent+1&&rect.width>0&&rect.height>0&&getComputedStyle(source).visibility!=='hidden'&&(!modal||modal.open);
+    const visible=extent>12&&content>extent+1&&rect.width>0&&rect.height>0&&getComputedStyle(source).visibility!=='hidden'&&(!modal||modal.open)&&!source.closest('[inert]')&&!(small.matches&&app.dataset.collapsed==='false'&&source.closest('.workspace'));
     if(!visible){element.hidden=true;rail.travel=0;return;}
     let left=rect.left,top=rect.top,right=rect.right,bottom=rect.bottom;
     for(let parent=source.parentElement;parent;parent=parent.parentElement){
@@ -1561,6 +1581,8 @@ function installScrollbars(){
   resize.observe(app);
   resize.observe(document.querySelector('.sidebar'));
   resize.observe(document.querySelector('.workspace'));
+  resize.observe(workspaceHeader);
+  mutations.observe(app,{attributes:true,attributeFilter:['data-toolbar-hidden','data-collapsed']});
   document.addEventListener('scroll',requestUpdate,{capture:true,passive:true});
   document.addEventListener('transitionend',requestUpdate,{capture:true});
   document.addEventListener('animationend',requestUpdate,{capture:true});

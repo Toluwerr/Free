@@ -137,12 +137,13 @@ try {
   await page.locator('#settings-done').click();
   pass('Design tokens, grouped toolbar, and desktop layout');
   const toolbar=page.locator('#toolbar-toggle');
+  const restore=page.locator('#toolbar-restore');
   await toolbar.click();
-  await page.waitForFunction(()=>document.getElementById('execution-actions').dataset.hidden==='true'&&document.getElementById('execution-reveal').getBoundingClientRect().width<1);
-  assert.equal(await toolbar.getAttribute('aria-expanded'),'false');
-  assert.ok(await page.evaluate(()=>document.getElementById('execution-reveal').inert));
-  await toolbar.click();
-  await page.waitForFunction(()=>document.getElementById('execution-reveal').getBoundingClientRect().width>100);
+  await page.waitForFunction(()=>document.getElementById('app').dataset.toolbarHidden==='true'&&document.getElementById('workspace-header').getBoundingClientRect().height<1);
+  assert.equal(await restore.getAttribute('aria-expanded'),'false');
+  assert.ok(await page.evaluate(()=>document.getElementById('workspace-header').inert));
+  await restore.click();
+  await page.waitForFunction(()=>document.getElementById('workspace-header').getBoundingClientRect().height>40);
   assert.equal(await toolbar.getAttribute('aria-expanded'),'true');
   pass('Toolbar collapse and restore');
 
