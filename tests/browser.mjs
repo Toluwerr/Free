@@ -132,6 +132,20 @@ try {
   await page.screenshot({path:'ui-screenshots/settings.png'});
   await page.locator('#settings-done').click();
   pass('Design tokens, grouped toolbar, and desktop layout');
+  await page.locator('#toggle-output').click();
+  await page.waitForFunction(()=>outputVisible&&outputAnimation===null);
+  assert.ok(await page.locator('#output-panel').isVisible());
+  await page.locator('#toggle-output').click();
+  await page.locator('#toggle-output').click();
+  await page.waitForFunction(()=>outputVisible&&outputAnimation===null);
+  assert.ok(await page.locator('#output-panel').isVisible());
+  await page.locator('#close-output').click();
+  await page.locator('#output-panel').waitFor({state:'hidden'});
+  await page.evaluate(()=>{window.__tabIdentity=document.querySelector('.doc-tab');window.__treeIdentity=document.querySelector('.node-row');renderTabs();renderTree();});
+  assert.ok(await page.evaluate(()=>window.__tabIdentity===document.querySelector('.doc-tab')&&window.__treeIdentity===document.querySelector('.node-row')));
+  assert.match(await page.locator('#editor-path').textContent(),/main\.py/);
+  pass('Interruptible terminal motion, stable navigation nodes, and current file path');
+
 
 
   const color=selector=>page.locator(selector).evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
