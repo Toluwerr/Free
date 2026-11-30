@@ -170,6 +170,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .terminal-setup span{min-width:0;line-height:1.4}
 .terminal-setup .secondary{font-size:11px;min-height:26px;padding:4px 10px;flex:none}
 @media(max-width:640px){.terminal-input{padding:4px 8px 6px}.terminal-setup{padding:4px 8px}.output-panel{height:clamp(170px,40dvh,280px)}}
+.analysis-status{font-size:11px;color:var(--muted);max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.analysis-status:empty{display:none}@media(max-width:640px){.analysis-status{display:none}}
 </style>
 </head>
 <body>
@@ -186,7 +187,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
   <section class="workspace" aria-label="Editor workspace">
     <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions"><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></header>
     <div class="editor" id="editor"><div id="monaco-host" class="monaco-host"></div><div class="editor-loading" id="editor-loading"><div id="editor-message" role="status">Loading Monaco Editor…</div><button class="secondary" id="editor-retry" type="button" hidden>Retry</button></div></div>
-    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title">Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form><div class="terminal-setup" id="terminal-setup"><span id="terminal-note">Enable live input to interact with running Python programs.</span><button class="secondary" id="enable-terminal" type="button">Enable</button></div><details class="stdin-box" id="stdin-box"><summary>Standard input</summary><textarea id="stdin" aria-label="Standard input, one line per input call" placeholder="Enter input lines before running" spellcheck="false" autocapitalize="off"></textarea></details></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
+    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title">Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form><div class="terminal-setup" id="terminal-setup"><span id="terminal-note">Enable live input to interact with running Python programs.</span><button class="secondary" id="enable-terminal" type="button">Enable</button></div><details class="stdin-box" id="stdin-box"><summary>Standard input</summary><textarea id="stdin" aria-label="Standard input, one line per input call" placeholder="Enter input lines before running" spellcheck="false" autocapitalize="off"></textarea></details></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
   </section>
 </main>
 <dialog id="file-dialog" aria-labelledby="dialog-title"><form id="file-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="name-field"><label for="node-input">Name</label><input id="node-input" autocomplete="off" spellcheck="false" maxlength="120"></div><div id="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div></form></dialog>
@@ -342,6 +343,133 @@ function renderTree(){
 }
 
 
+
+let analysisWorker=null,analysisCatalog=[],analysisRegistrations=[];
+const analysisResults=new Map(),analysisTimers=new Map(),analysisSent=new Map();
+function clearAnalysis(id){
+  clearTimeout(analysisTimers.get(id));analysisTimers.delete(id);
+  analysisSent.delete(id);analysisResults.delete(id);
+}
+function analysisKey(model){return model.uri.path.split('/').at(-1);}
+function analysisStatus(text){$('analysis-status').textContent=text;}
+function getAnalysisWorker(){
+  if(analysisWorker)return analysisWorker;
+  try{
+    const worker=new Worker(new URL('analysis-worker.js',document.baseURI),{type:'module'});
+    analysisWorker=worker;
+    worker.onmessage=({data})=>{
+      if(analysisWorker!==worker)return;
+      if(data.type==='catalog'){analysisCatalog=data.items;return;}
+      if(data.type==='error'){
+        if(data.id===state.active)analysisStatus('Analysis unavailable');
+        analysisSent.delete(data.id);return;
+      }
+      if(data.type!=='result')return;
+      const model=models.get(data.id);
+      if(!model||model.isDisposed()||model.getLanguageId()!=='python'||model.getVersionId()!==data.version)return;
+      const previous=analysisResults.get(data.id);
+      const result={symbols:data.errors.length?(previous?.symbols??[]):data.symbols,errors:data.errors,version:data.version};
+      analysisResults.set(data.id,result);
+      const markers=data.errors.map(error=>{
+        const line=Math.max(1,Math.min(model.getLineCount(),error.line));
+        const endLine=Math.max(line,Math.min(model.getLineCount(),error.endLine));
+        const column=Math.max(1,Math.min(model.getLineMaxColumn(line),error.column));
+        const endColumn=Math.max(endLine===line?column:1,Math.min(model.getLineMaxColumn(endLine),error.endColumn));
+        return {severity:engine.MarkerSeverity.Error,message:error.message,source:'Python',startLineNumber:line,startColumn:column,endLineNumber:endLine,endColumn:endColumn===column&&endLine===line?Math.min(column+1,model.getLineMaxColumn(line)):endColumn};
+      });
+      engine.editor.setModelMarkers(model,'python-syntax',markers);
+      if(state.active===data.id)analysisStatus(markers.length?markers.length+' syntax error'+(markers.length===1?'':'s'):'No syntax errors');
+    };
+    worker.onerror=event=>{
+      event.preventDefault();if(analysisWorker!==worker)return;
+      worker.terminate();analysisWorker=null;analysisSent.clear();analysisStatus('Analysis unavailable');
+    };
+    return worker;
+  }catch(error){analysisStatus('Analysis unavailable');return null;}
+}
+function scheduleAnalysis(model,immediate=false){
+  if(!model||model.isDisposed())return;
+  const id=analysisKey(model);
+  clearTimeout(analysisTimers.get(id));analysisTimers.delete(id);
+  if(model.getLanguageId()!=='python'){
+    clearAnalysis(id);engine.editor.setModelMarkers(model,'python-syntax',[]);
+    if(id===state.active)analysisStatus('');return;
+  }
+  const version=model.getVersionId();
+  if(analysisResults.get(id)?.version===version){
+    if(id===state.active){const count=analysisResults.get(id).errors.length;analysisStatus(count?count+' syntax error'+(count===1?'':'s'):'No syntax errors');}
+    return;
+  }
+  if(id===state.active)analysisStatus('Analyzing…');
+  engine.editor.setModelMarkers(model,'python-syntax',[]);
+  if(analysisSent.get(id)===version)return;
+  analysisTimers.set(id,setTimeout(()=>{
+    analysisTimers.delete(id);
+    if(model.isDisposed()||model.getLanguageId()!=='python'||model.getVersionId()!==version)return;
+    const worker=getAnalysisWorker();if(!worker)return;
+    analysisSent.set(id,version);
+    worker.postMessage({id,version,source:model.getValue()});
+  },immediate?0:450));
+}
+function pythonSymbols(model){
+  const own=analysisResults.get(analysisKey(model))?.symbols??[];
+  const items=new Map(analysisCatalog.map(item=>[item.name,item]));
+  for(const item of own)items.set(item.name,item);
+  return [...items.values()];
+}
+function callContext(source){
+  const stack=[];let quote='',escaped=false,comment=false;
+  for(let i=0;i<source.length;i++){
+    const c=source[i];
+    if(comment){if(c==='\n')comment=false;continue;}
+    if(quote){if(escaped){escaped=false;continue;}if(c==='\\'){escaped=true;continue;}if(source.startsWith(quote,i)){i+=quote.length-1;quote='';}continue;}
+    if(c==='#'){comment=true;continue;}
+    if(c==='"'||c==="'"){quote=source.slice(i,i+3)===c.repeat(3)?c.repeat(3):c;i+=quote.length-1;continue;}
+    if('([{'.includes(c)){
+      const match=c==='('?source.slice(0,i).match(/(?:^|[^.\w])([A-Za-z_]\w*)\s*$/):null;
+      stack.push({char:c,name:match?.[1],argument:0});
+    }else if(')]}'.includes(c)){if(stack.length)stack.pop();}
+    else if(c===','&&stack.length)stack.at(-1).argument++;
+  }
+  if(quote||comment)return null;
+  return [...stack].reverse().find(item=>item.char==='('&&item.name)??null;
+}
+function registerPythonIntelligence(){
+  if(analysisRegistrations.length)return;
+  const kinds=engine.languages.CompletionItemKind;
+  const kind={function:kinds.Function,class:kinds.Class,module:kinds.Module,variable:kinds.Variable,keyword:kinds.Keyword};
+  analysisRegistrations.push(engine.languages.registerCompletionItemProvider('python',{
+    provideCompletionItems(model,p){
+      const word=model.getWordUntilPosition(p);
+      const before=model.getLineContent(p.lineNumber).slice(0,word.startColumn-1);
+      if(/\.\s*$/.test(before))return {suggestions:[]};
+      const range={startLineNumber:p.lineNumber,endLineNumber:p.lineNumber,startColumn:word.startColumn,endColumn:word.endColumn};
+      return {suggestions:pythonSymbols(model).map(item=>({label:item.name,kind:kind[item.kind]??kinds.Text,insertText:item.name,range,detail:item.parameters?item.name+'('+item.parameters.join(', ')+')':item.kind==='keyword'?'Python keyword':item.kind,documentation:item.detail||undefined}))};
+    }
+  }));
+  analysisRegistrations.push(engine.languages.registerSignatureHelpProvider('python',{
+    signatureHelpTriggerCharacters:['(',','],signatureHelpRetriggerCharacters:[','],
+    provideSignatureHelp(model,p){
+      const offset=model.getOffsetAt(p);
+      const ctx=callContext(model.getValue().slice(0,offset));
+      if(!ctx)return null;
+      const item=pythonSymbols(model).find(s=>s.name===ctx.name);
+      if(!item?.parameters)return null;
+      const parameters=item.parameters.filter(p=>p!=='/'&&p!=='*').map(label=>({label}));
+      return {value:{signatures:[{label:item.name+'('+item.parameters.join(', ')+')',documentation:item.detail||undefined,parameters}],activeSignature:0,activeParameter:Math.min(ctx.argument,Math.max(0,parameters.length-1))},dispose(){}};
+    }
+  }));
+  analysisRegistrations.push(engine.languages.registerHoverProvider('python',{
+    provideHover(model,p){
+      const word=model.getWordAtPosition(p);if(!word)return null;
+      const item=pythonSymbols(model).find(s=>s.name===word.word);
+      if(!item||(!item.parameters&&!item.detail))return null;
+      const label=item.parameters?item.name+'('+item.parameters.join(', ')+')':item.name;
+      return {range:new engine.Range(p.lineNumber,word.startColumn,p.lineNumber,word.endColumn),contents:[{value:'\x60\x60\x60python\n'+label.replace(/\x60/g,'')+'\n\x60\x60\x60'},{value:(item.detail??'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}]};
+    }
+  }));
+}
+
 const MONACO_BASE='https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/';
 const host=$('monaco-host'),loading=$('editor-loading'),editorMessage=$('editor-message'),retry=$('editor-retry');
 let engine=null,editor=null,loadAttempt=0,loadState='idle',loadTimer=null;
@@ -358,7 +486,7 @@ function modelFor(n){
     models.set(n.id,model);
     model.onDidChangeContent(()=>{
       const current=node(n.id);
-      if(current){current.text=model.getValue();persist();}
+      if(current){current.text=model.getValue();persist();scheduleAnalysis(model);}
     });
   }else if(model.getLanguageId()!==language)engine.editor.setModelLanguage(model,language);
   return model;
@@ -371,7 +499,7 @@ function rememberView(){
 function disposeDocument(id){
   const model=models.get(id);
   if(model){if(editor?.getModel()===model)editor.setModel(null);model.dispose();models.delete(id);}
-  views.delete(id);
+  views.delete(id);clearAnalysis(id);
 }
 function syncScroll(){editor?.layout();}
 function focusEditor(){editor?.focus();}
@@ -390,7 +518,8 @@ function showFile(){
       const view=views.get(n?.id);if(view&&model)editor.restoreViewState(view);
     }
     editor.updateOptions({ariaLabel:n?'Source code for '+n.name:'Code editor'});
-    updatePosition();requestAnimationFrame(syncScroll);
+    updatePosition();requestAnimationFrame(syncScroll);scheduleAnalysis(model,true);
+    if(!model)analysisStatus('');
   }
   renderTabs();renderRunControls();
 }
@@ -450,13 +579,14 @@ function mountMonaco(attempt){
       scrollbar:{verticalScrollbarSize:8,horizontalScrollbarSize:8},
       accessibilitySupport:'auto'
     });
+    registerPythonIntelligence();
     editor.onDidChangeCursorPosition(updatePosition);
     editor.addCommand(engine.KeyMod.CtrlCmd|engine.KeyCode.Enter,()=>{if(!running&&!dialog.open)startRun();});
     showFile();clearTimeout(loadTimer);loadState='ready';loading.hidden=true;retry.hidden=true;renderRunControls();
   }catch(error){
     editor?.dispose();editor=null;
     for(const model of models.values())model.dispose();
-    models.clear();engine=null;
+    models.clear();for(const registration of analysisRegistrations)registration.dispose();analysisRegistrations=[];engine=null;
     failEditor(attempt,'Monaco could not initialize. Retry to load the editor.');
     console.error(error);
   }
