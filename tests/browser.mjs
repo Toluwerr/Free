@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chromium, devices } from 'playwright';
+import { chromium, webkit, devices } from 'playwright';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 
@@ -10,7 +10,7 @@ const checks=[];
 const pass = label => { checks.push(label); console.log('PASS '+label); };
 async function ready(page) {
   await page.goto(base, {waitUntil:'domcontentloaded'});
-  await page.waitForFunction(() => typeof loadState !== 'undefined' && loadState === 'ready', null, {timeout: 45000});
+  await page.waitForFunction(() => typeof loadState !== 'undefined' && loadState === 'ready', null, {timeout: 60000});
 }
 async function activeText(page) {
   return page.evaluate(() => editor.getModel()?.getValue());
@@ -50,7 +50,7 @@ try {
     }
     assert.ok(connected,'Static server failed to start');
   }
-  browser=await chromium.launch({headless:true});
+  browser=await (process.env.BROWSER==='webkit'?webkit:chromium).launch({headless:true});
   const page=await browser.newPage({viewport:{width:1280,height:800}});
   const errors=[];
   const monacoCancellations=[];
@@ -137,10 +137,18 @@ try {
   assert.match(await run(page,'Finished'),/\b42\b/);
   pass('Real Pyodide WebAssembly execution and workspace imports');
 
-  await page.locator('#stdin-box summary').click();
-  await page.locator('#stdin').fill('Ada');
+  assert.equal(await page.locator('#enable-terminal, #stdin-box, #terminal-setup').count(),0);
+  assert.ok(await page.evaluate(()=>crossOriginIsolated&&typeof SharedArrayBuffer==='function'));
+  assert.ok(await page.locator('#terminal-input').isHidden());
   await setText(page,'name = input("Name: ")\nprint("Hello " + name, end="")\n');
-  assert.match(await run(page,'Finished'),/Hello Ada/);
+  await page.locator('#run').click();
+  await page.locator('#terminal-input').waitFor({state:'visible',timeout:135000});
+  await page.locator('#live-input').fill('Ada');
+  await page.locator('#send-input').click();
+  await page.waitForFunction(()=>['Finished','Error','Runtime error'].includes(document.getElementById('run-state').textContent),null,{timeout:30000});
+  assert.equal(await page.locator('#run-state').textContent(),'Finished',await page.locator('#output-text').textContent());
+  assert.match(await page.locator('#output-text').textContent(),/Hello Ada/);
+  assert.ok(await page.locator('#terminal-input').isHidden());
   pass('Python input and output without final newline');
 
   await setText(page,'raise ValueError("regression check")\n');
@@ -213,11 +221,7 @@ try {
   const terminalContext=await browser.newContext({viewport:{width:1280,height:800}});
   const terminalPage=await terminalContext.newPage();
   await ready(terminalPage);
-  await terminalPage.locator('#toggle-output').click();
-  if(!(await terminalPage.evaluate(()=>crossOriginIsolated))){
-    await Promise.all([terminalPage.waitForEvent('load',{timeout:45000}),terminalPage.locator('#enable-terminal').click()]);
-    await terminalPage.waitForFunction(()=>crossOriginIsolated&&typeof loadState!=='undefined'&&loadState==='ready',null,{timeout:45000});
-  }
+  assert.equal(await terminalPage.locator('#enable-terminal, #stdin-box, #terminal-setup').count(),0);
   await checkBounds(terminalPage);
   assert.ok(await terminalPage.evaluate(()=>typeof SharedArrayBuffer==='function'));
   await setText(terminalPage,'name = input("Name: ")\nprint("Hello " + name)\n');

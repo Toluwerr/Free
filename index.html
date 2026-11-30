@@ -148,9 +148,6 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .output-text .notice{color:var(--muted)}
 .output-text .ok{color:#a8c99d}
 .output-text:empty::before{content:"Run a Python file to see its output.";color:#858585}
-.stdin-box{flex:none;margin:0 12px 8px;color:var(--muted);font-size:12px}
-.stdin-box summary{cursor:pointer;padding:4px 2px}
-.stdin-box textarea{display:block;width:100%;height:54px;min-height:40px;resize:vertical;max-height:100px;margin-top:4px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--hover);color:var(--text);font:12px/1.4 var(--mono)}
 @media(max-width:640px){.workspace-header{gap:4px}.execution-actions{gap:2px}.run-button{padding:0 8px}.run-button span{display:none}.output-panel{height:clamp(130px,34vh,250px)}.output-header{padding:4px 8px}.output-text{padding-left:8px}.run-state{max-width:85px}}
 
 .editor{position:relative;flex:1 1 0%;min-width:0;min-height:0;display:flex;overflow:hidden}
@@ -161,16 +158,12 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 :where(button:not(.monaco-host button)):disabled{cursor:default;opacity:.45}
 
 .terminal-input{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px 10px}
-.terminal-input[hidden],.terminal-setup[hidden]{display:none}
-.terminal-input input{min-width:0;flex:1;border:1px solid var(--border);border-radius:8px;background:#141414;color:var(--text);font:13px/1.4 var(--mono);padding:8px 10px;outline:none}
+.terminal-input[hidden],.terminal-input input{min-width:0;flex:1;border:1px solid var(--border);border-radius:8px;background:#141414;color:var(--text);font:13px/1.4 var(--mono);padding:8px 10px;outline:none}
 .terminal-input input:focus{border-color:var(--accent)}
 .terminal-input .primary{min-height:32px;padding:6px 12px;font-size:12px}
 .terminal-input .icon{width:30px;height:30px}
-.terminal-setup{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;color:var(--muted);font-size:11px}
-.terminal-setup span{min-width:0;line-height:1.4}
-.terminal-setup .secondary{font-size:11px;min-height:26px;padding:4px 10px;flex:none}
-@media(max-width:640px){.terminal-input{padding:4px 8px 6px}.terminal-setup{padding:4px 8px}.output-panel{height:clamp(170px,40dvh,280px)}}
-.analysis-status{font-size:11px;color:var(--muted);max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.analysis-status:empty{display:none}@media(max-width:640px){.analysis-status{display:none}}
+@media(max-width:640px){.terminal-input{padding:4px 8px 6px}.analysis-status{font-size:11px;color:var(--muted);max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.analysis-status:empty{display:none}@media(max-width:640px){.analysis-status{display:none}}
+@media(max-width:640px){.terminal-input{padding:4px 8px 6px}.output-panel{height:clamp(170px,40dvh,280px)}}
 </style>
 </head>
 <body>
@@ -187,7 +180,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
   <section class="workspace" aria-label="Editor workspace">
     <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions"><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></header>
     <div class="editor" id="editor"><div id="monaco-host" class="monaco-host"></div><div class="editor-loading" id="editor-loading"><div id="editor-message" role="status">Loading Monaco Editor…</div><button class="secondary" id="editor-retry" type="button" hidden>Retry</button></div></div>
-    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title">Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form><div class="terminal-setup" id="terminal-setup"><span id="terminal-note">Enable live input to interact with running Python programs.</span><button class="secondary" id="enable-terminal" type="button">Enable</button></div><details class="stdin-box" id="stdin-box"><summary>Standard input</summary><textarea id="stdin" aria-label="Standard input, one line per input call" placeholder="Enter input lines before running" spellcheck="false" autocapitalize="off"></textarea></details></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
+    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title">Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
   </section>
 </main>
 <dialog id="file-dialog" aria-labelledby="dialog-title"><form id="file-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="name-field"><label for="node-input">Name</label><input id="node-input" autocomplete="off" spellcheck="false" maxlength="120"></div><div id="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div></form></dialog>
@@ -670,53 +663,46 @@ $('new-file').addEventListener('click',()=>openDialog('file'));
 $('new-folder').addEventListener('click',()=>openDialog('folder'));
 $('empty-create').addEventListener('click',()=>openDialog('file'));
 
-const runButton=$('run'),outputPanel=$('output-panel'),outputText=$('output-text'),outputToggle=$('toggle-output'),runStatus=$('run-state'),stdin=$('stdin');
+const runButton=$('run'),outputPanel=$('output-panel'),outputText=$('output-text'),outputToggle=$('toggle-output'),runStatus=$('run-state');
 let running=null;
-const terminalForm=$('terminal-input'),liveInput=$('live-input'),enableTerminal=$('enable-terminal'),terminalNote=$('terminal-note'),replButton=$('start-repl');
+const terminalForm=$('terminal-input'),liveInput=$('live-input'),replButton=$('start-repl');
 const liveAvailable=window.crossOriginIsolated&&typeof SharedArrayBuffer==='function';
 const inputHistory=[];
 let historyIndex=0,historyDraft='';
 const isolationURL=new URL('terminal-isolation.js',document.baseURI);
-const isolationControlled=navigator.serviceWorker?.controller?.scriptURL===isolationURL.href;
-if(liveAvailable||isolationControlled){
-  terminalNote.textContent=liveAvailable?'Live input enabled.':'Live input unavailable in this browser. You can disable isolation.';
-  enableTerminal.textContent='Disable';
-}
-if(!liveAvailable&&(!window.isSecureContext||!('serviceWorker' in navigator))){
-  enableTerminal.disabled=true;
-  terminalNote.textContent='Live input requires a secure browser with service worker support. Pre-enter input below.';
-}
-enableTerminal.addEventListener('click',async()=>{
-  if(running)return;
-  enableTerminal.disabled=true;
-  if(liveAvailable||isolationControlled){
-    try{
-      const registration=await navigator.serviceWorker.getRegistration(new URL('.',document.baseURI).href);
-      if(registration&&(registration.active?.scriptURL===isolationURL.href||registration.waiting?.scriptURL===isolationURL.href))await registration.unregister();
-      capture();persist();location.reload();
-    }catch(error){terminalNote.textContent='Could not disable live input. Retry.';enableTerminal.disabled=false;}
-    return;
+const isolationKey='python-workspace.isolation.v3';
+async function prepareRuntime(){
+  if(!window.isSecureContext||!('serviceWorker' in navigator))return true;
+  const sw=navigator.serviceWorker;
+  if(liveAvailable){
+    sw.register(isolationURL,{scope:new URL('.',document.baseURI).href,updateViaCache:'none'}).catch(()=>{});
+    try{sessionStorage.removeItem(isolationKey);}catch{}
+    return true;
   }
-  terminalNote.textContent='Preparing live input…';
   try{
-    const url=isolationURL;
-    await navigator.serviceWorker.register(url,{scope:new URL('.',document.baseURI).href});
-    await navigator.serviceWorker.ready;
-    await new Promise((resolve,reject)=>{
-      let timer;
-      function cleanup(){clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',changed);}
-      function changed(){if(navigator.serviceWorker.controller?.scriptURL===url.href){cleanup();resolve();}}
-      navigator.serviceWorker.addEventListener('controllerchange',changed);
-      timer=setTimeout(()=>{cleanup();reject(Error('Service worker did not activate'));},15000);
-      changed();
-    });
+    if(sessionStorage.getItem(isolationKey)==='attempted')return true;
+  }catch{return true;}
+  let timer;
+  try{
+    await Promise.race([
+      (async()=>{
+        await sw.register(isolationURL,{scope:new URL('.',document.baseURI).href,updateViaCache:'none'});
+        await sw.ready;
+        if(sw.controller?.scriptURL===isolationURL.href)return;
+        await new Promise(resolve=>{
+          function changed(){if(sw.controller?.scriptURL===isolationURL.href){sw.removeEventListener('controllerchange',changed);resolve();}}
+          sw.addEventListener('controllerchange',changed);changed();
+        });
+      })(),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Service worker timeout')),8000);})
+    ]);
+    sessionStorage.setItem(isolationKey,'attempted');
     capture();persist();
     location.reload();
-  }catch(error){
-    terminalNote.textContent='Live input could not be enabled. You can still pre-enter input.';
-    enableTerminal.disabled=false;
-  }
-});
+    return false;
+  }catch(error){console.warn('Live input initialization:',error.message);return true;}
+  finally{clearTimeout(timer);}
+}
 function showInput(waiting){
   terminalForm.hidden=!waiting;
   if(waiting){
@@ -775,9 +761,7 @@ function renderRunControls(){
   runButton.querySelector('span').textContent=busy?'Stop':'Run';
   runButton.title=busy?'Stop Python':'Run Python (Ctrl+Enter)';
   runButton.setAttribute('aria-label',busy?'Stop Python':'Run Python');
-  stdin.disabled=busy;
-  replButton.disabled=busy||!liveAvailable||loadState!=='ready';
-  enableTerminal.disabled=busy||!window.isSecureContext||!('serviceWorker' in navigator);
+  replButton.disabled=busy||loadState!=='ready';
 }
 function appendOutput(text,kind='notice'){
   const follow=outputText.scrollHeight-outputText.scrollTop-outputText.clientHeight<24;
@@ -793,7 +777,7 @@ function finishRun(run,status,detail,kind='notice'){
   running=null;
   showInput(false);
   clearTimeout(run.loadTimer);
-  run.worker.terminate();
+  run.worker?.terminate();
   runStatus.textContent=status;
   if(detail)appendOutput('\n'+detail+'\n',kind);
   renderRunControls();
@@ -802,7 +786,7 @@ function stopRun(){
   if(running)finishRun(running,'Stopped','Program stopped.');
 }
 function startRun(mode='script'){
-  if(running||loadState!=='ready'||(mode==='repl'?!liveAvailable:!pythonFile()))return;
+  if(running||loadState!=='ready'||(mode!=='repl'&&!pythonFile()))return;
   const entry=mode==='repl'?null:pathOf(state.active);
   const entries=workspaceSnapshot();
   persist();
@@ -810,15 +794,45 @@ function startRun(mode='script'){
   setOutputVisible(true);
   runStatus.textContent='Loading Python…';
   appendOutput(mode==='repl'?'› python\n\n':'› python '+entry+'\n\n');
-  let worker;
-  try{worker=new Worker(new URL('python-worker.js',document.baseURI),{type:'module'});}
-  catch(error){runStatus.textContent='Unavailable';appendOutput('Could not start the Python runtime: '+error.message+'\n','stderr');return;}
-  const run={worker,loadTimer:null,started:null,waiting:false,buffer:liveAvailable?new SharedArrayBuffer(8+65536):null};
+  const run={worker:null,loadTimer:null,started:null,waiting:false,buffer:liveAvailable?new SharedArrayBuffer(8+65536):null,attempt:0,failures:[],mode,entry,entries};
   running=run;renderRunControls();
-  run.loadTimer=setTimeout(()=>finishRun(run,'Timed out','Python did not finish loading. Check your connection and try again.','stderr'),120000);
+  launchRuntime(run);
+}
+const runtimeLocations=[
+  {base:new URL('runtime/0.28.3/',document.baseURI).href,label:'site runtime'},
+  {base:'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/',label:'Pyodide CDN'},
+  {base:'https://unpkg.com/pyodide@0.28.3/',label:'package CDN'}
+];
+function launchRuntime(run){
+  if(running!==run)return;
+  const target=runtimeLocations[run.attempt++];
+  if(!target){
+    finishRun(run,'Runtime error','Python could not initialize.\n'+run.failures.join('\n'),'stderr');
+    return;
+  }
+  runStatus.textContent='Loading Python…';
+  let worker;
+  function failed(message){
+    if(running!==run||run.worker!==worker)return;
+    clearTimeout(run.loadTimer);
+    worker?.terminate();
+    if(run.started!==null){finishRun(run,'Runtime error',message,'stderr');return;}
+    run.failures.push(target.label+': '+message);
+    launchRuntime(run);
+  }
+  try{
+    const url=new URL('python-worker.js',document.baseURI);
+    url.searchParams.set('v','0.28.3-1');
+    worker=new Worker(url,{type:'module'});
+    run.worker=worker;
+  }catch(error){
+    run.failures.push(target.label+': '+error.message);launchRuntime(run);return;
+  }
+  run.loadTimer=setTimeout(()=>failed('Runtime download timed out'),45000);
   worker.onmessage=event=>{
-    if(running!==run)return;
+    if(running!==run||run.worker!==worker)return;
     const data=event.data;
+    if(data.type==='startup-error'){failed(String(data.message??'Initialization failed'));return;}
     if(data.type==='phase'&&data.phase==='running'){
       clearTimeout(run.loadTimer);run.started=performance.now();runStatus.textContent='Running';
     }else if(data.type==='input-request'&&run.buffer){
@@ -826,17 +840,17 @@ function startRun(mode='script'){
     }else if(data.type==='stdout'||data.type==='stderr'||data.type==='notice'){
       appendOutput(String(data.text??''),data.type);
     }else if(data.type==='done'){
-      const duration=run.started===null?'': ' ('+((performance.now()-run.started)/1000).toFixed(2)+'s)';
+      const duration=run.started===null?'':' ('+((performance.now()-run.started)/1000).toFixed(2)+'s)';
       finishRun(run,data.ok?'Finished':'Error',data.ok?'Process finished'+duration+'.':'Process failed'+duration+'.',data.ok?'ok':'stderr');
     }
   };
   worker.onerror=event=>{
     event.preventDefault();
-    finishRun(run,'Runtime error',event.message||'Python runtime could not load. Check your connection and try again.','stderr');
+    failed([event.message,event.filename].filter(Boolean).join(' — ')||'Worker failed to load');
   };
-  worker.onmessageerror=()=>finishRun(run,'Runtime error','Could not read a message from the Python runtime.','stderr');
-  try{worker.postMessage({type:'run',entry,entries,stdin:mode==='repl'?'':stdin.value,inputBuffer:run.buffer,mode});}
-  catch(error){finishRun(run,'Runtime error',error.message,'stderr');}
+  worker.onmessageerror=()=>failed('Could not read a message from the Python runtime');
+  try{worker.postMessage({type:'run',entry:run.entry,entries:run.entries,inputBuffer:run.buffer,mode:run.mode,base:target.base});}
+  catch(error){failed(error.message);}
 }
 runButton.addEventListener('click',()=>running?stopRun():startRun());
 outputToggle.addEventListener('click',()=>setOutputVisible(outputPanel.hidden));
@@ -848,7 +862,7 @@ document.addEventListener('keydown',event=>{
   }
 });
 
-reveal(state.active);showFile();renderTree();persist();loadMonaco();
+reveal(state.active);showFile();renderTree();persist();prepareRuntime().then(proceed=>{if(proceed)loadMonaco();}).catch(()=>loadMonaco());
 </script>
 </body>
 </html>

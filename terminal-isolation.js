@@ -6,7 +6,7 @@ self.addEventListener('fetch',event=>{
   if(url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope)||request.method!=='GET')return;
   if(request.mode!=='navigate'&&request.destination!=='worker'&&!url.pathname.endsWith('/python-worker.js'))return;
   event.respondWith((async()=>{
-    const response=await fetch(request);
+    const response=await fetch(request,{cache:request.mode==='navigate'?'no-cache':'default'});
     if(response.type==='opaque'||response.type==='opaqueredirect'||response.status===0)return response;
     const headers=new Headers(response.headers);
     headers.set('Cross-Origin-Opener-Policy','same-origin');

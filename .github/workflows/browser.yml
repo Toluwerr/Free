@@ -9,7 +9,11 @@ permissions:
   contents: read
 
 jobs:
-  chromium:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -19,9 +23,11 @@ jobs:
           node-version: '22'
       - name: Install test tools
         run: npm install --no-save --package-lock=false playwright@1.51.1
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Check JavaScript syntax
         run: node --check tests/browser.mjs && node --check python-worker.js
       - name: Test actual Monaco and Python runtime
+        env:
+          BROWSER: ${{ matrix.browser }}
         run: node tests/browser.mjs
