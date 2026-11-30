@@ -5,9 +5,9 @@ async function initialize(){
   if(!runtime)runtime=(async()=>{
     const local=new URL('runtime/0.28.3/',self.location.href).href;
     let base=BASE;
-    try{const response=await fetch(local+'pyodide.mjs',{method:'HEAD'});if(response.ok)base=local;}catch{}
-    const {loadPyodide}=await import(base+"pyodide.mjs");
-    const py=await loadPyodide({indexURL:base});
+    try{const response=await fetch(local+'pyodide.js',{method:'HEAD'});if(response.ok)base=local;}catch{}
+    importScripts(base+"pyodide.js");
+    const py=await self.loadPyodide({indexURL:base});
     py.runPython(SOURCE);
     self.postMessage({type:"catalog",items:JSON.parse(py.runPython("catalog()"))});
     return py;

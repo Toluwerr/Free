@@ -65,8 +65,8 @@ async function execute(message){
   send("phase",{phase:"loading"});
   let py;
   try{
-    const {loadPyodide}=await import(base+"pyodide.mjs");
-    py=await loadPyodide({indexURL:base,stdout:line=>output("stdout",line),stderr:line=>output("stderr",line)});
+    importScripts(base+"pyodide.js");
+    py=await self.loadPyodide({indexURL:base,stdout:line=>output("stdout",line),stderr:line=>output("stderr",line)});
   }catch(error){send("startup-error",{message:error?.message??String(error)});return false;}
   const stdout=createWriter("stdout"),stderr=createWriter("stderr");
   py.setStdout({write:buffer=>stdout.write(buffer)});

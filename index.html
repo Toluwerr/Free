@@ -348,9 +348,11 @@ function clearAnalysis(id){
 function analysisKey(model){return model.uri.path.split('/').at(-1);}
 function analysisStatus(text){$('analysis-status').textContent=text;}
 function getAnalysisWorker(){
+  if(running)return null;
   if(analysisWorker)return analysisWorker;
   try{
-    const worker=new Worker(new URL('analysis-worker.js',document.baseURI),{type:'module'});
+    const analysisURL=new URL('analysis-worker.js',document.baseURI);analysisURL.searchParams.set('v','0.28.3-2');
+    const worker=new Worker(analysisURL);
     analysisWorker=worker;
     worker.onmessage=({data})=>{
       if(analysisWorker!==worker)return;
@@ -395,8 +397,9 @@ function scheduleAnalysis(model,immediate=false){
     if(id===state.active){const count=analysisResults.get(id).errors.length;analysisStatus(count?count+' syntax error'+(count===1?'':'s'):'No syntax errors');}
     return;
   }
-  if(id===state.active)analysisStatus('Analyzing…');
+  if(id===state.active)analysisStatus(running?'':'Analyzing…');
   engine.editor.setModelMarkers(model,'python-syntax',[]);
+  if(running)return;
   if(analysisSent.get(id)===version)return;
   analysisTimers.set(id,setTimeout(()=>{
     analysisTimers.delete(id);
@@ -783,6 +786,7 @@ function finishRun(run,status,detail,kind='notice'){
   runStatus.textContent=status;
   if(detail)appendOutput('\n'+detail+'\n',kind);
   renderRunControls();
+  if(editor?.getModel())scheduleAnalysis(editor.getModel(),true);
 }
 function stopRun(){
   if(running)finishRun(running,'Stopped','Program stopped.');
@@ -796,6 +800,9 @@ function startRun(mode='script'){
   setOutputVisible(true);
   runStatus.textContent='Loading Python…';
   appendOutput(mode==='repl'?'› python\n\n':'› python '+entry+'\n\n');
+  if(analysisWorker){const previous=analysisWorker;analysisWorker=null;previous.terminate();}
+  for(const timer of analysisTimers.values())clearTimeout(timer);
+  analysisTimers.clear();analysisSent.clear();
   const run={worker:null,loadTimer:null,started:null,waiting:false,buffer:liveAvailable?new SharedArrayBuffer(8+65536):null,attempt:0,failures:[],mode,entry,entries};
   running=run;renderRunControls();
   launchRuntime(run);
@@ -824,8 +831,8 @@ function launchRuntime(run){
   }
   try{
     const url=new URL('python-worker.js',document.baseURI);
-    url.searchParams.set('v','0.28.3-1');
-    worker=new Worker(url,{type:'module'});
+    url.searchParams.set('v','0.28.3-2');
+    worker=new Worker(url);
     run.worker=worker;
   }catch(error){
     run.failures.push(target.label+': '+error.message);launchRuntime(run);return;
