@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit, devices } from 'playwright';
 import { spawn } from 'node:child_process';
+import { get } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const base = process.env.TEST_URL || 'http://127.0.0.1:8765/';
@@ -45,7 +46,7 @@ try {
   if(server){
     let connected=false;
     for(let i=0;i<40;i++){
-      try{if((await fetch(base)).ok){connected=true;break;}}catch{}
+      try{const ok=await new Promise((resolve,reject)=>{const request=get(base,response=>{response.resume();response.on('end',()=>resolve(response.statusCode===200));response.on('error',reject);});request.setTimeout(1500,()=>request.destroy(Error('Server readiness timed out')));request.on('error',reject);});if(ok){connected=true;break;}}catch{}
       await delay(250);
     }
     assert.ok(connected,'Static server failed to start');
@@ -85,6 +86,39 @@ try {
   await setText(page,'# legacy draft');
   await page.waitForFunction(()=>analysisResults.get(state.active)?.version===editor.getModel().getVersionId()&&monaco.editor.getModelMarkers({owner:'python-syntax',resource:editor.getModel().uri}).length===0,null,{timeout:30000});
   pass('Real Python parser, symbol analysis, and diagnostic recovery');
+  await page.locator('#settings').click();
+  await page.locator('#setting-fontSize').selectOption('20');
+  await page.locator('#setting-tabSize').selectOption('2');
+  await page.locator('#setting-wordWrap').check();
+  await page.locator('#setting-lineNumbers').uncheck();
+  await page.locator('#setting-minimap').check();
+  await page.locator('#setting-suggestions').uncheck();
+  await page.locator('#setting-pairBrackets').uncheck();
+  await page.locator('#setting-terminalFont').selectOption('16');
+  await page.locator('#setting-clearOutput').uncheck();
+  assert.equal(await page.evaluate(()=>editor.getOption(monaco.editor.EditorOption.fontSize)),20);
+  assert.equal(await page.evaluate(()=>editor.getModel().getOptions().tabSize),2);
+  assert.equal(await page.evaluate(()=>editor.getOption(monaco.editor.EditorOption.wordWrap)),'on');
+  assert.equal(await page.evaluate(()=>editor.getOption(monaco.editor.EditorOption.lineNumbers).renderType),0);
+  assert.ok(await page.evaluate(()=>editor.getOption(monaco.editor.EditorOption.minimap).enabled));
+  assert.equal(await page.evaluate(()=>editor.getOption(monaco.editor.EditorOption.suggestOnTriggerCharacters)),false);
+  assert.equal(await page.evaluate(()=>editor.getOption(monaco.editor.EditorOption.autoClosingBrackets)),'never');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('output-text')).fontSize),'16px');
+  await page.locator('#settings-done').click();
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>typeof loadState!=='undefined'&&loadState==='ready',null,{timeout:60000});
+  assert.equal(await page.evaluate(()=>state.settings.fontSize),20);
+  assert.equal(await page.evaluate(()=>editor.getModel().getOptions().tabSize),2);
+  assert.equal(await page.evaluate(()=>state.settings.clearOutput),false);
+  await page.locator('#settings').click();
+  await page.locator('#settings-reset').click();
+  assert.equal(await page.evaluate(()=>editor.getOption(monaco.editor.EditorOption.fontSize)),15);
+  assert.equal(await page.evaluate(()=>editor.getModel().getOptions().tabSize),4);
+  assert.equal(await page.evaluate(()=>state.settings.clearOutput),true);
+  await page.locator('#settings-done').click();
+  await page.mouse.move(0,0);
+  pass('Live editor settings, persistence, terminal font and reset');
+
   const color=selector=>page.locator(selector).evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
   assert.deepEqual(await color('#run'),{bg:'rgb(255, 255, 255)',fg:'rgb(13, 13, 13)'});
   await page.locator('#run').hover();

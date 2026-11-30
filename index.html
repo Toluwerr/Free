@@ -200,6 +200,29 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .monaco-editor .workspace-breakpoint::before{content:"";display:block;margin:6px auto;width:10px;height:10px;border-radius:50%;background:#e78282}
 .monaco-editor .workspace-debug-line{background:rgba(226,190,108,.12);border-left:2px solid #e2be6c}
 @media(max-width:640px){.execution-actions{gap:0}.execution-actions>.icon{width:28px}.debug-toolbar{padding:2px 6px}.debug-inspect{padding:2px 6px 4px}.debug-list{max-height:60px}}
+
+.sidebar-bottom{margin-top:auto;padding:8px;flex:none}
+.settings-button{display:flex;align-items:center;gap:10px;height:36px;width:100%;min-width:0;border-radius:10px;padding:0 8px;text-align:left;color:var(--muted);transition:background 140ms,color 140ms;white-space:nowrap}
+.settings-button svg{width:18px;height:18px;flex:none}
+.settings-button:hover{background:var(--pressed);color:var(--text)}
+.settings-button:active{background:#393939;color:var(--text)}
+.app[data-collapsed=true] .settings-button{width:32px;padding:0;justify-content:center}
+.app[data-collapsed=true] .settings-button span{display:none}
+#settings-dialog{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#settings-form{display:flex;flex-direction:column;gap:3px}
+.settings-section{font-size:12px;color:var(--muted);font-weight:600;padding:12px 4px 4px}
+.settings-section:first-child{padding-top:0}
+#settings-form .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:8px 10px;min-height:42px;border-radius:10px;color:var(--text);font-size:13px;background:var(--hover)}
+.setting-row span{min-width:0}
+.setting-row select{min-width:68px;flex:none;border:1px solid var(--border);border-radius:8px;background:var(--selected);color:var(--text);font:inherit;padding:6px 9px}
+.setting-row select:hover{background:var(--pressed)}
+#settings-form input[type=checkbox]{appearance:none;position:relative;width:34px;height:20px;min-height:0;flex:none;border:0;border-radius:99px;background:#424242;padding:0;margin:0;cursor:pointer;transition:background 140ms}
+#settings-form input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#ddd;transition:transform 140ms,background 140ms}
+#settings-form input[type=checkbox]:checked{background:#91b4e7}
+#settings-form input[type=checkbox]:checked::before{transform:translateX(14px);background:#111}
+#settings-form input[type=checkbox]:focus-visible,.setting-row select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.output-text{font-size:var(--terminal-font,13px)}
+.terminal-input input{font-size:var(--terminal-font,13px)}
 </style>
 </head>
 <body>
@@ -212,6 +235,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
     <div class="side-content" id="files">
       <div class="explorer-head"><h2 class="section-label"><button type="button" class="root-button" id="root" title="Create in workspace root">Files</button></h2><div class="explorer-actions"><button class="icon" id="new-file" type="button" aria-label="New file" title="New file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M12 13v6m-3-3h6"/></svg></button><button class="icon" id="new-folder" type="button" aria-label="New folder" title="New folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 11v6m-3-3h6"/></svg></button></div></div><div class="destination" id="destination">Workspace root</div><div class="tree" id="tree" aria-label="Files and folders"></div>
     </div>
+    <div class="sidebar-bottom"><button class="settings-button" id="settings" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.54V21a2 2 0 0 1-4 0v-.08A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.54-1H3a2 2 0 0 1 0-4h.08A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.54V3a2 2 0 0 1 4 0v.08A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.54 1H21a2 2 0 0 1 0 4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg><span>Settings</span></button></div>
   </aside>
   <section class="workspace" aria-label="Editor workspace">
     <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions"><button class="icon" id="packages" type="button" title="Packages" aria-label="Packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></button><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="icon" id="debug" type="button" aria-label="Debug Python" title="Debug Python" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m9 6-2-3m8 3 2-3M4 9l4 2m12-2-4 2M3 15h5m8 0h5m-17 6 5-4m11 4-5-4M8 13h8"/></svg></button><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></header>
@@ -221,6 +245,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 </main>
 <dialog id="file-dialog" aria-labelledby="dialog-title"><form id="file-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="name-field"><label for="node-input">Name</label><input id="node-input" autocomplete="off" spellcheck="false" maxlength="120"></div><div id="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div></form></dialog>
 <dialog id="package-dialog" aria-labelledby="package-title"><div class="package-head"><h2 id="package-title">Packages</h2><button class="icon" id="package-close" type="button" title="Close" aria-label="Close packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="package-form"><label for="package-name">Package name</label><div class="package-add"><input id="package-name" placeholder="e.g. numpy or six==1.17.0" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="primary" id="package-install">Install</button></div><div id="package-error" role="alert"></div></form><div class="package-list" id="package-list" aria-label="Workspace packages"></div><p class="package-note">Compatible Python and WebAssembly packages only. Dependencies are restored when a program starts.</p></dialog>
+<dialog id="settings-dialog" aria-labelledby="settings-title"><div class="package-head"><h2 id="settings-title">Settings</h2><button class="icon" id="settings-close" type="button" aria-label="Close settings" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="settings-form"><div class="settings-section">Editor</div><label class="setting-row" for="setting-fontSize"><span>Font size</span><select id="setting-fontSize" name="fontSize"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>20</option><option>22</option><option>24</option></select></label><label class="setting-row" for="setting-tabSize"><span>Indent size</span><select id="setting-tabSize" name="tabSize"><option>2</option><option>4</option><option>8</option></select></label><label class="setting-row" for="setting-wordWrap"><span>Word wrap</span><input type="checkbox" id="setting-wordWrap" name="wordWrap" role="switch"></label><label class="setting-row" for="setting-lineNumbers"><span>Line numbers</span><input type="checkbox" id="setting-lineNumbers" name="lineNumbers" role="switch"></label><label class="setting-row" for="setting-minimap"><span>Minimap</span><input type="checkbox" id="setting-minimap" name="minimap" role="switch"></label><label class="setting-row" for="setting-suggestions"><span>Automatic suggestions</span><input type="checkbox" id="setting-suggestions" name="suggestions" role="switch"></label><label class="setting-row" for="setting-pairBrackets"><span>Automatic bracket and quote pairing</span><input type="checkbox" id="setting-pairBrackets" name="pairBrackets" role="switch"></label><div class="settings-section">Terminal</div><label class="setting-row" for="setting-terminalFont"><span>Font size</span><select id="setting-terminalFont" name="terminalFont"><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option></select></label><label class="setting-row" for="setting-clearOutput"><span>Clear output on run</span><input type="checkbox" id="setting-clearOutput" name="clearOutput" role="switch"></label></form><div class="dialog-actions"><button class="secondary" id="settings-reset" type="button">Reset defaults</button><button class="primary" id="settings-done" type="button">Done</button></div></dialog>
 <script>
 const $=id=>document.getElementById(id);
 const app=$('app'),toggle=$('toggle'),files=$('files'),position=$('position'),saved=$('saved'),tree=$('tree'),dialog=$('file-dialog'),input=$('node-input');
@@ -286,6 +311,54 @@ if(!Array.isArray(state.tabs)){
   if(!state.tabs.includes(state.active))state.active=state.tabs.at(-1)??null;
 }
 const models=new Map(),views=new Map();
+
+const defaultSettings=Object.freeze({fontSize:15,tabSize:4,wordWrap:false,lineNumbers:true,minimap:false,suggestions:true,pairBrackets:true,terminalFont:13,clearOutput:true});
+const settingsChoices={fontSize:[12,13,14,15,16,17,18,20,22,24],tabSize:[2,4,8],terminalFont:[11,12,13,14,15,16,18]};
+function normalizeSettings(value){
+  const result={...defaultSettings};
+  if(!value||typeof value!=='object')return result;
+  for(const [name,standard] of Object.entries(defaultSettings)){
+    const current=value[name];
+    if(typeof standard==='boolean'){if(typeof current==='boolean')result[name]=current;}
+    else if(settingsChoices[name].includes(current))result[name]=current;
+  }
+  return result;
+}
+state.settings=normalizeSettings(state.settings);
+function editorPreferences(){
+  const s=state.settings;
+  return {fontSize:s.fontSize,lineHeight:Math.round(s.fontSize*1.6),wordWrap:s.wordWrap?'on':'off',lineNumbers:s.lineNumbers?'on':'off',minimap:{enabled:s.minimap},tabSize:s.tabSize,insertSpaces:true,quickSuggestions:{other:s.suggestions,comments:false,strings:false},suggestOnTriggerCharacters:s.suggestions,autoClosingBrackets:s.pairBrackets?'languageDefined':'never',autoClosingQuotes:s.pairBrackets?'languageDefined':'never'};
+}
+function applySettings(){
+  document.documentElement.style.setProperty('--terminal-font',state.settings.terminalFont+'px');
+  if(editor){
+    editor.updateOptions(editorPreferences());
+    for(const model of models.values())model.updateOptions({tabSize:state.settings.tabSize,indentSize:state.settings.tabSize,insertSpaces:true});
+  }
+}
+const settingsDialog=$('settings-dialog'),settingsForm=$('settings-form');
+function renderSettings(){
+  for(const [name,value] of Object.entries(state.settings)){
+    const field=settingsForm.elements.namedItem(name);
+    if(field.type==='checkbox')field.checked=value;
+    else field.value=String(value);
+  }
+}
+$('settings').addEventListener('click',()=>{renderSettings();settingsDialog.showModal();});
+for(const id of ['settings-close','settings-done'])$(id).addEventListener('click',()=>settingsDialog.close());
+settingsForm.addEventListener('submit',event=>event.preventDefault());
+settingsForm.addEventListener('change',event=>{
+  const field=event.target;
+  if(!Object.hasOwn(defaultSettings,field.name))return;
+  const next=field.type==='checkbox'?field.checked:Number(field.value);
+  state.settings=normalizeSettings({...state.settings,[field.name]:next});
+  applySettings();persist();
+});
+$('settings-reset').addEventListener('click',()=>{
+  state.settings={...defaultSettings};renderSettings();applySettings();persist();
+});
+settingsDialog.addEventListener('close',()=>{$('settings').focus();});
+
 state.breakpoints=Object.fromEntries(Object.entries(state.breakpoints&&typeof state.breakpoints==='object'?state.breakpoints:{}).filter(([id,lines])=>node(id)?.kind==='file'&&Array.isArray(lines)).map(([id,lines])=>[id,[...new Set(lines.filter(line=>Number.isInteger(line)&&line>0&&line<=100000))].sort((a,b)=>a-b)]));
 const breakpointDecorations=new Map();
 let debugLine=null;
@@ -569,7 +642,7 @@ function modelFor(n){
   if(!model){
     const uri=engine.Uri.from({scheme:'inmemory',path:'/workspace/'+n.id});
     model=engine.editor.createModel(n.text,language,uri);
-    model.updateOptions({tabSize:4,indentSize:4,insertSpaces:true,trimAutoWhitespace:true});
+    model.updateOptions({tabSize:state.settings.tabSize,indentSize:state.settings.tabSize,insertSpaces:true,trimAutoWhitespace:true});
     models.set(n.id,model);
     model.onDidChangeContent(()=>{
       const current=node(n.id);
@@ -665,13 +738,14 @@ function mountMonaco(attempt){
       suggest:{showWords:true},wordBasedSuggestions:'matchingDocuments',
       overviewRulerLanes:0,hideCursorInOverviewRuler:true,
       scrollbar:{verticalScrollbarSize:8,horizontalScrollbarSize:8},
-      accessibilitySupport:'auto'
+      accessibilitySupport:'auto',...editorPreferences()
     });
+    applySettings();
     registerPythonIntelligence();
     editor.onDidChangeCursorPosition(updatePosition);
     editor.onMouseDown(event=>{if(event.target.type===engine.editor.MouseTargetType.GUTTER_GLYPH_MARGIN&&event.target.position)toggleBreakpoint(event.target.position.lineNumber);});
     editor.addAction({id:'workspace-toggle-breakpoint',label:'Toggle breakpoint',keybindings:[engine.KeyCode.F9],run:()=>{const p=editor.getPosition();if(p)toggleBreakpoint(p.lineNumber);}});
-    editor.addCommand(engine.KeyMod.CtrlCmd|engine.KeyCode.Enter,()=>{if(!running&&!dialog.open&&!packageDialog.open)startRun();});
+    editor.addCommand(engine.KeyMod.CtrlCmd|engine.KeyCode.Enter,()=>{if(!running&&!dialog.open&&!packageDialog.open&&!settingsDialog.open)startRun();});
     showFile();clearTimeout(loadTimer);loadState='ready';loading.hidden=true;retry.hidden=true;renderRunControls();
   }catch(error){
     editor?.dispose();editor=null;
@@ -958,7 +1032,8 @@ function startRun(mode='script',requirements=state.packages){
   const entry=mode==='script'||mode==='debug'?pathOf(state.active):null;
   const entries=workspaceSnapshot();
   persist();
-  outputText.replaceChildren();
+  if(state.settings.clearOutput)outputText.replaceChildren();
+  else if(outputText.childElementCount)appendOutput('\n');
   setOutputVisible(true);
   runStatus.textContent='Loading Python…';
   appendOutput(mode==='packages'?'› Install '+requirements.join(', ')+'\n\n':mode==='repl'?'› python\n\n':(mode==='debug'?'› debug ':'› python ')+entry+'\n\n');
@@ -1037,12 +1112,12 @@ outputToggle.addEventListener('click',()=>setOutputVisible(outputPanel.hidden));
 $('close-output').addEventListener('click',()=>{setOutputVisible(false);outputToggle.focus();});
 $('clear-output').addEventListener('click',()=>outputText.replaceChildren());
 document.addEventListener('keydown',event=>{
-  if((event.ctrlKey||event.metaKey)&&event.key==='Enter'&&!event.altKey&&!dialog.open&&!packageDialog.open&&!event.isComposing&&!editor?.hasTextFocus()){
+  if((event.ctrlKey||event.metaKey)&&event.key==='Enter'&&!event.altKey&&!dialog.open&&!packageDialog.open&&!settingsDialog.open&&!event.isComposing&&!editor?.hasTextFocus()){
     event.preventDefault();if(!running)startRun();
   }
 });
 
-reveal(state.active);showFile();renderTree();persist();prepareRuntime().then(proceed=>{if(proceed)loadMonaco();}).catch(()=>loadMonaco());
+applySettings();reveal(state.active);showFile();renderTree();persist();prepareRuntime().then(proceed=>{if(proceed)loadMonaco();}).catch(()=>loadMonaco());
 </script>
 </body>
 </html>
