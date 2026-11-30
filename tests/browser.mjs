@@ -108,9 +108,10 @@ try {
   await page.keyboard.press('End');
   await page.keyboard.insertText('!');
   assert.equal(await activeText(page),'# legacy draft!');
-  await page.keyboard.press('Control+z');
-  await page.waitForFunction(()=>editor.getModel().getValue()==='# legacy draft');
-  await page.keyboard.press('Control+y');
+  const macBindings=await page.evaluate(()=>/Macintosh|Mac OS X/.test(navigator.userAgent));
+  await page.keyboard.press(macBindings?'Meta+z':'Control+z');
+  await page.waitForFunction(()=>editor.getModel().getValue()==='# legacy draft',null,{timeout:10000});
+  await page.keyboard.press(macBindings?'Meta+Shift+z':'Control+y');
   await page.waitForFunction(()=>editor.getModel().getValue()==='# legacy draft!');
   pass('Real keyboard editing and native Monaco undo/redo');
 
