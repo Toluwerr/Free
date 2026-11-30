@@ -3,8 +3,9 @@ const ROOT="/workspace";
 const MAX_OUTPUT=160000;
 let outputLength=0,outputMessages=0,truncated=false;
 function send(type,data={}){self.postMessage({type,...data});}
-function output(type,line){
-  const text=String(line)+"\n";
+function output(type,line){emitText(type,String(line)+"\n");}
+function emitText(type,text){
+  if(!text)return;
   if(truncated)return;
   const remaining=MAX_OUTPUT-outputLength;
   if(remaining<=0||outputMessages>=2000){truncated=true;send("notice",{text:"Output limit reached; remaining output was suppressed.\n"});return;}
@@ -12,6 +13,17 @@ function output(type,line){
   outputLength+=chunk.length;outputMessages++;
   send(type,{text:chunk});
   if(chunk.length<text.length){truncated=true;send("notice",{text:"\nOutput limit reached; remaining output was suppressed.\n"});}
+}
+function createWriter(type){
+  const decoder=new TextDecoder();
+  return {
+    write(buffer){
+      const text=decoder.decode(buffer,{stream:true});
+      emitText(type,text);
+      return buffer.length;
+    },
+    finish(){emitText(type,decoder.decode());}
+  };
 }
 function checkedPath(path){
   if(typeof path!=="string"||path.split("/").some(part=>!part||part==="."||part===".."||part.includes("\\")||/[\u0000-\u001f\u007f]/.test(part)))throw new Error("Invalid workspace path");
@@ -41,11 +53,15 @@ async function execute(message){
   send("phase",{phase:"loading"});
   const {loadPyodide}=await import(CDN+"pyodide.mjs");
   const py=await loadPyodide({indexURL:CDN,stdout:line=>output("stdout",line),stderr:line=>output("stderr",line)});
+  const stdout=createWriter("stdout"),stderr=createWriter("stderr");
+  py.setStdout({write:buffer=>stdout.write(buffer)});
+  py.setStderr({write:buffer=>stderr.write(buffer)});
   stageFiles(py.FS,entries);
   py.setStdin({stdin:inputReader(stdin??"")});
   py.globals.set("__workspace_script",script);
   send("phase",{phase:"running"});
-  await py.runPythonAsync(bootstrap);
+  try{await py.runPythonAsync(bootstrap);}
+  finally{stdout.finish();stderr.finish();}
 }
 self.addEventListener("message",async event=>{
   if(event.data?.type!=="run")return;
