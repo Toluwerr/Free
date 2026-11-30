@@ -155,6 +155,24 @@ try {
   await setText(page,'raise ValueError("regression check")\n');
   assert.match(await run(page,'Error'),/ValueError: regression check/);
   pass('Python exception reporting');
+  await page.locator('#packages').click();
+  await page.locator('#package-name').fill('six==1.17.0');
+  await page.locator('#package-install').click();
+  await page.waitForFunction(()=>['Finished','Error','Runtime error','Timed out'].includes(document.getElementById('run-state').textContent),null,{timeout:240000});
+  assert.equal(await page.locator('#run-state').textContent(),'Finished',await page.locator('#output-text').textContent());
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>typeof loadState!=='undefined'&&loadState==='ready',null,{timeout:60000});
+  await page.locator('#packages').click();
+  assert.match(await page.locator('#package-list').textContent(),/six==1\.17\.0/);
+  await page.locator('#package-close').click();
+  await setText(page,'import six\nprint(six.__version__)\n');
+  assert.match(await run(page,'Finished'),/1\.17\.0/);
+  await page.locator('#packages').click();
+  await page.getByRole('button',{name:'Remove six==1.17.0',exact:true}).click();
+  assert.match(await page.locator('#package-list').textContent(),/No packages installed/);
+  await page.locator('#package-close').click();
+  pass('Real package installation, restored dependency, import and removal');
+
 
   await setText(page,'while True:\n    pass\n');
   await page.locator('#run').click();

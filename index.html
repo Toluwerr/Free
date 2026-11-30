@@ -166,6 +166,21 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .analysis-status{font-size:11px;color:var(--muted);max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .analysis-status:empty{display:none}
 @media(max-width:640px){.terminal-input{padding:4px 8px 6px}.output-panel{height:clamp(170px,40dvh,280px)}.analysis-status{display:none}}
+
+#package-dialog{width:min(430px,calc(100vw - 24px))}
+.package-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.package-head h2{margin:0}
+.package-add{display:flex;gap:8px;align-items:center}
+.package-add input{min-width:0;flex:1}
+.package-add button{flex:none}
+#package-error{color:#e7acac;font-size:12px;min-height:16px;margin:6px 0}
+.package-list{display:flex;flex-direction:column;gap:4px;max-height:36dvh;overflow:auto}
+.package-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 6px 4px 10px;background:var(--hover);border-radius:10px}
+.package-row span{flex:1;min-width:0;overflow-wrap:anywhere;font:13px var(--mono)}
+.package-row .icon{width:28px;height:28px}
+.package-row .icon svg{width:16px;height:16px}
+.package-empty{color:var(--muted);font-size:13px;padding:8px 2px}
+#package-dialog .package-note{font-size:12px;margin:14px 0 0;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -180,12 +195,13 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
     </div>
   </aside>
   <section class="workspace" aria-label="Editor workspace">
-    <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions"><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></header>
+    <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions"><button class="icon" id="packages" type="button" title="Packages" aria-label="Packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></button><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></header>
     <div class="editor" id="editor"><div id="monaco-host" class="monaco-host"></div><div class="editor-loading" id="editor-loading"><div id="editor-message" role="status">Loading Monaco Editor…</div><button class="secondary" id="editor-retry" type="button" hidden>Retry</button></div></div>
     <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title">Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
   </section>
 </main>
 <dialog id="file-dialog" aria-labelledby="dialog-title"><form id="file-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="name-field"><label for="node-input">Name</label><input id="node-input" autocomplete="off" spellcheck="false" maxlength="120"></div><div id="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div></form></dialog>
+<dialog id="package-dialog" aria-labelledby="package-title"><div class="package-head"><h2 id="package-title">Packages</h2><button class="icon" id="package-close" type="button" title="Close" aria-label="Close packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="package-form"><label for="package-name">Package name</label><div class="package-add"><input id="package-name" placeholder="e.g. numpy or six==1.17.0" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="primary" id="package-install">Install</button></div><div id="package-error" role="alert"></div></form><div class="package-list" id="package-list" aria-label="Workspace packages"></div><p class="package-note">Compatible Python and WebAssembly packages only. Dependencies are restored when a program starts.</p></dialog>
 <script>
 const $=id=>document.getElementById(id);
 const app=$('app'),toggle=$('toggle'),files=$('files'),position=$('position'),saved=$('saved'),tree=$('tree'),dialog=$('file-dialog'),input=$('node-input');
@@ -251,6 +267,14 @@ if(!Array.isArray(state.tabs)){
   if(!state.tabs.includes(state.active))state.active=state.tabs.at(-1)??null;
 }
 const models=new Map(),views=new Map();
+function parseRequirement(value){
+  const match=String(value??'').trim().match(/^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:\s*==\s*([A-Za-z0-9][A-Za-z0-9.+!-]*))?$/);
+  if(!match)return null;
+  const name=match[1].toLowerCase().replace(/[-_.]+/g,'-');
+  return {name,spec:name+(match[2]?'=='+match[2]:'')};
+}
+state.packages=[...new Map((Array.isArray(state.packages)?state.packages:[]).map(parseRequirement).filter(Boolean).map(p=>[p.name,p.spec])).values()];
+
 if(node(state.target)?.kind!=='folder')state.target=null;
 function persist(){
   if(storageBlocked)return;
@@ -579,7 +603,7 @@ function mountMonaco(attempt){
     });
     registerPythonIntelligence();
     editor.onDidChangeCursorPosition(updatePosition);
-    editor.addCommand(engine.KeyMod.CtrlCmd|engine.KeyCode.Enter,()=>{if(!running&&!dialog.open)startRun();});
+    editor.addCommand(engine.KeyMod.CtrlCmd|engine.KeyCode.Enter,()=>{if(!running&&!dialog.open&&!packageDialog.open)startRun();});
     showFile();clearTimeout(loadTimer);loadState='ready';loading.hidden=true;retry.hidden=true;renderRunControls();
   }catch(error){
     editor?.dispose();editor=null;
@@ -671,6 +695,37 @@ $('empty-create').addEventListener('click',()=>openDialog('file'));
 const runButton=$('run'),outputPanel=$('output-panel'),outputText=$('output-text'),outputToggle=$('toggle-output'),runStatus=$('run-state');
 let running=null;
 const terminalForm=$('terminal-input'),liveInput=$('live-input'),replButton=$('start-repl');
+const packageDialog=$('package-dialog'),packageName=$('package-name'),packageList=$('package-list'),packageError=$('package-error');
+function renderPackages(){
+  packageList.replaceChildren();
+  if(!state.packages.length){
+    const empty=document.createElement('div');empty.className='package-empty';empty.textContent='No packages installed.';packageList.append(empty);
+  }
+  for(const spec of state.packages){
+    const row=document.createElement('div');row.className='package-row';
+    const label=document.createElement('span');label.textContent=spec;
+    const remove=actionButton('delete','Remove '+spec,()=>{
+      if(running)return;
+      state.packages=state.packages.filter(item=>item!==spec);persist();renderPackages();
+    });
+    remove.disabled=!!running;row.append(label,remove);packageList.append(row);
+  }
+  $('package-install').disabled=!!running||loadState!=='ready';
+  packageName.disabled=!!running;
+}
+$('packages').addEventListener('click',()=>{
+  packageError.textContent='';packageName.value='';renderPackages();packageDialog.showModal();packageName.focus();
+});
+$('package-close').addEventListener('click',()=>packageDialog.close());
+$('package-form').addEventListener('submit',event=>{
+  event.preventDefault();if(running||loadState!=='ready')return;
+  const item=parseRequirement(packageName.value);
+  if(!item){packageError.textContent='Enter a package name or name==version.';return;}
+  if(state.packages.includes(item.spec)){packageError.textContent='This package is already in the workspace.';return;}
+  const proposed=state.packages.filter(spec=>parseRequirement(spec).name!==item.name).concat(item.spec);
+  packageDialog.close();startRun('packages',proposed);
+});
+
 const liveAvailable=window.crossOriginIsolated&&typeof SharedArrayBuffer==='function';
 const inputHistory=[];
 let historyIndex=0,historyDraft='';
@@ -767,6 +822,7 @@ function renderRunControls(){
   runButton.title=busy?'Stop Python':'Run Python (Ctrl+Enter)';
   runButton.setAttribute('aria-label',busy?'Stop Python':'Run Python');
   replButton.disabled=busy||loadState!=='ready';
+  renderPackages();
 }
 function appendOutput(text,kind='notice'){
   const follow=outputText.scrollHeight-outputText.scrollTop-outputText.clientHeight<24;
@@ -791,19 +847,19 @@ function finishRun(run,status,detail,kind='notice'){
 function stopRun(){
   if(running)finishRun(running,'Stopped','Program stopped.');
 }
-function startRun(mode='script'){
-  if(running||loadState!=='ready'||(mode!=='repl'&&!pythonFile()))return;
-  const entry=mode==='repl'?null:pathOf(state.active);
+function startRun(mode='script',requirements=state.packages){
+  if(running||loadState!=='ready'||(mode==='script'&&!pythonFile()))return;
+  const entry=mode==='script'?pathOf(state.active):null;
   const entries=workspaceSnapshot();
   persist();
   outputText.replaceChildren();
   setOutputVisible(true);
   runStatus.textContent='Loading Python…';
-  appendOutput(mode==='repl'?'› python\n\n':'› python '+entry+'\n\n');
+  appendOutput(mode==='packages'?'› Install '+requirements.join(', ')+'\n\n':mode==='repl'?'› python\n\n':'› python '+entry+'\n\n');
   if(analysisWorker){const previous=analysisWorker;analysisWorker=null;previous.terminate();}
   for(const timer of analysisTimers.values())clearTimeout(timer);
   analysisTimers.clear();analysisSent.clear();
-  const run={worker:null,loadTimer:null,started:null,waiting:false,buffer:liveAvailable?new SharedArrayBuffer(8+65536):null,attempt:0,failures:[],mode,entry,entries};
+  const run={worker:null,loadTimer:null,started:null,waiting:false,buffer:liveAvailable?new SharedArrayBuffer(8+65536):null,attempt:0,failures:[],mode,entry,entries,requirements:[...requirements]};
   running=run;renderRunControls();
   launchRuntime(run);
 }
@@ -831,7 +887,7 @@ function launchRuntime(run){
   }
   try{
     const url=new URL('python-worker.js',document.baseURI);
-    url.searchParams.set('v','0.28.3-2');
+    url.searchParams.set('v','0.28.3-3');
     worker=new Worker(url);
     run.worker=worker;
   }catch(error){
@@ -842,15 +898,21 @@ function launchRuntime(run){
     if(running!==run||run.worker!==worker)return;
     const data=event.data;
     if(data.type==='startup-error'){failed(String(data.message??'Initialization failed'));return;}
-    if(data.type==='phase'&&data.phase==='running'){
+    if(data.type==='phase'&&data.phase==='packages'){
+      clearTimeout(run.loadTimer);run.started=performance.now();runStatus.textContent='Installing packages…';
+      run.loadTimer=setTimeout(()=>finishRun(run,'Error','Package installation timed out.','stderr'),180000);
+    }else if(data.type==='phase'&&data.phase==='running'){
       clearTimeout(run.loadTimer);run.started=performance.now();runStatus.textContent='Running';
     }else if(data.type==='input-request'&&run.buffer){
       run.waiting=true;runStatus.textContent='Waiting for input';setOutputVisible(true);showInput(true);
     }else if(data.type==='stdout'||data.type==='stderr'||data.type==='notice'){
       appendOutput(String(data.text??''),data.type);
     }else if(data.type==='done'){
+      if(data.ok&&run.mode==='packages'){
+        state.packages=run.requirements;persist();
+      }
       const duration=run.started===null?'':' ('+((performance.now()-run.started)/1000).toFixed(2)+'s)';
-      finishRun(run,data.ok?'Finished':'Error',data.ok?'Process finished'+duration+'.':'Process failed'+duration+'.',data.ok?'ok':'stderr');
+      finishRun(run,data.ok?'Finished':'Error',data.ok?(run.mode==='packages'?'Packages installed.':'Process finished'+duration+'.'):(run.mode==='packages'?'Package installation failed. Workspace packages unchanged.':'Process failed'+duration+'.'),data.ok?'ok':'stderr');
     }
   };
   worker.onerror=event=>{
@@ -858,7 +920,7 @@ function launchRuntime(run){
     failed([event.message,event.filename].filter(Boolean).join(' — ')||'Worker failed to load');
   };
   worker.onmessageerror=()=>failed('Could not read a message from the Python runtime');
-  try{worker.postMessage({type:'run',entry:run.entry,entries:run.entries,inputBuffer:run.buffer,mode:run.mode,base:target.base});}
+  try{worker.postMessage({type:'run',entry:run.entry,entries:run.entries,inputBuffer:run.buffer,mode:run.mode,base:target.base,requirements:run.requirements});}
   catch(error){failed(error.message);}
 }
 runButton.addEventListener('click',()=>running?stopRun():startRun());
@@ -866,7 +928,7 @@ outputToggle.addEventListener('click',()=>setOutputVisible(outputPanel.hidden));
 $('close-output').addEventListener('click',()=>{setOutputVisible(false);outputToggle.focus();});
 $('clear-output').addEventListener('click',()=>outputText.replaceChildren());
 document.addEventListener('keydown',event=>{
-  if((event.ctrlKey||event.metaKey)&&event.key==='Enter'&&!event.altKey&&!dialog.open&&!event.isComposing&&!editor?.hasTextFocus()){
+  if((event.ctrlKey||event.metaKey)&&event.key==='Enter'&&!event.altKey&&!dialog.open&&!packageDialog.open&&!event.isComposing&&!editor?.hasTextFocus()){
     event.preventDefault();if(!running)startRun();
   }
 });

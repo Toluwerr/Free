@@ -60,13 +60,13 @@ function createInput(buffer){
 const repl="import code, os, sys\nos.chdir(\"/workspace\")\nsys.path.insert(0, \"/workspace\")\nconsole = code.InteractiveConsole()\nmore = False\nwhile True:\n    try:\n        line = input(\"... \" if more else \">>> \")\n    except EOFError:\n        break\n    except KeyboardInterrupt:\n        console.resetbuffer()\n        more = False\n        continue\n    try:\n        more = console.push(line)\n    except SystemExit:\n        break\nsys.stdout.flush()\nsys.stderr.flush()\n";
 const bootstrap="import os, sys, runpy\nfrom pathlib import Path\n__path = __workspace_script\nos.chdir(\"/workspace\")\nsys.argv = [__path]\nsys.path.insert(0, \"/workspace\")\nsys.path.insert(0, str(Path(__path).parent))\ntry:\n    runpy.run_path(__path, run_name=\"__main__\")\nexcept SystemExit as exc:\n    if exc.code not in (None, 0):\n        raise\nfinally:\n    sys.stdout.flush()\n    sys.stderr.flush()\n";
 async function execute(message){
-  const {entries,entry,inputBuffer,mode,base=DEFAULT_BASE}=message;
-  const script=mode==="repl"?null:checkedPath(entry);
+  const {entries,entry,inputBuffer,mode,base=DEFAULT_BASE,requirements=[]}=message;
+  const script=mode==="script"?checkedPath(entry):null;
   send("phase",{phase:"loading"});
   let py;
   try{
     importScripts(base+"pyodide.js");
-    py=await self.loadPyodide({indexURL:base,stdout:line=>output("stdout",line),stderr:line=>output("stderr",line)});
+    py=await self.loadPyodide({indexURL:base,packageBaseUrl:DEFAULT_BASE,stdout:line=>output("stdout",line),stderr:line=>output("stderr",line)});
   }catch(error){send("startup-error",{message:error?.message??String(error)});return false;}
   const stdout=createWriter("stdout"),stderr=createWriter("stderr");
   py.setStdout({write:buffer=>stdout.write(buffer)});
@@ -90,9 +90,19 @@ async function execute(message){
     }});
   }
   if(script)py.globals.set("__workspace_script",script);
-  send("phase",{phase:"running"});
-  try{await py.runPythonAsync(mode==="repl"?repl:bootstrap);}
-  finally{stdout.finish();stderr.finish();}
+  try{
+    if(requirements.length){
+      send("phase",{phase:"packages"});
+      await py.loadPackage("micropip");
+      py.globals.set("__workspace_requirements",JSON.stringify(requirements));
+      await py.runPythonAsync("import json, micropip\nawait micropip.install(json.loads(__workspace_requirements))");
+      output("notice","Dependencies ready.");
+    }
+    if(mode!=="packages"){
+      send("phase",{phase:"running"});
+      await py.runPythonAsync(mode==="repl"?repl:bootstrap);
+    }
+  }finally{stdout.finish();stderr.finish();}
   return true;
 }
 self.addEventListener("message",async event=>{
