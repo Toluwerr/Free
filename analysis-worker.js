@@ -14,14 +14,33 @@ async function initialize(){
   })();
   return runtime;
 }
-let queue=Promise.resolve();
+const pending=new Map();
+let busy=false;
+async function drain(){
+  if(busy)return;
+  busy=true;
+  try{
+    const py=await initialize();
+    while(pending.size){
+      const [id,data]=pending.entries().next().value;
+      pending.delete(id);
+      try{
+        const fn=py.globals.get("analyze");
+        try{self.postMessage({type:"result",id,version:data.version,...JSON.parse(fn(data.source))});}
+        finally{fn.destroy();}
+      }catch(error){self.postMessage({type:"error",id,version:data.version,message:String(error.message||error)});}
+      await new Promise(resolve=>setTimeout(resolve,0));
+    }
+  }catch(error){
+    for(const [id,data] of pending)self.postMessage({type:"error",id,version:data.version,message:String(error.message||error)});
+    pending.clear();
+    runtime=null;
+  }finally{
+    busy=false;
+    if(pending.size)drain();
+  }
+}
 self.onmessage=({data})=>{
-  queue=queue.then(async()=>{
-    try{
-      const py=await initialize();
-      const fn=py.globals.get("analyze");
-      try{self.postMessage({type:"result",id:data.id,version:data.version,...JSON.parse(fn(data.source))});}
-      finally{fn.destroy();}
-    }catch(error){self.postMessage({type:"error",id:data.id,message:String(error.message||error)});}
-  });
+  pending.set(data.id,data);
+  drain();
 };

@@ -223,6 +223,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 #settings-form input[type=checkbox]:focus-visible,.setting-row select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .output-text{font-size:var(--terminal-font,13px)}
 .terminal-input input{font-size:var(--terminal-font,13px)}
+@media(max-width:640px){.terminal-input input,dialog input:not([type=checkbox]),dialog select{font-size:16px}}
 </style>
 </head>
 <body>
@@ -414,13 +415,23 @@ function parseRequirement(value){
 state.packages=[...new Map((Array.isArray(state.packages)?state.packages:[]).map(parseRequirement).filter(Boolean).map(p=>[p.name,p.spec])).values()];
 
 if(node(state.target)?.kind!=='folder')state.target=null;
+let saveTimer=null;
+function queueSave(){
+  if(storageBlocked)return;
+  clearTimeout(saveTimer);
+  saved.textContent='Saving…';
+  saveTimer=setTimeout(persist,180);
+}
 function persist(){
+  clearTimeout(saveTimer);saveTimer=null;
   if(storageBlocked)return;
   try{
     localStorage.setItem(key,JSON.stringify(state));
     saved.textContent='Saved locally';saved.classList.remove('save-error');
   }catch{storageError();}
 }
+window.addEventListener('pagehide',()=>{if(saveTimer!==null)persist();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&saveTimer!==null)persist();});
 function children(parent){return state.nodes.filter(n=>n.parent===parent).sort((a,b)=>a.kind===b.kind?a.name.localeCompare(b.name,undefined,{numeric:true}):a.kind==='folder'?-1:1);}
 function pathOf(id){const parts=[];for(let n=node(id);n;n=node(n.parent))parts.unshift(n.name);return parts.join('/');}
 function reveal(id){for(let n=node(id);n;n=node(n.parent))if(n.kind==='folder')n.open=true;}
@@ -513,13 +524,14 @@ function getAnalysisWorker(){
   if(running)return null;
   if(analysisWorker)return analysisWorker;
   try{
-    const analysisURL=new URL('analysis-worker.js',document.baseURI);analysisURL.searchParams.set('v','0.28.3-2');
+    const analysisURL=new URL('analysis-worker.js',document.baseURI);analysisURL.searchParams.set('v','0.28.3-5');
     const worker=new Worker(analysisURL);
     analysisWorker=worker;
     worker.onmessage=({data})=>{
       if(analysisWorker!==worker)return;
       if(data.type==='catalog'){analysisCatalog=data.items;return;}
       if(data.type==='error'){
+        if(analysisSent.get(data.id)!==data.version)return;
         if(data.id===state.active)analysisStatus('Analysis unavailable');
         analysisSent.delete(data.id);return;
       }
@@ -555,6 +567,11 @@ function scheduleAnalysis(model,immediate=false){
     if(id===state.active)analysisStatus('');return;
   }
   const version=model.getVersionId();
+  if(model.getValueLength()>500000){
+    engine.editor.setModelMarkers(model,'python-syntax',[]);
+    if(id===state.active)analysisStatus('File too large for live analysis');
+    return;
+  }
   if(analysisResults.get(id)?.version===version){
     if(id===state.active){const count=analysisResults.get(id).errors.length;analysisStatus(count?count+' syntax error'+(count===1?'':'s'):'No syntax errors');}
     return;
@@ -610,8 +627,7 @@ function registerPythonIntelligence(){
   analysisRegistrations.push(engine.languages.registerSignatureHelpProvider('python',{
     signatureHelpTriggerCharacters:['(',','],signatureHelpRetriggerCharacters:[','],
     provideSignatureHelp(model,p){
-      const offset=model.getOffsetAt(p);
-      const ctx=callContext(model.getValue().slice(0,offset));
+      const ctx=callContext(model.getValueInRange({startLineNumber:1,startColumn:1,endLineNumber:p.lineNumber,endColumn:p.column}));
       if(!ctx)return null;
       const item=pythonSymbols(model).find(s=>s.name===ctx.name);
       if(!item?.parameters)return null;
@@ -646,7 +662,7 @@ function modelFor(n){
     models.set(n.id,model);
     model.onDidChangeContent(()=>{
       const current=node(n.id);
-      if(current){current.text=model.getValue();if(model.getLanguageId()==='python')saveBreakpointLocations(model);persist();scheduleAnalysis(model);}
+      if(current){current.text=model.getValue();if(model.getLanguageId()==='python')saveBreakpointLocations(model);queueSave();scheduleAnalysis(model);}
     });
     syncBreakpoints(model);
   }else if(model.getLanguageId()!==language){engine.editor.setModelLanguage(model,language);syncBreakpoints(model);}
@@ -1004,10 +1020,34 @@ function renderRunControls(){
   editor?.updateOptions({readOnly:running?.mode==='debug'});
   $('new-file').disabled=$('new-folder').disabled=$('empty-create').disabled=running?.mode==='debug';
 }
+let outputSize=0,outputFrame=0;
+const MAX_TERMINAL_CHARS=400000,MAX_TERMINAL_NODES=1200;
+function clearOutput(){
+  if(outputFrame)cancelAnimationFrame(outputFrame);
+  outputFrame=0;outputSize=0;outputText.replaceChildren();
+}
 function appendOutput(text,kind='notice'){
-  const follow=outputText.scrollHeight-outputText.scrollTop-outputText.clientHeight<24;
-  const span=document.createElement('span');span.className=kind;span.textContent=text;outputText.append(span);
-  if(follow)outputText.scrollTop=outputText.scrollHeight;
+  if(!text)return;
+  const shouldSchedule=!outputFrame&&outputText.scrollHeight-outputText.scrollTop-outputText.clientHeight<24;
+  if(text.length>MAX_TERMINAL_CHARS)text=text.slice(-MAX_TERMINAL_CHARS);
+  const last=outputText.lastElementChild;
+  if(last?.className===kind&&last.textContent.length+text.length<=16384){
+    last.append(document.createTextNode(text));
+    last.normalize();
+  }else{
+    const span=document.createElement('span');span.className=kind;span.textContent=text;outputText.append(span);
+  }
+  outputSize+=text.length;
+  while(outputText.firstElementChild&&(outputSize>MAX_TERMINAL_CHARS||outputText.childElementCount>MAX_TERMINAL_NODES)){
+    const first=outputText.firstElementChild;
+    const size=first.textContent.length;
+    const excess=outputSize-MAX_TERMINAL_CHARS;
+    if(outputText.childElementCount<=MAX_TERMINAL_NODES&&excess>0&&excess<size){
+      first.textContent=first.textContent.slice(excess);outputSize-=excess;break;
+    }
+    outputSize-=size;first.remove();
+  }
+  if(shouldSchedule)outputFrame=requestAnimationFrame(()=>{outputFrame=0;outputText.scrollTop=outputText.scrollHeight;});
 }
 function workspaceSnapshot(){
   capture();
@@ -1032,7 +1072,7 @@ function startRun(mode='script',requirements=state.packages){
   const entry=mode==='script'||mode==='debug'?pathOf(state.active):null;
   const entries=workspaceSnapshot();
   persist();
-  if(state.settings.clearOutput)outputText.replaceChildren();
+  if(state.settings.clearOutput)clearOutput();
   else if(outputText.childElementCount)appendOutput('\n');
   setOutputVisible(true);
   runStatus.textContent='Loading Python…';
@@ -1068,7 +1108,7 @@ function launchRuntime(run){
   }
   try{
     const url=new URL('python-worker.js',document.baseURI);
-    url.searchParams.set('v','0.28.3-4');
+    url.searchParams.set('v','0.28.3-5');
     worker=new Worker(url);
     run.worker=worker;
   }catch(error){
@@ -1110,7 +1150,7 @@ function launchRuntime(run){
 runButton.addEventListener('click',()=>running?stopRun():startRun());
 outputToggle.addEventListener('click',()=>setOutputVisible(outputPanel.hidden));
 $('close-output').addEventListener('click',()=>{setOutputVisible(false);outputToggle.focus();});
-$('clear-output').addEventListener('click',()=>outputText.replaceChildren());
+$('clear-output').addEventListener('click',clearOutput);
 document.addEventListener('keydown',event=>{
   if((event.ctrlKey||event.metaKey)&&event.key==='Enter'&&!event.altKey&&!dialog.open&&!packageDialog.open&&!settingsDialog.open&&!event.isComposing&&!editor?.hasTextFocus()){
     event.preventDefault();if(!running)startRun();

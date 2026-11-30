@@ -230,6 +230,20 @@ try {
   assert.ok(await page.locator('#debug-panel').isHidden());
   await page.evaluate(()=>toggleBreakpoint(5));
   pass('Real Python breakpoint, step into/over/out, variables and call stack');
+  await page.evaluate(()=>{clearOutput();for(let i=0;i<10000;i++)appendOutput('0123456789','stdout');});
+  assert.equal(await page.locator('#output-text').textContent(),'0123456789'.repeat(10000));
+  assert.ok(await page.locator('#output-text > span').count()<20);
+  await page.evaluate(()=>{for(let i=0;i<50;i++)appendOutput('z'.repeat(16000),'stdout');});
+  assert.equal((await page.locator('#output-text').textContent()).length,400000);
+  await page.locator('#clear-output').click();
+  assert.equal(await page.locator('#output-text').textContent(),'');
+  pass('Bounded terminal history and coalesced output');
+  await setText(page,'# autosave immediately before reload');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>typeof loadState!=='undefined'&&loadState==='ready',null,{timeout:60000});
+  assert.equal(await activeText(page),'# autosave immediately before reload');
+  pass('Debounced autosave flushes before reload');
+
 
 
 
@@ -281,7 +295,7 @@ try {
   await openFile(mobilePage,'main.py');
   assert.equal(await mobilePage.locator('#app').getAttribute('data-collapsed'),'true');
   await checkBounds(mobilePage);
-  pass('Mobile-sized layout and sidebar interaction (Chromium emulation)');
+  pass('Mobile-sized layout and sidebar interaction (browser emulation)');
   await mobile.close();
 
   const retryContext=await browser.newContext({viewport:{width:1024,height:768},serviceWorkers:'block'});
