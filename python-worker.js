@@ -46,10 +46,32 @@ function inputReader(text){
   let index=0;
   return ()=>index<lines.length?lines[index++]:null;
 }
+function createInput(text,buffer){
+  const read=inputReader(text);
+  if(!buffer)return read;
+  const header=new Int32Array(buffer,0,2);
+  const bytes=new Uint8Array(buffer,8);
+  const decoder=new TextDecoder();
+  let eof=false;
+  return ()=>{
+    const preset=read();
+    if(preset!==null)return preset;
+    if(eof)return null;
+    Atomics.store(header,0,0);
+    send("input-request");
+    while(Atomics.load(header,0)===0)Atomics.wait(header,0,0);
+    if(Atomics.load(header,0)===2){eof=true;return null;}
+    const length=Atomics.load(header,1);
+    if(length<0||length>bytes.length)throw new Error("Invalid terminal input length");
+    const line=decoder.decode(bytes.subarray(0,length));
+    return line;
+  };
+}
+const repl="import code, os, sys\nos.chdir(\"/workspace\")\nsys.path.insert(0, \"/workspace\")\nconsole = code.InteractiveConsole()\nmore = False\nwhile True:\n    try:\n        line = input(\"... \" if more else \">>> \")\n    except EOFError:\n        break\n    except KeyboardInterrupt:\n        console.resetbuffer()\n        more = False\n        continue\n    try:\n        more = console.push(line)\n    except SystemExit:\n        break\nsys.stdout.flush()\nsys.stderr.flush()\n";
 const bootstrap="import os, sys, runpy\nfrom pathlib import Path\n__path = __workspace_script\nos.chdir(\"/workspace\")\nsys.argv = [__path]\nsys.path.insert(0, \"/workspace\")\nsys.path.insert(0, str(Path(__path).parent))\ntry:\n    runpy.run_path(__path, run_name=\"__main__\")\nexcept SystemExit as exc:\n    if exc.code not in (None, 0):\n        raise\nfinally:\n    sys.stdout.flush()\n    sys.stderr.flush()\n";
 async function execute(message){
-  const {entries,entry,stdin}=message;
-  const script=checkedPath(entry);
+  const {entries,entry,stdin,inputBuffer,mode}=message;
+  const script=mode==="repl"?null:checkedPath(entry);
   send("phase",{phase:"loading"});
   const {loadPyodide}=await import(CDN+"pyodide.mjs");
   const py=await loadPyodide({indexURL:CDN,stdout:line=>output("stdout",line),stderr:line=>output("stderr",line)});
@@ -57,10 +79,10 @@ async function execute(message){
   py.setStdout({write:buffer=>stdout.write(buffer)});
   py.setStderr({write:buffer=>stderr.write(buffer)});
   stageFiles(py.FS,entries);
-  py.setStdin({stdin:inputReader(stdin??"")});
-  py.globals.set("__workspace_script",script);
+  py.setStdin({stdin:createInput(stdin??"",inputBuffer)});
+  if(script)py.globals.set("__workspace_script",script);
   send("phase",{phase:"running"});
-  try{await py.runPythonAsync(bootstrap);}
+  try{await py.runPythonAsync(mode==="repl"?repl:bootstrap);}
   finally{stdout.finish();stderr.finish();}
 }
 self.addEventListener("message",async event=>{
