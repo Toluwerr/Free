@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict';
+import { chromium, devices } from 'playwright';
+import { spawn } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const base = process.env.TEST_URL || 'http://127.0.0.1:8765/';
+const server = process.env.TEST_URL ? null : spawn('python3', ['-m','http.server','8765','--bind','127.0.0.1'], { stdio:'ignore' });
+let browser;
+const checks=[];
+const pass = label => { checks.push(label); console.log('PASS '+label); };
+async function ready(page) {
+  await page.goto(base, {waitUntil:'domcontentloaded'});
+  await page.waitForFunction(() => typeof loadState !== 'undefined' && loadState === 'ready', null, {timeout: 45000});
+}
+async function activeText(page) {
+  return page.evaluate(() => editor.getModel()?.getValue());
+}
+async function setText(page,text) {
+  await page.evaluate(value => editor.getModel().setValue(value),text);
+}
+async function create(page,kind,name) {
+  await page.locator('#new-'+kind).click();
+  await page.locator('#node-input').fill(name);
+  await page.locator('#submit').click();
+  await page.locator('#file-dialog').waitFor({state:'hidden'});
+}
+async function openFile(page,path) {
+  await page.locator('.node-main[title="'+path+'"]').click();
+}
+async function run(page,expected) {
+  await page.locator('#run').click();
+  await page.waitForFunction(() => ['Finished','Error','Runtime error','Timed out','Unavailable'].includes(document.getElementById('run-state').textContent),null,{timeout:135000});
+  const status=await page.locator('#run-state').textContent();
+  const output=await page.locator('#output-text').textContent();
+  assert.equal(status,expected,output);
+  return output;
+}
+async function checkBounds(page) {
+  const [host,workspace]=await Promise.all([page.locator('#monaco-host').boundingBox(),page.locator('.workspace').boundingBox()]);
+  assert.ok(host && workspace && host.width>100 && host.height>100,'Monaco must have a visible layout');
+  assert.ok(host.x>=workspace.x-1 && host.x+host.width<=workspace.x+workspace.width+1,'Monaco must remain inside workspace');
+}
+
+try {
+  if(server){
+    let connected=false;
+    for(let i=0;i<40;i++){
+      try{if((await fetch(base)).ok){connected=true;break;}}catch{}
+      await delay(250);
+    }
+    assert.ok(connected,'Static server failed to start');
+  }
+  browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:1280,height:800}});
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.addInitScript(()=>{
+    if(!localStorage.getItem('python-workspace.files.v2'))localStorage.setItem('python-workspace.main.py.v1','# legacy draft');
+  });
+  await ready(page);
+  await checkBounds(page);
+  assert.equal(await activeText(page),'# legacy draft');
+  pass('Monaco initialization, layout and legacy draft migration');
+
+  await page.evaluate(()=>{editor.focus();editor.setPosition({lineNumber:1,column:15});});
+  await page.keyboard.press('End');
+  await page.keyboard.insertText('!');
+  assert.equal(await activeText(page),'# legacy draft!');
+  await page.keyboard.press('Control+z');
+  await page.waitForFunction(()=>editor.getModel().getValue()==='# legacy draft');
+  await page.keyboard.press('Control+y');
+  await page.waitForFunction(()=>editor.getModel().getValue()==='# legacy draft!');
+  pass('Real keyboard editing and native Monaco undo/redo');
+
+  await page.locator('#toggle').click();
+  await page.waitForFunction(()=>document.getElementById('app').dataset.collapsed==='true');
+  await checkBounds(page);
+  await page.locator('#toggle').click();
+  await page.waitForFunction(()=>document.getElementById('app').dataset.collapsed==='false');
+  pass('Sidebar collapse and editor sizing');
+
+  await page.locator('#root').click();
+  await create(page,'folder','src');
+  await create(page,'file','util.py');
+  await setText(page,'def value():\n    return 42\n');
+  await openFile(page,'main.py');
+  await setText(page,'from src.util import value\nprint(value())\n');
+  assert.equal(await page.locator('#tabs .doc-tab').count(),2);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>typeof loadState!=='undefined'&&loadState==='ready',null,{timeout:45000});
+  assert.equal(await activeText(page),'from src.util import value\nprint(value())\n');
+  assert.equal(await page.locator('#tabs .doc-tab').count(),2);
+  pass('Nested files, independent documents, persistent content and tabs');
+
+  assert.match(await run(page,'Finished'),/\b42\b/);
+  pass('Real Pyodide WebAssembly execution and workspace imports');
+
+  await page.locator('#stdin-box summary').click();
+  await page.locator('#stdin').fill('Ada');
+  await setText(page,'name = input("Name: ")\nprint("Hello " + name, end="")\n');
+  assert.match(await run(page,'Finished'),/Hello Ada/);
+  pass('Python input and output without final newline');
+
+  await setText(page,'raise ValueError("regression check")\n');
+  assert.match(await run(page,'Error'),/ValueError: regression check/);
+  pass('Python exception reporting');
+
+  await setText(page,'while True:\n    pass\n');
+  await page.locator('#run').click();
+  await page.waitForFunction(()=>document.getElementById('run-state').textContent==='Running',null,{timeout:135000});
+  await page.getByRole('button',{name:'Stop Python',exact:true}).click();
+  assert.equal(await page.locator('#run-state').textContent(),'Stopped');
+  await setText(page,'print("restarted")\n');
+  assert.match(await run(page,'Finished'),/restarted/);
+  pass('Worker termination and clean restart');
+
+  await page.locator('#root').click();
+  await page.locator('#new-file').click();
+  await page.locator('#node-input').fill('main.py');
+  await page.locator('#submit').click();
+  assert.match(await page.locator('#dialog-error').textContent(),/already exists/);
+  await page.locator('#cancel').click();
+  await page.locator('#file-dialog').waitFor({state:'hidden'});
+  await openFile(page,'src/util.py');
+  await page.locator('.node-main[title="src/util.py"]').focus();
+  await page.keyboard.press('F2');
+  await page.locator('#node-input').fill('helper.py');
+  await page.locator('#submit').click();
+  await page.locator('#file-dialog').waitFor({state:'hidden'});
+  assert.equal(await activeText(page),'def value():\n    return 42\n');
+  assert.equal(await page.locator('.node-main[title="src/helper.py"]').count(),1);
+  await page.locator('.node-main[title="src"]').focus();
+  await page.keyboard.press('Delete');
+  await page.locator('#submit').click();
+  await page.locator('#file-dialog').waitFor({state:'hidden'});
+  assert.equal(await page.locator('.node-main[title="src/helper.py"]').count(),0);
+  assert.equal(await activeText(page),'print("restarted")\n');
+  await page.getByRole('button',{name:'Close main.py',exact:true}).click();
+  assert.ok(await page.locator('#empty').isVisible());
+  assert.ok(await page.locator('#run').isDisabled());
+  await openFile(page,'main.py');
+  assert.equal(await activeText(page),'print("restarted")\n');
+  pass('Duplicate rejection, rename, recursive deletion, close and reopen');
+
+  assert.deepEqual(errors,[]);
+  pass('No uncaught application exceptions on desktop');
+  await page.close();
+
+  const mobile=await browser.newContext({...devices['iPhone 13']});
+  const mobilePage=await mobile.newPage();
+  await ready(mobilePage);
+  assert.equal(await mobilePage.locator('#app').getAttribute('data-collapsed'),'true');
+  await checkBounds(mobilePage);
+  await mobilePage.locator('#toggle').click();
+  await openFile(mobilePage,'main.py');
+  assert.equal(await mobilePage.locator('#app').getAttribute('data-collapsed'),'true');
+  await checkBounds(mobilePage);
+  pass('Mobile-sized layout and sidebar interaction (Chromium emulation)');
+  await mobile.close();
+
+  const retryPage=await browser.newPage({viewport:{width:1024,height:768}});
+  await retryPage.route('**/vs/loader.js',route=>route.abort());
+  await retryPage.goto(base,{waitUntil:'domcontentloaded'});
+  await retryPage.locator('#editor-retry').waitFor({state:'visible',timeout:35000});
+  assert.ok(await retryPage.locator('#run').isDisabled());
+  await retryPage.unroute('**/vs/loader.js');
+  await retryPage.locator('#editor-retry').click();
+  await retryPage.waitForFunction(()=>typeof loadState!=='undefined'&&loadState==='ready',null,{timeout:45000});
+  await checkBounds(retryPage);
+  pass('Editor CDN failure and retry recovery');
+  await retryPage.close();
+  console.log('Completed '+checks.length+' browser regression checks.');
+} finally {
+  await browser?.close();
+  server?.kill();
+}
