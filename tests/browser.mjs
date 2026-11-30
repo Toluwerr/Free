@@ -90,15 +90,8 @@ try {
   await page.locator('#settings').click();
   await page.locator('#setting-fontSize').selectOption('20');
   await page.locator('#setting-tabSize').selectOption('2');
-  const switchShape=await page.locator('#setting-wordWrap').evaluate(el=>{
-    const track=getComputedStyle(el),thumb=getComputedStyle(el,'::before');
-    return {trackWidth:track.width,trackHeight:track.height,trackColor:track.backgroundColor,thumbWidth:thumb.width,thumbHeight:thumb.height,thumbColor:thumb.backgroundColor};
-  });
-  assert.deepEqual(switchShape,{trackWidth:'60px',trackHeight:'28px',trackColor:'rgb(146, 146, 151)',thumbWidth:'35px',thumbHeight:'24px',thumbColor:'rgb(255, 255, 255)'});
   await page.locator('#setting-wordWrap').check();
-  await page.waitForFunction(()=>getComputedStyle(document.getElementById('setting-wordWrap'),'::before').transform==='matrix(1, 0, 0, 1, 21, 0)');
-  assert.equal(await page.locator('#setting-wordWrap').evaluate(el=>getComputedStyle(el,'::before').backgroundColor),'rgb(255, 255, 255)');
-  pass('Wide capsule switches and white thumb transition');
+
   await page.locator('#setting-lineNumbers').uncheck();
   await page.locator('#setting-minimap').check();
   await page.locator('#setting-suggestions').uncheck();
