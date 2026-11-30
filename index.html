@@ -38,7 +38,7 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .destructive:not(:disabled):hover{background:#914747;color:white}
 .destructive:not(:disabled):active{background:#a45050;color:white}
 
-.app{height:100vh;height:100dvh;display:flex;overflow:hidden;padding:8px;gap:8px;position:relative}
+.app{height:100vh;height:100dvh;display:flex;overflow:hidden;padding:8px 0 8px 8px;gap:8px;position:relative}
 .sidebar{width:var(--sidebar);flex:none;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border-radius:var(--group);transition:width var(--motion) var(--ease)}
 .app[data-collapsed=true] .sidebar{width:var(--rail)}
 .side-top{height:60px;flex:none;display:flex;align-items:center;gap:12px;padding:0 8px;white-space:nowrap}
@@ -81,24 +81,34 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .app[data-collapsed=true] .settings-button span{display:none}
 
 .workspace{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
-.workspace-header{height:60px;display:flex;align-items:center;padding:0 8px 0 4px;flex:none;gap:12px}
-.tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none}
+.workspace-header{height:60px;display:flex;align-items:center;padding:0 12px 0 4px;flex:none;gap:8px}
+.tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none;padding:2px 0}
 .tabs::-webkit-scrollbar{display:none}
-.doc-tab{position:relative;display:flex;align-items:center;flex:none;max-width:220px;height:40px;border-radius:var(--compact);background:transparent;transition:background var(--quick),color var(--quick);color:var(--muted)}
+.doc-tab{position:relative;display:flex;align-items:center;flex:none;max-width:240px;height:40px;border-radius:var(--pill);background:transparent;transition:background var(--quick),color var(--quick);color:var(--muted)}
 .doc-tab:hover{background:var(--hover)}
 .doc-tab[data-active=true]{background:var(--surface);color:var(--text)}
+.doc-tab:not([data-active=true]) .doc-open{color:var(--muted)}
 .doc-tab[data-active=true]:hover{background:var(--pressed)}
-.doc-open{display:flex;align-items:center;gap:8px;min-width:0;flex:1;height:40px;padding:0 4px 0 12px;text-align:left;border-radius:var(--compact)}
+.doc-open{display:flex;align-items:center;gap:8px;min-width:0;flex:1;height:40px;padding:0 6px 0 14px;text-align:left;border-radius:var(--pill)}
 .doc-open svg{width:18px;height:18px;color:var(--muted)}
 .doc-tab[data-active=true] .doc-open{font-weight:500}
 .doc-tab[data-active=true] .doc-open svg{color:var(--text)}
 .doc-open span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .doc-icon{flex:none;align-items:center}
-.doc-close{width:28px;height:28px;margin-right:4px}
+.doc-close{width:28px;height:28px;margin-right:6px;border-radius:var(--pill)}
 .doc-close svg{width:16px;height:16px}
 .doc-tab:not([data-active=true]) .doc-close{opacity:.55;transition:opacity var(--quick),background var(--quick),color var(--quick)}
 .doc-tab:hover .doc-close,.doc-tab:focus-within .doc-close{opacity:1}
-.execution-actions{display:flex;align-items:center;gap:8px;flex:none}
+.execution-actions{display:flex;align-items:center;gap:6px;flex:none}
+.execution-controls{display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
+.execution-reveal{display:flex;align-items:center;max-width:224px;min-width:0;overflow:hidden;opacity:1;transition:max-width var(--motion) var(--ease),opacity var(--quick),transform var(--motion) var(--ease)}
+.execution-actions[data-hidden=true]{gap:0}
+.execution-actions[data-hidden=true] .execution-reveal{max-width:0;opacity:0;transform:translateX(6px);pointer-events:none}
+#toolbar-toggle{width:34px;height:38px;border-radius:var(--pill);background:var(--hover)}
+#toolbar-toggle:not(:disabled):hover{background:var(--pressed)}
+#toolbar-toggle svg{width:18px;height:18px;transition:transform var(--motion) var(--ease)}
+#toolbar-toggle[aria-expanded=false] svg{transform:rotate(180deg)}
+
 .tool-group{display:flex;align-items:center;gap:2px;padding:2px;background:var(--hover);border-radius:var(--pill)}
 .tool-group .icon{width:34px;height:34px;border-radius:var(--pill)}
 .tool-group .icon[aria-expanded=true],.tool-group .icon[aria-pressed=true]{background:var(--selected);color:var(--text)}
@@ -112,14 +122,14 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .run-button svg{width:16px;height:16px;stroke-width:1.8}
 :where(.icon,.run-button,.primary,.secondary,.destructive,.settings-button){transition-property:background,color,transform;transition-duration:var(--quick);transition-timing-function:var(--ease)}
 :where(.icon,.run-button,.primary,.secondary,.destructive,.settings-button):not(:disabled):active{transform:scale(.96)}
-.editor-path{display:flex;align-items:center;gap:8px;flex:none;min-width:0;height:38px;padding:0 16px;margin:0 4px;background:#111;border-radius:16px 16px 0 0;color:var(--muted);font-size:12px;overflow:hidden;white-space:nowrap}
+.editor-path{display:flex;align-items:center;gap:8px;flex:none;min-width:0;height:38px;padding:0 16px;margin:0 0 0 4px;background:#111;border-radius:16px 0 0 0;color:var(--muted);font-size:12px;overflow:hidden;white-space:nowrap}
 .editor-path[hidden]{display:none}
 .editor-path svg{width:14px;height:14px}
 .editor-path span{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .editor-path .path-current{color:var(--text);font-weight:500}
 .editor-path .path-parent{flex:0 1 auto}
 .editor-path .path-current{flex:0 0 auto;max-width:65%}
-.editor{position:relative;flex:1 1 0%;min-width:0;min-height:0;display:flex;overflow:hidden;background:#0d0d0d;margin:0 4px 8px;border-radius:0 0 16px 16px}
+.editor{position:relative;flex:1 1 0%;min-width:0;min-height:0;display:flex;overflow:hidden;background:#0d0d0d;margin:0 0 8px 4px;border-radius:0 0 0 16px}
 .monaco-host{position:absolute;inset:0;min-width:0;min-height:0}
 .monaco-host textarea:focus-visible{outline:none}
 /* Native scrolling remains active; the overlay provides the visible thumb. */
@@ -234,13 +244,15 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .package-row .icon{width:32px;height:32px}
 .package-empty{color:var(--muted);font-size:13px;padding:16px 12px;background:var(--hover);border-radius:var(--compact)}
 #package-dialog .package-note{font-size:12px;margin:16px 0 0;color:var(--muted)}
-#settings-dialog{width:min(500px,calc(100vw - 24px));background:var(--canvas);padding:24px}
+#settings-dialog{width:min(500px,calc(100vw - 24px));background:var(--canvas);padding:24px;overflow:hidden;overflow-anchor:none}
+#settings-dialog[open]{display:flex;flex-direction:column}
+#settings-dialog .package-head,#settings-dialog .dialog-actions{flex:none}
 #settings-dialog .package-head{margin-bottom:24px}
 #settings-dialog h2{font-size:30px;font-weight:700;letter-spacing:-.035em}
-#settings-form{display:flex;flex-direction:column;gap:0}
-.settings-section{font-size:13px;color:var(--muted);font-weight:500;padding:24px 12px 8px}
+#settings-form{display:flex;flex-direction:column;gap:0;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;flex:1 1 auto}
+.settings-section{flex:none;font-size:13px;color:var(--muted);font-weight:500;padding:24px 12px 8px}
 .settings-section:first-child{padding-top:0}
-.settings-group{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--sheet);background:var(--surface);padding:0 16px}
+.settings-group{display:flex;flex:none;flex-direction:column;overflow:hidden;border-radius:var(--sheet);background:var(--surface);padding:0 16px}
 #settings-form .setting-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:12px 0;min-height:56px;color:var(--text);font-size:16px;font-weight:400;cursor:pointer}
 #settings-form .setting-row:focus-within{color:var(--text)}
 .setting-row span{min-width:0;line-height:1.35}
@@ -270,21 +282,24 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 
 @media(hover:none){.node-actions{opacity:1;pointer-events:auto}}
 @media(max-width:640px){
-  .app{padding:4px;gap:4px}
+  .app{padding:4px 0 4px 4px;gap:4px}
   .sidebar{width:var(--rail)}
   .app:not([data-collapsed=true]) .sidebar{position:absolute;z-index:2;top:4px;bottom:4px;left:4px;width:min(var(--sidebar),calc(100vw - 8px));box-shadow:0 0 0 1px var(--border)}
   .app:not([data-collapsed=true]) .workspace{margin-left:calc(var(--rail) + 4px)}
   .side-top,.workspace-header{height:52px}
   .workspace-header{padding:0 4px;gap:4px}
-  .editor-path{height:30px;padding:0 10px;margin:0 4px 0 0;font-size:11px}
-  .editor{margin:0 4px 4px 0}
+  .editor-path{height:30px;padding:0 10px;margin:0;font-size:11px}
+  .editor{margin:0 0 4px 0}
   .execution-actions{gap:4px}
+  .execution-controls{gap:4px}
+  .execution-reveal{max-width:144px}
+  #toolbar-toggle{width:30px;height:36px}
   .tool-group{gap:0;padding:0}
   .tool-group .icon{width:32px;height:36px}
   .run-button{height:36px;min-width:36px;padding:0 8px}
   .run-button span{display:none}
   .doc-tab{max-width:150px;height:36px}
-  .doc-open{height:36px;padding-left:8px;gap:4px}
+  .doc-open{height:36px;padding-left:10px;gap:6px}
   .doc-open svg{width:16px;height:16px}
   .doc-close{width:24px;height:28px;margin-right:2px}
   .node-actions{opacity:1;pointer-events:auto}
@@ -319,7 +334,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 }
 @media(max-height:430px){
   .editor-path{display:none}
-  .editor{border-radius:16px}
+  .editor{border-radius:16px 0 0 16px}
   .output-panel{height:clamp(120px,42dvh,175px)}
   .output-panel:has(.debug-panel:not([hidden])){height:clamp(160px,52dvh,220px)}
   .debug-list{max-height:44px}
@@ -340,7 +355,7 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
     <div class="sidebar-bottom"><button class="settings-button" id="settings" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.54V21a2 2 0 0 1-4 0v-.08A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.54-1H3a2 2 0 0 1 0-4h.08A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.54V3a2 2 0 0 1 4 0v.08A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.54 1H21a2 2 0 0 1 0 4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg><span>Settings</span></button></div>
   </aside>
   <section class="workspace" aria-label="Editor workspace">
-    <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions"><div class="tool-group" role="group" aria-label="Workspace tools"><button class="icon" id="packages" type="button" title="Packages" aria-label="Packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></button><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="icon" id="debug" type="button" aria-label="Debug Python" title="Debug Python" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m9 6-2-3m8 3 2-3M4 9l4 2m12-2-4 2M3 15h5m8 0h5m-17 6 5-4m11 4-5-4M8 13h8"/></svg></button></div><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></header>
+    <header class="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions" id="execution-actions" data-hidden="false"><div class="execution-reveal" id="execution-reveal"><div class="execution-controls" id="execution-controls"><div class="tool-group" role="group" aria-label="Workspace tools"><button class="icon" id="packages" type="button" title="Packages" aria-label="Packages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></button><button class="icon" id="toggle-output" type="button" title="Show output" aria-label="Show output" aria-expanded="false" aria-controls="output-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></button><button class="icon" id="debug" type="button" aria-label="Debug Python" title="Debug Python" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m9 6-2-3m8 3 2-3M4 9l4 2m12-2-4 2M3 15h5m8 0h5m-17 6 5-4m11 4-5-4M8 13h8"/></svg></button></div><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></div><button class="icon" id="toolbar-toggle" type="button" title="Hide toolbar actions" aria-label="Hide toolbar actions" aria-controls="execution-controls" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></header>
     <div class="editor-path" id="editor-path" aria-label="Current file path" hidden></div>
     <div class="editor" id="editor"><div id="monaco-host" class="monaco-host"></div><div class="editor-loading" id="editor-loading"><div id="editor-message" role="status">Loading Monaco Editor…</div><button class="secondary" id="editor-retry" type="button" hidden>Retry</button></div></div>
     <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg>Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><section id="debug-panel" class="debug-panel" aria-label="Debugger" hidden><div class="debug-toolbar"><span id="debug-location">Debugger</span><button class="icon" id="debug-continue" aria-label="Continue" title="Continue" type="button"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg></button><button class="icon" id="debug-into" aria-label="Step into" title="Step into" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 21h14"/></svg></button><button class="icon" id="debug-over" aria-label="Step over" title="Step over" type="button"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3m-5-5 5 5 3-5M6 21h12"/></svg></button><button class="icon" id="debug-out" aria-label="Step out" title="Step out" type="button"><svg viewBox="0 0 24 24"><path d="M12 20V7m-5 5 5-5 5 5M5 3h14"/></svg></button></div><div id="debug-inspect" class="debug-inspect" hidden><div class="debug-column"><span class="debug-label">Call stack</span><div id="debug-frames" class="debug-list"></div></div><div class="debug-column"><span class="debug-label">Variables</span><div id="debug-values" class="debug-list"></div></div></div></section><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form></section><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span></div></footer>
@@ -406,6 +421,21 @@ try{
   }else state=initial(localStorage.getItem(legacyKey)??'');
 }catch{storageBlocked=true;storageError();}
 const node=id=>state.nodes.find(n=>n.id===id);
+const toolbarToggle=$('toolbar-toggle'),executionActions=$('execution-actions'),executionControls=$('execution-reveal');
+function setToolbarHidden(hidden,save=true){
+  const value=!!hidden;
+  if(value&&executionControls.contains(document.activeElement))toolbarToggle.focus({preventScroll:true});
+  executionActions.dataset.hidden=String(value);
+  executionControls.inert=value;
+  toolbarToggle.setAttribute('aria-expanded',String(!value));
+  toolbarToggle.title=value?'Show toolbar actions':'Hide toolbar actions';
+  toolbarToggle.setAttribute('aria-label',toolbarToggle.title);
+  state.toolbarHidden=value;
+  if(save)persist();
+}
+setToolbarHidden(state.toolbarHidden===true,false);
+toolbarToggle.addEventListener('click',()=>setToolbarHidden(executionActions.dataset.hidden!=='true'));
+
 if(!Array.isArray(state.tabs)){
   if(node(state.active)?.kind!=='file')state.active=state.nodes.find(n=>n.kind==='file')?.id??null;
   state.tabs=state.active?[state.active]:[];
@@ -458,16 +488,18 @@ function closeSettingOptions(restore=false){
 function placeSettingOptions(){
   if(!activeSetting)return;
   const r=activeSetting.getBoundingClientRect(),d=settingsDialog.getBoundingClientRect();
-  const visibleTop=Math.max(d.top,0),visibleBottom=Math.min(d.bottom,innerHeight);
+  const visibleTop=Math.max(d.top+8,0),visibleBottom=Math.min(d.bottom-8,innerHeight);
+  if(r.bottom<visibleTop||r.top>visibleBottom){closeSettingOptions();return;}
   const below=visibleBottom-r.bottom-12,above=r.top-visibleTop-12;
   const openingUp=below<160&&above>below;
   const available=Math.max(50,openingUp?above:below);
   const scaleX=d.width/settingsDialog.offsetWidth||1,scaleY=d.height/settingsDialog.offsetHeight||1;
   optionsMenu.style.maxHeight=Math.min(260,available/scaleY)+'px';
-  const localRight=(r.right-d.left)/scaleX+settingsDialog.scrollLeft;
+  const localRight=(r.right-d.left)/scaleX;
   optionsMenu.style.left=Math.max(12,Math.min(settingsDialog.clientWidth-optionsMenu.offsetWidth-12,localRight-optionsMenu.offsetWidth))+'px';
   const anchor=(openingUp?r.top:r.bottom)-d.top;
-  optionsMenu.style.top=(anchor/scaleY+settingsDialog.scrollTop+(openingUp?-optionsMenu.offsetHeight-5:5))+'px';
+  const top=anchor/scaleY+(openingUp?-optionsMenu.offsetHeight-5:5);
+  optionsMenu.style.top=Math.max(8,Math.min(settingsDialog.clientHeight-optionsMenu.offsetHeight-8,top))+'px';
 }
 function openSettingOptions(trigger){
   if(activeSetting===trigger){closeSettingOptions(true);return;}
@@ -512,7 +544,7 @@ optionsMenu.addEventListener('keydown',event=>{
   if(next!==null){event.preventDefault();options[next]?.focus({preventScroll:true});const option=options[next];if(option){if(option.offsetTop<optionsMenu.scrollTop)optionsMenu.scrollTop=option.offsetTop;else if(option.offsetTop+option.offsetHeight>optionsMenu.scrollTop+optionsMenu.clientHeight)optionsMenu.scrollTop=option.offsetTop+option.offsetHeight-optionsMenu.clientHeight;}}
 });
 settingsDialog.addEventListener('pointerdown',event=>{if(activeSetting&&!optionsMenu.contains(event.target)&&!event.target.closest('.scroll-rail')&&!activeSetting.contains(event.target))closeSettingOptions();});
-settingsDialog.addEventListener('scroll',()=>{if(activeSetting)closeSettingOptions();},{passive:true});
+settingsForm.addEventListener('scroll',()=>{if(activeSetting)placeSettingOptions();},{passive:true});
 window.addEventListener('resize',()=>{if(activeSetting)placeSettingOptions();});
 settingsDialog.addEventListener('cancel',event=>{if(activeSetting){event.preventDefault();closeSettingOptions(true);}});
 
@@ -1430,7 +1462,7 @@ function launchRuntime(run){
 }
 runButton.addEventListener('click',()=>running?stopRun():startRun());
 outputToggle.addEventListener('click',()=>setOutputVisible(!outputVisible));
-$('close-output').addEventListener('click',()=>{setOutputVisible(false);outputToggle.focus();});
+$('close-output').addEventListener('click',()=>{setOutputVisible(false);(executionActions.dataset.hidden==='true'?toolbarToggle:outputToggle).focus();});
 $('clear-output').addEventListener('click',clearOutput);
 document.addEventListener('keydown',event=>{
   if((event.ctrlKey||event.metaKey)&&event.key==='Enter'&&!event.altKey&&!dialog.open&&!packageDialog.open&&!settingsDialog.open&&!event.isComposing&&!editor?.hasTextFocus()){
@@ -1441,7 +1473,7 @@ document.addEventListener('keydown',event=>{
 
 function installScrollbars(){
   if(typeof ResizeObserver!=='function'||typeof MutationObserver!=='function')return;
-  const sources=[...document.querySelectorAll('.tree,.output-text,.debug-list,.package-list,.settings-options,dialog,.tabs')];
+  const sources=[...document.querySelectorAll('.tree,.output-text,.debug-list,.package-list,.settings-options,#settings-form,dialog,.tabs')];
   const rails=[];
   let frame=0;
   function requestUpdate(){

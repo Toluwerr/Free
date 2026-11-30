@@ -136,6 +136,16 @@ try {
   await page.screenshot({path:'ui-screenshots/settings.png'});
   await page.locator('#settings-done').click();
   pass('Design tokens, grouped toolbar, and desktop layout');
+  const toolbar=page.locator('#toolbar-toggle');
+  await toolbar.click();
+  await page.waitForFunction(()=>document.getElementById('execution-actions').dataset.hidden==='true'&&document.getElementById('execution-reveal').getBoundingClientRect().width<1);
+  assert.equal(await toolbar.getAttribute('aria-expanded'),'false');
+  assert.ok(await page.evaluate(()=>document.getElementById('execution-reveal').inert));
+  await toolbar.click();
+  await page.waitForFunction(()=>document.getElementById('execution-reveal').getBoundingClientRect().width>100);
+  assert.equal(await toolbar.getAttribute('aria-expanded'),'true');
+  pass('Toolbar collapse and restore');
+
   await page.locator('#toggle-output').click();
   await page.waitForFunction(()=>outputVisible&&outputAnimation===null);
   assert.ok(await page.locator('#output-panel').isVisible());
