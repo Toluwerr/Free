@@ -127,15 +127,22 @@ try {
   const visual=await page.evaluate(()=>{
     const rect=id=>document.getElementById(id).getBoundingClientRect();
     const style=id=>getComputedStyle(document.getElementById(id));
-    return {canvas:getComputedStyle(document.body).backgroundColor,sidebar:getComputedStyle(document.querySelector('.sidebar')).backgroundColor,run:style('run').backgroundColor,runRadius:style('run').borderRadius,sidebarRadius:getComputedStyle(document.querySelector('.sidebar')).borderRadius,headerOverlap:rect('tabs').right>rect('packages').left};
+    return {canvas:getComputedStyle(document.body).backgroundColor,sidebar:getComputedStyle(document.querySelector('.sidebar')).backgroundColor,run:style('run').backgroundColor,runRadius:style('run').borderRadius,sidebarRadius:getComputedStyle(document.querySelector('.sidebar')).borderRadius,headerOverlap:rect('tabs').right>rect('debug').left};
   });
-  assert.deepEqual(visual,{canvas:'rgb(0, 0, 0)',sidebar:'rgb(33, 33, 33)',run:'rgb(255, 255, 255)',runRadius:'999px',sidebarRadius:'16px',headerOverlap:false});
+  assert.deepEqual(visual,{canvas:'rgb(0, 0, 0)',sidebar:'rgb(20, 20, 20)',run:'rgb(255, 255, 255)',runRadius:'999px',sidebarRadius:'0px',headerOverlap:false});
   await mkdir('ui-screenshots',{recursive:true});
   await page.screenshot({path:'ui-screenshots/desktop.png'});
   await page.locator('#settings').click();
   await page.screenshot({path:'ui-screenshots/settings.png'});
   await page.locator('#settings-done').click();
   pass('Design tokens, grouped toolbar, and desktop layout');
+  await page.locator('#quick-open').click();
+  await page.locator('#quick-query').fill('main.py');
+  await page.locator('#quick-results').getByRole('option').first().click();
+  await page.locator('#quick-dialog').waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>node(state.active).name),'main.py');
+  pass('Quick open file navigation');
+
   const toolbar=page.locator('#toolbar-toggle');
   const restore=page.locator('#toolbar-restore');
   await toolbar.click();
