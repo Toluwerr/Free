@@ -17,7 +17,7 @@
   font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
+body{margin:0;background:var(--canvas);color:var(--text);font-size:15px}
 :where(button:not(.monaco-host button),textarea:not(.monaco-host textarea),input:not(.monaco-host input),select:not(.monaco-host select)){font:inherit}
 :where(button:not(.monaco-host button)){color:inherit;cursor:pointer;border:0;background:none}
 :where(button:not(.monaco-host button),textarea:not(.monaco-host textarea),input:not(.monaco-host input),select:not(.monaco-host select)):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -43,29 +43,29 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .app[data-collapsed=true] .sidebar{width:48px;border-right:0}
 .activity-rail{display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:0;width:48px;background:#080808;padding:8px 4px;z-index:1}
 .rail-group{display:flex;flex-direction:column;gap:5px;width:40px}
-.activity-rail .icon{width:40px;height:40px;border-radius:10px;color:#a8a8a8}
-.activity-rail .icon svg{width:21px;height:21px}
-.activity-rail .icon[aria-expanded=true]{background:#292929;color:#fff}
-.activity-rail .icon:not(:disabled):hover{background:#212121;color:white}
-.activity-rail .icon:not(:disabled):active{background:#303030}
+.activity-rail .icon{width:40px;height:40px;border-radius:8px;background:transparent;color:#a8a8a8;transition:color 140ms,transform 140ms}
+.activity-rail .icon svg{width:22px;height:22px}
+.activity-rail .icon[aria-expanded=true],.activity-rail .icon[aria-pressed=true]{background:transparent;color:#fff}
+.activity-rail .icon:not(:disabled):hover,.activity-rail .icon:not(:disabled):active{background:transparent;color:#fff}
 .rail-bottom{margin-top:auto}
 .side-content{display:flex;flex-direction:column;min-width:223px;min-height:0;overflow:hidden;padding:12px 8px 8px 6px;opacity:1;visibility:visible;transition:opacity var(--quick),transform var(--motion) var(--ease),visibility var(--quick)}
 .app[data-collapsed=true] .side-content{opacity:0;visibility:hidden;transform:translateX(-5px)}
 .explorer-head{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px 4px;gap:4px}
-.section-label{margin:0;color:#eee;font-size:14px;font-weight:600;letter-spacing:-.015em}
+.section-label{margin:0;color:#eee;font-size:15px;font-weight:600;letter-spacing:-.015em}
 .root-button{padding:6px 4px;border-radius:8px;text-align:left}
-.root-button:hover{background:var(--selected);color:var(--text)}
+.root-button:hover{background:transparent;color:var(--text)}
 .explorer-actions{display:flex;gap:1px}
 .explorer-actions .icon,.node-actions .icon{width:26px;height:26px;border-radius:7px}
-.explorer-actions svg,.node-actions svg{width:16px;height:16px}
-.destination{font-size:11px;color:#a3a3a3;margin:0 8px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+.explorer-actions svg,.node-actions svg{width:17px;height:17px}
+.sidebar .explorer-actions .icon:not(:disabled):hover,.sidebar .node-actions .icon:not(:disabled):hover,.sidebar .explorer-actions .icon:not(:disabled):active,.sidebar .node-actions .icon:not(:disabled):active{background:transparent;color:#fff}
+.destination{font-size:12px;color:#a3a3a3;margin:0 8px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
 .tree{overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:2px}
 .node-row{display:flex;align-items:center;gap:0;min-width:0;flex:none;border-radius:7px;position:relative;transition:background 140ms}
 .node-row:hover{background:#212121}
 .node-row[data-active=true]{background:#292929}
 .node-row[data-active=true]:hover{background:#303030}
 .node-row[data-target=true]:not([data-active=true]){background:#212121}
-.node-main{display:flex;align-items:center;gap:7px;flex:1;min-width:0;min-height:31px;text-align:left;padding:0 2px 0 calc(4px + var(--depth)*10px);border-radius:7px;color:#c2c2c2;font-size:13px}
+.node-main{display:flex;align-items:center;gap:7px;flex:1;min-width:0;min-height:34px;text-align:left;padding:0 2px 0 calc(4px + var(--depth)*10px);border-radius:7px;color:#c2c2c2;font-size:14px}
 .node-main svg{width:16px;height:16px;flex:none}
 .node-icon{display:flex;flex:none;align-items:center;color:#a3a3a3}
 .node-icon[data-kind=python]{color:#9ab5d9}
@@ -78,8 +78,8 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .node-row:hover .node-actions,.node-row:focus-within .node-actions{opacity:1;pointer-events:auto}
 .tree-empty{color:var(--muted);padding:12px 8px;font-size:13px}
 
-.workspace{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;padding-top:6px}
-.editor-shell{display:flex;flex-direction:column;flex:1 1 0%;min-height:0;min-width:0;margin:0;background:#0d0d0d;border-radius:12px 0 0 12px;overflow:hidden}
+.workspace{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;padding:0;background:#0d0d0d}
+.editor-shell{display:flex;flex-direction:column;flex:1 1 0%;min-height:0;min-width:0;margin:0;background:#0d0d0d;border-radius:0;overflow:hidden}
 .workspace-header{height:46px;display:flex;align-items:stretch;padding:0 8px 0 4px;flex:none;gap:8px;overflow:hidden;background:#1a1a1a;transition:height var(--motion) var(--ease),opacity var(--quick),transform var(--motion) var(--ease)}
 .app[data-toolbar-hidden=true] .workspace-header{height:0;opacity:0;transform:translateY(-6px);pointer-events:none}
 .app[data-toolbar-hidden=true] .editor-path{height:0;opacity:0;transform:translateY(-4px);pointer-events:none}
@@ -89,7 +89,7 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .doc-tab:hover{background:#242424}
 .doc-tab[data-active=true]{background:#0d0d0d;color:#fff}
 .doc-tab[data-active=true]:hover{background:#111}
-.doc-open{display:flex;align-items:center;gap:8px;min-width:0;flex:1;height:38px;padding:0 4px 0 12px;text-align:left;border-radius:9px 9px 0 0;font-size:13px}
+.doc-open{display:flex;align-items:center;gap:8px;min-width:0;flex:1;height:38px;padding:0 4px 0 12px;text-align:left;border-radius:9px 9px 0 0;font-size:14px}
 .doc-open svg{width:17px;height:17px;color:#aaa}
 .doc-icon[data-kind=python] svg{color:#9ab5d9}
 .doc-tab[data-active=true] .doc-open{font-weight:500}
@@ -119,7 +119,7 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 .run-button[data-running=true]:not(:disabled):active{background:#393939;color:var(--text)}
 .run-button svg{width:14px;height:14px;stroke-width:1.8}
 :where(.icon,.run-button,.primary,.secondary,.destructive):not(:disabled):active{transform:scale(.97)}
-.editor-path{display:flex;align-items:center;gap:7px;flex:none;min-width:0;height:29px;padding:0 16px;margin:0;background:#0d0d0d;color:#aaa;font-size:12px;overflow:hidden;white-space:nowrap;transition:height var(--motion) var(--ease),opacity var(--quick),transform var(--motion) var(--ease)}
+.editor-path{display:flex;align-items:center;gap:7px;flex:none;min-width:0;height:29px;padding:0 16px;margin:0;background:#0d0d0d;color:#aaa;font-size:13px;overflow:hidden;white-space:nowrap;transition:height var(--motion) var(--ease),opacity var(--quick),transform var(--motion) var(--ease)}
 .editor-path[hidden]{display:none}
 .editor-path svg{width:14px;height:14px}
 .editor-path span{overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -169,9 +169,11 @@ dialog.custom-scroll-source{padding-right:36px}
 .empty-editor p{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 4px;max-width:300px}
 .editor-loading{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#0d0d0d;color:var(--muted);text-align:center}
 .editor-loading[hidden],#editor-retry[hidden]{display:none}
-.status{min-height:30px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 12px;color:#aaa;font-size:11px;flex:none;background:#000}
+.status{min-height:30px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 12px;color:#aaa;font-size:12px;flex:none;background:#000}
 .status-right{display:flex;align-items:center;gap:12px;min-width:0;white-space:nowrap}
 .status-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status-text:empty{display:none}
+.status-right{margin-left:auto}
 .save-error{color:#e7acac}
 .analysis-status{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .analysis-status:empty{display:none}
@@ -179,16 +181,16 @@ dialog.custom-scroll-source{padding-right:36px}
 .output-panel{flex:none;height:clamp(176px,33dvh,340px);min-height:0;display:flex;flex-direction:column;margin:0;background:#141414;border-top:1px solid #303030;border-radius:0;overflow:hidden;padding:0 12px 8px}
 .output-panel[hidden]{display:none}
 .output-header{min-height:35px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;gap:8px;flex:none}
-.output-title{font-size:12px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.output-title{font-size:13px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px}
 .output-title svg{width:18px;height:18px;color:var(--muted)}
 .output-actions{display:flex;align-items:center;gap:2px;min-width:0}
-.run-state{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:4px;transition:color var(--quick)}
+.run-state{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:4px;transition:color var(--quick)}
 .run-state[data-tone=success]{color:#a8c99d}
 .run-state[data-tone=error]{color:#e7acac}
 .run-state[data-tone=paused]{color:#e2be6c}
 .output-actions .icon{height:28px;width:28px;border-radius:7px}
 .output-actions svg{height:16px;width:16px}
-.output-text{flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;margin:0;padding:12px;font:var(--terminal-font,13px)/1.6 var(--mono);color:var(--text);user-select:text;background:#141414;border-radius:0;scrollbar-width:thin}
+.output-text{flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;margin:0;padding:12px;font:var(--terminal-font,14px)/1.6 var(--mono);color:var(--text);user-select:text;background:#141414;border-radius:0;scrollbar-width:thin}
 .output-text:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
 .output-text .stderr{color:#e7acac}
 .output-text .notice{color:var(--muted)}
@@ -198,7 +200,7 @@ dialog.custom-scroll-source{padding-right:36px}
 .terminal-input[hidden]{display:none}
 .terminal-input:not([hidden]){animation:input-enter var(--motion) var(--ease) both}
 @keyframes input-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-.terminal-input input{min-width:0;flex:1;border:1px solid #353535;border-radius:8px;background:#101010;color:var(--text);font:var(--terminal-font,13px)/1.4 var(--mono);padding:8px 12px;min-height:38px;outline:none}
+.terminal-input input{min-width:0;flex:1;border:1px solid #353535;border-radius:8px;background:#101010;color:var(--text);font:var(--terminal-font,14px)/1.4 var(--mono);padding:8px 12px;min-height:38px;outline:none}
 .terminal-input input:focus{border-color:var(--accent)}
 .terminal-input .primary{min-height:38px;padding:0 12px;font-size:13px}
 .terminal-input .icon{width:36px;height:36px}
@@ -235,8 +237,8 @@ dialog[open]::backdrop{animation:backdrop-enter var(--motion) ease-out both}
   @starting-style{dialog[open]{opacity:0;transform:translateY(8px) scale(.985)}dialog[open]::backdrop{background:rgba(0,0,0,0)}}
 }
 dialog h2{font-size:20px;font-weight:600;letter-spacing:-.025em;line-height:1.25;margin:0 0 8px}
-dialog p{font-size:13px;color:#aaa;line-height:1.5;margin:0 0 16px;overflow-wrap:anywhere}
-dialog label{display:block;color:#b8b8b8;font-size:13px;margin-bottom:8px}
+dialog p{font-size:14px;color:#aaa;line-height:1.5;margin:0 0 16px;overflow-wrap:anywhere}
+dialog label{display:block;color:#b8b8b8;font-size:14px;margin-bottom:8px}
 dialog input:not([type=checkbox]){font:inherit;width:100%;min-height:40px;border:1px solid #353535;border-radius:9px;background:#101010;color:white;padding:9px 12px;outline:none;transition:border-color var(--quick),background var(--quick)}
 dialog input:not([type=checkbox]):focus{border-color:var(--accent)}
 dialog .dialog-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:20px}
@@ -266,7 +268,7 @@ dialog .dialog-actions .primary,dialog .dialog-actions .secondary,dialog .dialog
 .settings-section{flex:none;font-size:12px;color:#aaa;font-weight:600;padding:18px 10px 8px}
 .settings-section:first-child{padding-top:0}
 .settings-group{display:flex;flex:none;flex-direction:column;overflow:hidden;border-radius:12px;background:#212121;padding:0 12px}
-#settings-form .setting-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:8px 0;min-height:48px;color:var(--text);font-size:14px;font-weight:400;cursor:pointer}
+#settings-form .setting-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:8px 0;min-height:50px;color:var(--text);font-size:15px;font-weight:400;cursor:pointer}
 #settings-form .setting-row:focus-within{color:var(--text)}
 .setting-row span{min-width:0;line-height:1.35}
 .setting-select{min-width:76px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;border-radius:9px;background:#303030;color:var(--text);font:inherit;padding:6px 10px;transition:background var(--quick),color var(--quick)}
@@ -299,11 +301,11 @@ dialog .dialog-actions .primary,dialog .dialog-actions .secondary,dialog .dialog
   .sidebar{width:var(--rail)}
   .app:not([data-collapsed=true]) .sidebar{position:absolute;z-index:2;top:0;bottom:0;left:0;width:min(272px,calc(100vw - 16px));box-shadow:0 0 0 1px #303030}
   .app:not([data-collapsed=true]) .workspace{margin-left:48px}
-  .workspace{padding-top:4px}
+  .workspace{padding:0}
   .workspace-header{height:44px}
   .editor-shell{margin:0}
   .workspace-header{padding:0 6px;gap:4px}
-  .editor-path{height:30px;padding:0 10px;margin:0;font-size:11px}
+  .editor-path{height:30px;padding:0 10px;margin:0;font-size:12px}
   .editor{margin:0}
   .execution-actions{gap:4px}
   .execution-controls{gap:4px}
@@ -319,7 +321,7 @@ dialog .dialog-actions .primary,dialog .dialog-actions .secondary,dialog .dialog
   .doc-close{width:24px;height:28px;margin-right:2px}
   .node-actions{opacity:1;pointer-events:auto}
   .status{padding:4px 8px;gap:8px;min-height:32px}
-  .status-right{gap:8px;font-size:11px}
+  .status-right{gap:8px;font-size:12px}
   .analysis-status{display:none}
   .output-panel{margin:0;height:clamp(152px,36dvh,280px);padding:0 6px 6px}
   .output-panel:has(.debug-panel:not([hidden])){height:clamp(196px,48dvh,320px)}
@@ -345,7 +347,7 @@ dialog .dialog-actions .primary,dialog .dialog-actions .secondary,dialog .dialog
   #settings-dialog{padding:16px;max-height:calc(100dvh - 24px)}
   #settings-dialog h2{font-size:20px}
   .settings-group{padding:0 12px}
-  #settings-form .setting-row{font-size:14px;gap:12px;min-height:48px}
+  #settings-form .setting-row{font-size:15px;gap:12px;min-height:50px}
 }
 @media(max-height:430px){
   .editor-path{display:none}
@@ -368,8 +370,8 @@ dialog .dialog-actions .primary,dialog .dialog-actions .secondary,dialog .dialog
 .quick-result svg{width:18px;height:18px;color:#a5bddb}
 .quick-result .quick-label{display:flex;flex-direction:column;min-width:0;gap:2px}
 .quick-result .quick-name,.quick-result .quick-parent{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.quick-name{font-size:13px}
-.quick-parent{font-size:11px;color:#aaa}
+.quick-name{font-size:14px}
+.quick-parent{font-size:12px;color:#aaa}
 .quick-empty{padding:18px 12px;color:#aaa;font-size:13px}
 .quick-results.custom-scroll-source{padding-right:14px}
 </style>
@@ -386,7 +388,7 @@ dialog .dialog-actions .primary,dialog .dialog-actions .secondary,dialog .dialog
     <div class="editor-shell"><header class="workspace-header" id="workspace-header"><div class="tabs" id="tabs" role="group" aria-label="Open documents"></div><div class="execution-actions" id="execution-actions" data-hidden="false"><div class="execution-reveal" id="execution-reveal"><div class="execution-controls" id="execution-controls"><div class="tool-group" role="group" aria-label="Workspace tools"><button class="icon" id="debug" type="button" aria-label="Debug Python" title="Debug Python" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="m9 6-2-3m8 3 2-3M4 9l4 2m12-2-4 2M3 15h5m8 0h5m-17 6 5-4m11 4-5-4M8 13h8"/></svg></button></div><button class="run-button" id="run" type="button" title="Run Python (Ctrl+Enter)" aria-label="Run Python"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" fill="currentColor"/></svg><span>Run</span></button></div></div><button class="icon" id="toolbar-toggle" type="button" title="Hide top bar" aria-label="Hide top bar" aria-controls="workspace-header" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div></header>
     <div class="editor-path" id="editor-path" aria-label="Current file path" hidden></div>
     <div class="editor" id="editor"><div id="monaco-host" class="monaco-host"></div><div class="editor-loading" id="editor-loading"><div id="editor-message" role="status">Loading Monaco Editor…</div><button class="secondary" id="editor-retry" type="button" hidden>Retry</button></div></div>
-    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg>Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><section id="debug-panel" class="debug-panel" aria-label="Debugger" hidden><div class="debug-toolbar"><span id="debug-location">Debugger</span><button class="icon" id="debug-continue" aria-label="Continue" title="Continue" type="button"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg></button><button class="icon" id="debug-into" aria-label="Step into" title="Step into" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 21h14"/></svg></button><button class="icon" id="debug-over" aria-label="Step over" title="Step over" type="button"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3m-5-5 5 5 3-5M6 21h12"/></svg></button><button class="icon" id="debug-out" aria-label="Step out" title="Step out" type="button"><svg viewBox="0 0 24 24"><path d="M12 20V7m-5 5 5-5 5 5M5 3h14"/></svg></button></div><div id="debug-inspect" class="debug-inspect" hidden><div class="debug-column"><span class="debug-label">Call stack</span><div id="debug-frames" class="debug-list"></div></div><div class="debug-column"><span class="debug-label">Variables</span><div id="debug-values" class="debug-list"></div></div></div></section><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form></section></div><footer class="status"><span id="saved" class="status-text" role="status">Local draft</span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span><button class="icon" id="toolbar-restore" type="button" title="Show top bar" aria-label="Show top bar" aria-controls="workspace-header" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M6 10l6 6 6-6"/></svg></button></div></footer>
+    <div class="empty-editor" id="empty" hidden><h2>No file open</h2><p>Create a file to start writing, or select an existing file in the workspace.</p><button class="primary" id="empty-create" type="button">New file</button></div><section class="output-panel" id="output-panel" aria-label="Python output" hidden><div class="output-header"><span class="output-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg>Terminal</span><div class="output-actions"><span class="run-state" id="run-state" role="status">Ready</span><button class="icon" id="start-repl" type="button" title="Start Python console" aria-label="Start Python console" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></button><button class="icon" id="clear-output" type="button" aria-label="Clear output" title="Clear output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><button class="icon" id="close-output" type="button" aria-label="Hide output" title="Hide output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><section id="debug-panel" class="debug-panel" aria-label="Debugger" hidden><div class="debug-toolbar"><span id="debug-location">Debugger</span><button class="icon" id="debug-continue" aria-label="Continue" title="Continue" type="button"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg></button><button class="icon" id="debug-into" aria-label="Step into" title="Step into" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 21h14"/></svg></button><button class="icon" id="debug-over" aria-label="Step over" title="Step over" type="button"><svg viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3m-5-5 5 5 3-5M6 21h12"/></svg></button><button class="icon" id="debug-out" aria-label="Step out" title="Step out" type="button"><svg viewBox="0 0 24 24"><path d="M12 20V7m-5 5 5-5 5 5M5 3h14"/></svg></button></div><div id="debug-inspect" class="debug-inspect" hidden><div class="debug-column"><span class="debug-label">Call stack</span><div id="debug-frames" class="debug-list"></div></div><div class="debug-column"><span class="debug-label">Variables</span><div id="debug-values" class="debug-list"></div></div></div></section><pre class="output-text" id="output-text" tabindex="0" aria-label="Program output"></pre><form class="terminal-input" id="terminal-input" hidden><input id="live-input" aria-label="Python input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter input"><button class="primary" id="send-input" type="submit">Send</button><button class="icon" id="send-eof" type="button" title="Send end of input" aria-label="Send end of input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6M20 5v14"/></svg></button></form></section></div><footer class="status"><span id="saved" class="status-text" role="status"></span><div class="status-right"><span id="analysis-status" class="analysis-status" title="Python syntax diagnostics" role="status"></span><span id="position">Ln 1, Col 1</span><span id="language">Python</span><button class="icon" id="toolbar-restore" type="button" title="Show top bar" aria-label="Show top bar" aria-controls="workspace-header" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M6 10l6 6 6-6"/></svg></button></div></footer>
   </section>
 </main>
 <dialog id="file-dialog" aria-labelledby="dialog-title"><form id="file-form"><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="name-field"><label for="node-input">Name</label><input id="node-input" autocomplete="off" spellcheck="false" maxlength="120"></div><div id="dialog-error" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancel">Cancel</button><button type="submit" class="primary" id="submit"></button></div></form></dialog>
@@ -476,7 +478,7 @@ if(!Array.isArray(state.tabs)){
 }
 const models=new Map(),views=new Map();
 
-const defaultSettings=Object.freeze({fontSize:15,tabSize:4,wordWrap:false,lineNumbers:true,minimap:false,suggestions:true,pairBrackets:true,terminalFont:13,clearOutput:true});
+const defaultSettings=Object.freeze({fontSize:16,tabSize:4,wordWrap:false,lineNumbers:true,minimap:false,suggestions:true,pairBrackets:true,terminalFont:14,clearOutput:true});
 const settingsChoices={fontSize:[12,13,14,15,16,17,18,20,22,24],tabSize:[2,4,8],terminalFont:[11,12,13,14,15,16,18]};
 function normalizeSettings(value){
   const result={...defaultSettings};
@@ -653,7 +655,6 @@ let saveTimer=null;
 function queueSave(){
   if(storageBlocked)return;
   clearTimeout(saveTimer);
-  saved.textContent='Saving…';
   saveTimer=setTimeout(persist,180);
 }
 function persist(){
@@ -661,7 +662,7 @@ function persist(){
   if(storageBlocked)return;
   try{
     localStorage.setItem(key,JSON.stringify(state));
-    saved.textContent='Saved locally';saved.classList.remove('save-error');
+    saved.textContent='';saved.classList.remove('save-error');
   }catch{storageError();}
 }
 window.addEventListener('pagehide',()=>{if(saveTimer!==null)persist();});
@@ -1099,7 +1100,7 @@ function mountMonaco(attempt){
     editor=engine.editor.create(host,{
       model:null,theme:'workspace-black',automaticLayout:true,
       fontFamily:'ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace',
-      fontSize:15,lineHeight:24,fontLigatures:false,
+      fontSize:16,lineHeight:26,fontLigatures:false,
       minimap:{enabled:false},glyphMargin:true,folding:true,
       lineNumbers:'on',lineNumbersMinChars:small.matches?2:3,lineDecorationsWidth:small.matches?6:12,
       scrollBeyondLastLine:false,padding:{top:10,bottom:24},stickyScroll:{enabled:true},

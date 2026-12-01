@@ -117,7 +117,7 @@ try {
   assert.equal(await page.evaluate(()=>state.settings.clearOutput),false);
   await page.locator('#settings').click();
   await page.locator('#settings-reset').click();
-  assert.equal(await page.evaluate(()=>editor.getOption(monaco.editor.EditorOption.fontSize)),15);
+  assert.equal(await page.evaluate(()=>editor.getOption(monaco.editor.EditorOption.fontSize)),16);
   assert.equal(await page.evaluate(()=>editor.getModel().getOptions().tabSize),4);
   assert.equal(await page.evaluate(()=>state.settings.clearOutput),true);
   await page.locator('#settings-done').click();
