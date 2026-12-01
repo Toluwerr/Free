@@ -137,7 +137,7 @@ body{margin:0;background:var(--canvas);color:var(--text);font-size:14px}
 #settings-form.custom-scroll-source{padding-right:14px}
 .settings-options.custom-scroll-source{padding-right:16px}
 .output-text.custom-scroll-source{padding-right:24px}
-.tabs.custom-scroll-source{padding-bottom:0}
+.tabs.custom-scroll-source{padding-bottom:5px}
 dialog.custom-scroll-source{padding-right:36px}
 #settings-dialog{padding-right:24px}
 @media(max-width:640px){
@@ -178,7 +178,7 @@ dialog.custom-scroll-source{padding-right:36px}
 
 .output-panel{flex:none;height:clamp(176px,33dvh,340px);min-height:0;display:flex;flex-direction:column;margin:0;background:#141414;border-top:1px solid #303030;border-radius:0;overflow:hidden;padding:0 12px 8px}
 .output-panel[hidden]{display:none}
-.output-header{min-height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px;gap:8px;flex:none}
+.output-header{min-height:35px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;gap:8px;flex:none}
 .output-title{font-size:12px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px}
 .output-title svg{width:18px;height:18px;color:var(--muted)}
 .output-actions{display:flex;align-items:center;gap:2px;min-width:0}
@@ -186,8 +186,8 @@ dialog.custom-scroll-source{padding-right:36px}
 .run-state[data-tone=success]{color:#a8c99d}
 .run-state[data-tone=error]{color:#e7acac}
 .run-state[data-tone=paused]{color:#e2be6c}
-.output-actions .icon{height:30px;width:30px}
-.output-actions svg{height:18px;width:18px}
+.output-actions .icon{height:28px;width:28px;border-radius:7px}
+.output-actions svg{height:16px;width:16px}
 .output-text{flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;margin:0;padding:12px;font:var(--terminal-font,13px)/1.6 var(--mono);color:var(--text);user-select:text;background:#141414;border-radius:0;scrollbar-width:thin}
 .output-text:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
 .output-text .stderr{color:#e7acac}
@@ -198,16 +198,16 @@ dialog.custom-scroll-source{padding-right:36px}
 .terminal-input[hidden]{display:none}
 .terminal-input:not([hidden]){animation:input-enter var(--motion) var(--ease) both}
 @keyframes input-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-.terminal-input input{min-width:0;flex:1;border:1px solid var(--border);border-radius:var(--compact);background:var(--hover);color:var(--text);font:var(--terminal-font,13px)/1.4 var(--mono);padding:8px 12px;min-height:38px;outline:none}
+.terminal-input input{min-width:0;flex:1;border:1px solid #353535;border-radius:8px;background:#101010;color:var(--text);font:var(--terminal-font,13px)/1.4 var(--mono);padding:8px 12px;min-height:38px;outline:none}
 .terminal-input input:focus{border-color:var(--accent)}
 .terminal-input .primary{min-height:38px;padding:0 12px;font-size:13px}
 .terminal-input .icon{width:36px;height:36px}
 .output-panel:has(.debug-panel:not([hidden])){height:clamp(230px,43dvh,440px)}
-.debug-panel{flex:none;min-width:0;margin-bottom:8px;background:#1a1a1a;border-radius:8px;overflow:hidden}
+.debug-panel{flex:none;min-width:0;margin-bottom:6px;background:#1a1a1a;border-radius:8px;overflow:hidden}
 .debug-panel[hidden],.debug-inspect[hidden]{display:none}
 .debug-toolbar{display:flex;align-items:center;gap:2px;padding:4px 8px;min-width:0}
 .debug-toolbar>span{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.debug-toolbar .icon{width:30px;height:30px}
+.debug-toolbar .icon{width:28px;height:28px;border-radius:7px}
 .debug-toolbar .icon svg{width:18px;height:18px}
 .debug-inspect{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;padding:0 8px 8px}
 .debug-column{min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -221,7 +221,7 @@ dialog.custom-scroll-source{padding-right:36px}
 .monaco-editor .workspace-breakpoint::before{content:"";display:block;margin:6px auto;width:10px;height:10px;border-radius:50%;background:#e78282}
 .monaco-editor .workspace-debug-line{background:rgba(226,190,108,.12);border-left:2px solid #e2be6c}
 
-dialog{width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:24px;border:1px solid var(--border);border-radius:var(--sheet);background:var(--surface);color:var(--text);overflow:auto}
+dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;border:1px solid #363636;border-radius:16px;background:#1a1a1a;color:var(--text);overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 48px #0005}
 dialog::backdrop{background:rgba(0,0,0,.65)}
 dialog[open]{animation:dialog-enter var(--motion) var(--ease) both}
 dialog[open]::backdrop{animation:backdrop-enter var(--motion) ease-out both}
@@ -234,44 +234,46 @@ dialog[open]::backdrop{animation:backdrop-enter var(--motion) ease-out both}
   dialog[open]::backdrop{background:rgba(0,0,0,.65);animation:none}
   @starting-style{dialog[open]{opacity:0;transform:translateY(8px) scale(.985)}dialog[open]::backdrop{background:rgba(0,0,0,0)}}
 }
-dialog h2{font-size:22px;font-weight:600;letter-spacing:-.025em;line-height:1.2;margin:0 0 12px}
-dialog p{font-size:14px;color:var(--muted);line-height:1.5;margin:0 0 16px;overflow-wrap:anywhere}
-dialog label{display:block;color:var(--muted);font-size:14px;margin-bottom:8px}
-dialog input:not([type=checkbox]){font:inherit;width:100%;min-height:44px;border:1px solid var(--border);border-radius:var(--compact);background:var(--hover);color:white;padding:10px 12px;outline:none}
+dialog h2{font-size:20px;font-weight:600;letter-spacing:-.025em;line-height:1.25;margin:0 0 8px}
+dialog p{font-size:13px;color:#aaa;line-height:1.5;margin:0 0 16px;overflow-wrap:anywhere}
+dialog label{display:block;color:#b8b8b8;font-size:13px;margin-bottom:8px}
+dialog input:not([type=checkbox]){font:inherit;width:100%;min-height:40px;border:1px solid #353535;border-radius:9px;background:#101010;color:white;padding:9px 12px;outline:none;transition:border-color var(--quick),background var(--quick)}
 dialog input:not([type=checkbox]):focus{border-color:var(--accent)}
-dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+dialog .dialog-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:20px}
+dialog .dialog-actions .primary,dialog .dialog-actions .secondary,dialog .dialog-actions .destructive{min-height:36px;padding:0 16px;border-radius:9px;font-size:13px}
 #dialog-error,#package-error{color:#e7acac;font-size:12px;min-height:16px;margin-top:8px}
 #package-dialog{width:min(448px,calc(100vw - 32px))}
-.package-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:20px}
+.package-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex:none}
 .package-head h2{margin:0}
-.package-head>.icon{border-radius:var(--pill);background:var(--selected)}
+.package-head>.icon{width:30px;height:30px;border-radius:8px;background:transparent}
 .package-head>.icon:not(:disabled):hover{background:var(--pressed)}
 .package-add{display:flex;gap:8px;align-items:center}
 .package-add input{min-width:0;flex:1}
-.package-add button{min-height:44px;flex:none}
+.package-add button{min-height:40px;flex:none;border-radius:9px;font-size:13px}
 .package-list{display:flex;flex-direction:column;gap:4px;max-height:36dvh;overflow:auto;margin-top:8px}
-.package-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px 4px 12px;background:var(--hover);border-radius:var(--compact)}
+.package-row{display:flex;align-items:center;gap:10px;min-height:38px;padding:3px 6px 3px 10px;background:#212121;border-radius:8px}
+.package-row:hover{background:#292929}
 .package-row span{flex:1;min-width:0;overflow-wrap:anywhere;font:13px var(--mono)}
-.package-row .icon{width:32px;height:32px}
-.package-empty{color:var(--muted);font-size:13px;padding:16px 12px;background:var(--hover);border-radius:var(--compact)}
-#package-dialog .package-note{font-size:12px;margin:16px 0 0;color:var(--muted)}
-#settings-dialog{width:min(560px,calc(100vw - 24px));background:#141414;padding:24px;overflow:hidden;overflow-anchor:none}
-#settings-dialog[open]{display:flex;flex-direction:column}
+.package-row .icon{width:28px;height:28px;border-radius:7px}
+.package-empty{color:#aaa;font-size:13px;padding:14px 10px;background:transparent;border-radius:8px}
+#package-dialog .package-note{font-size:12px;margin:12px 0 0;color:#aaa}
+#settings-dialog{width:min(520px,calc(100vw - 24px));background:#1a1a1a;padding:22px;overflow:hidden;overflow-anchor:none;flex-direction:column}
+#settings-dialog[open]{display:flex}
 #settings-dialog .package-head,#settings-dialog .dialog-actions{flex:none}
-#settings-dialog .package-head{margin-bottom:24px}
-#settings-dialog h2{font-size:24px;font-weight:600;letter-spacing:-.025em}
+#settings-dialog .package-head{margin-bottom:16px}
+#settings-dialog h2{font-size:20px;font-weight:600;letter-spacing:-.025em}
 #settings-form{display:flex;flex-direction:column;gap:0;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;flex:1 1 auto}
-.settings-section{flex:none;font-size:13px;color:var(--muted);font-weight:500;padding:24px 12px 8px}
+.settings-section{flex:none;font-size:12px;color:#aaa;font-weight:600;padding:18px 10px 8px}
 .settings-section:first-child{padding-top:0}
-.settings-group{display:flex;flex:none;flex-direction:column;overflow:hidden;border-radius:16px;background:#212121;padding:0 16px}
+.settings-group{display:flex;flex:none;flex-direction:column;overflow:hidden;border-radius:12px;background:#212121;padding:0 12px}
 #settings-form .setting-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:8px 0;min-height:48px;color:var(--text);font-size:14px;font-weight:400;cursor:pointer}
 #settings-form .setting-row:focus-within{color:var(--text)}
 .setting-row span{min-width:0;line-height:1.35}
-.setting-select{min-width:84px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;border-radius:var(--pill);background:var(--selected);color:var(--text);font:inherit;padding:8px 12px;transition:background var(--quick),color var(--quick)}
-.setting-select:hover,.setting-select[aria-expanded=true]{background:var(--pressed)}
+.setting-select{min-width:76px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;border-radius:9px;background:#303030;color:var(--text);font:inherit;padding:6px 10px;transition:background var(--quick),color var(--quick)}
+.setting-select:hover,.setting-select[aria-expanded=true]{background:#414141}
 .setting-select svg{width:14px;height:14px;color:var(--muted);transition:transform var(--motion) var(--ease)}
 .setting-select[aria-expanded=true] svg{transform:rotate(180deg)}
-.settings-options{position:absolute;z-index:11;width:164px;max-width:calc(100% - 24px);padding:4px;overflow:auto;overscroll-behavior:contain;background:#303030;border:1px solid var(--border);border-radius:16px;box-shadow:0 6px 18px #0004;animation:options-enter 150ms var(--ease) both}
+.settings-options{position:absolute;z-index:11;width:164px;max-width:calc(100% - 24px);padding:4px;overflow:auto;overscroll-behavior:contain;background:#252525;border:1px solid #404040;border-radius:12px;box-shadow:0 6px 18px #0004;animation:options-enter 150ms var(--ease) both}
 .settings-options[hidden]{display:none}
 @keyframes options-enter{from{opacity:0;transform:translateY(-3px) scale(.98)}to{opacity:1;transform:none}}
 .setting-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:38px;padding:0 12px;border-radius:10px;text-align:left;white-space:nowrap;font-size:14px}
@@ -288,8 +290,8 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 .switch-track input:active+.switch-face::before{width:37px}
 .switch-track input:checked:active+.switch-face::before{transform:translateX(19px)}
 .switch-track input:focus-visible+.switch-face,.setting-select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-#settings-dialog .dialog-actions{margin-top:24px;align-items:center}
-#settings-dialog .dialog-actions .primary,#settings-dialog .dialog-actions .secondary{border-radius:var(--pill);min-height:44px;padding:0 20px}
+#settings-dialog .dialog-actions{margin-top:16px;align-items:center}
+#settings-dialog .dialog-actions .primary,#settings-dialog .dialog-actions .secondary{border-radius:9px;min-height:36px;padding:0 16px}
 
 @media(hover:none){.node-actions{opacity:1;pointer-events:auto}}
 @media(max-width:640px){
@@ -340,9 +342,9 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
   dialog{padding:16px}
   dialog h2{font-size:20px}
   .package-head{margin-bottom:16px}
-  #settings-dialog{padding:20px 16px;max-height:calc(100dvh - 24px)}
-  #settings-dialog h2{font-size:24px}
-  .settings-group{padding:0 16px}
+  #settings-dialog{padding:16px;max-height:calc(100dvh - 24px)}
+  #settings-dialog h2{font-size:20px}
+  .settings-group{padding:0 12px}
   #settings-form .setting-row{font-size:14px;gap:12px;min-height:48px}
 }
 @media(max-height:430px){
@@ -353,8 +355,8 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
   .debug-list{max-height:44px}
   .output-header{min-height:32px}
 }
-#quick-dialog{width:min(540px,calc(100vw - 24px));padding:8px;background:#1a1a1a;max-height:min(520px,calc(100dvh - 24px));border-radius:16px}
-#quick-dialog[open]{display:flex;flex-direction:column}
+#quick-dialog{width:min(540px,calc(100vw - 24px));padding:8px;background:#1a1a1a;max-height:min(520px,calc(100dvh - 24px));border-radius:16px;flex-direction:column}
+#quick-dialog[open]{display:flex}
 .quick-input-row{display:flex;align-items:center;gap:8px;padding:0 8px;color:#aaa;flex:none}
 .quick-input-row svg{width:18px;height:18px}
 #quick-query{border:none;background:transparent;padding:10px 0;min-width:0;flex:1;font-size:15px}
@@ -407,7 +409,7 @@ function collapse(value){
 }
 collapse(small.matches);
 toggle.addEventListener('click',()=>collapse(app.dataset.collapsed!=='true'));
-small.addEventListener('change',event=>collapse(event.matches));
+small.addEventListener('change',event=>{collapse(event.matches);editor?.updateOptions({lineNumbersMinChars:event.matches?2:3,lineDecorationsWidth:event.matches?6:12});});
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&!dialog.open&&small.matches&&app.dataset.collapsed==='false'){
     collapse(true);toggle.focus();
@@ -1099,7 +1101,7 @@ function mountMonaco(attempt){
       fontFamily:'ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace',
       fontSize:15,lineHeight:24,fontLigatures:false,
       minimap:{enabled:false},glyphMargin:true,folding:true,
-      lineNumbers:'on',lineNumbersMinChars:3,lineDecorationsWidth:12,
+      lineNumbers:'on',lineNumbersMinChars:small.matches?2:3,lineDecorationsWidth:small.matches?6:12,
       scrollBeyondLastLine:false,padding:{top:10,bottom:24},stickyScroll:{enabled:true},
       cursorSmoothCaretAnimation:'on',cursorBlinking:'smooth',
       renderLineHighlight:'line',renderWhitespace:'selection',roundedSelection:true,
@@ -1591,7 +1593,7 @@ function installScrollbars(){
       element.style.left=(x+w-12)+'px';element.style.top=(y+4)+'px';element.style.height=track+'px';
       thumb.style.height=length+'px';thumb.style.transform='translateY('+position+'px)';
     }else{
-      element.style.left=(x+4)+'px';element.style.top=(y+h-12)+'px';element.style.width=track+'px';
+      element.style.left=(x+4)+'px';element.style.top=(y+h-7)+'px';element.style.width=track+'px';
       thumb.style.width=length+'px';thumb.style.transform='translateX('+position+'px)';
     }
   }

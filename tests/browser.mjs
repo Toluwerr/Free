@@ -131,9 +131,11 @@ try {
   });
   assert.deepEqual(visual,{canvas:'rgb(0, 0, 0)',sidebar:'rgb(20, 20, 20)',run:'rgb(255, 255, 255)',runRadius:'999px',sidebarRadius:'0px',headerOverlap:false});
   await mkdir('ui-screenshots',{recursive:true});
-  await page.screenshot({path:'ui-screenshots/desktop.png'});
+  await page.waitForFunction(()=>[...document.querySelectorAll('dialog')].every(d=>!d.open&&getComputedStyle(d).display==='none'));
+  await page.screenshot({path:'ui-screenshots/desktop.png',animations:'disabled'});
   await page.locator('#settings').click();
-  await page.screenshot({path:'ui-screenshots/settings.png'});
+  await page.waitForFunction(()=>getComputedStyle(document.getElementById('settings-dialog')).opacity==='1');
+  await page.screenshot({path:'ui-screenshots/settings.png',animations:'disabled'});
   await page.locator('#settings-done').click();
   pass('Design tokens, grouped toolbar, and desktop layout');
   await page.locator('#quick-open').click();
@@ -354,7 +356,7 @@ try {
     return {runVisible:run.right<=workspace.right+1&&run.width>=32,tabVisible:tabs.width>40,overflow:document.documentElement.scrollWidth>innerWidth+1};
   });
   assert.deepEqual(mobileLayout,{runVisible:true,tabVisible:true,overflow:false});
-  await mobilePage.screenshot({path:'ui-screenshots/mobile.png'});
+  await mobilePage.screenshot({path:'ui-screenshots/mobile.png',animations:'disabled'});
   pass('Mobile-sized layout and sidebar interaction (browser emulation)');
   await mobile.close();
 
