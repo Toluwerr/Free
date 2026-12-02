@@ -192,7 +192,7 @@
 
     .fold-guide { inset-block: 5.65%; }
 
-    figcaption {
+    .sheet-side > figcaption {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       text-align: center;
@@ -471,6 +471,146 @@
     stroke-width: 1;
   }
 
+  .transport-content,
+  .tonicity-content {
+    grid-template-rows: auto auto auto;
+    align-content: space-between;
+    gap: 2.25cqw;
+  }
+
+  :is(.transport-content, .tonicity-content) .unit-heading > .intro { margin-top: 1.3cqw; }
+
+  .transport-chart {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: left;
+    font: 550 3.2cqw/1.29 var(--book-text);
+  }
+
+  .transport-chart .chart-topic { width: 22%; }
+
+  .transport-chart :is(th, td) {
+    padding: 1.15cqw 1.35cqw;
+    vertical-align: middle;
+  }
+
+  .transport-chart thead th {
+    padding-top: 0;
+    padding-bottom: 2.45cqw;
+    vertical-align: bottom;
+    font: 680 4.6cqw/1.08 var(--book-display);
+  }
+
+  .transport-chart thead th:nth-child(2) { color: #23645d; }
+  .transport-chart thead th:nth-child(3) { color: #93492f; }
+
+  .transport-chart tbody tr { border-top: .75pt solid #c6cfbd; }
+  .transport-chart tbody th { padding-left: 0; font-weight: 850; }
+  .transport-pictures td { vertical-align: top; }
+  .transport-pictures .molecule-diagram { height: auto; max-height: 22cqw; }
+  .transport-pictures .molecule-diagram .label,
+  .transport-pictures .molecule-diagram .note { font-size: 11.5px; }
+  .transport-pictures span { display: block; margin-top: 1.25cqw; }
+
+  .membrane-line {
+    fill: none;
+    stroke: #9eb69b;
+    stroke-width: 1.5;
+  }
+
+  .membrane-heads {
+    fill: none;
+    stroke: #508979;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: .1 6.2;
+  }
+
+  .transport-particles { fill: #e9b96c; stroke: #a26832; stroke-width: .85; }
+  .transport-pump { fill: #8ab6a2; stroke: #3a7569; stroke-width: 1.45; }
+  .pump-highlight { fill: none; stroke: #cff0d8; stroke-width: 1.7; stroke-linecap: round; }
+
+  .particle-arrow, .water-arrow {
+    fill: none;
+    stroke: #265d54;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .osmosis-note {
+    padding-top: 2cqw;
+    border-top: .75pt solid #c6cfbd;
+  }
+
+  .osmosis-note h3, .tonicity-row > h3 {
+    margin: 0 0 1.2cqw;
+    font: 680 4.65cqw/1.1 var(--book-display);
+    color: #245748;
+  }
+
+  .osmosis-note p {
+    margin: 0;
+    font: 550 3.39cqw/1.36 var(--book-text);
+  }
+
+  .osmosis-note p + p { margin-top: 1.2cqw; }
+
+  .tonicity-chart {
+    display: grid;
+    grid-template-rows: auto auto auto;
+    gap: 1.8cqw;
+  }
+
+  .tonicity-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 2.5cqw;
+  }
+
+  .tonicity-types h3 {
+    margin: 0 0 .95cqw;
+    font: 680 3.75cqw/1.08 var(--book-display);
+    color: #23645d;
+  }
+
+  .tonicity-types > div:nth-child(2) h3 { color: #466128; }
+  .tonicity-types > div:nth-child(3) h3 { color: #93492f; }
+
+  .tonicity-types p,
+  .tonicity-row figcaption,
+  .water-key {
+    margin: 0;
+    font: 650 3.05cqw/1.29 var(--book-text);
+  }
+
+  .tonicity-row {
+    border-top: .75pt solid #c6cfbd;
+    padding-top: 1.35cqw;
+  }
+
+  .tonicity-row figure {
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+  }
+
+  .tonicity-row .molecule-diagram { height: auto; max-height: 15.1cqw; }
+  .tonicity-row figcaption { margin-top: .65cqw; }
+  .tonicity-row > h3 { margin-bottom: .5cqw; color: #93492f; }
+  .plant-tonicity > h3 { color: #466128; }
+  .water-key { color: #285d69; border-top: .75pt solid #c6cfbd; padding-top: 2.1cqw; }
+  .water-arrow { stroke: #30697c; stroke-width: 1.9; }
+  .animal-shape { fill: #dfa889; stroke: #9a5242; stroke-width: 2; }
+  .animal-inner { fill: #bd7969; stroke: #9a5242; stroke-width: 1.3; }
+  .plant-wall { fill: #aebf77; stroke: #637441; stroke-width: 2; }
+  .plant-wall-empty { fill-opacity: .29; }
+  .plant-membrane { fill: #d4e4a5; stroke: #557a5c; stroke-width: 1.5; }
+  .plant-vacuole { fill: #8cbeb2; stroke: #477e71; stroke-width: 1.5; }
+  .cell-light { fill: none; stroke: #fff0d0; stroke-width: 2; stroke-linecap: round; opacity: .8; }
+
   @page { size: letter landscape; margin: 0; }
 
   @media screen {
@@ -481,7 +621,7 @@
     html, body { margin: 0; padding: 0; }
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-    .screen-only, figcaption { display: none !important; }
+    .screen-only, .sheet-side > figcaption { display: none !important; }
 
     .sheet-side {
       display: block;
@@ -515,6 +655,7 @@
         <button type="button" data-view="macromolecules" aria-pressed="false">Macromolecules</button>
         <button type="button" data-view="enzymes" aria-pressed="false">Enzymes</button>
         <button type="button" data-view="cells" aria-pressed="false">Cells</button>
+        <button type="button" data-view="transport" aria-pressed="false">Cell transport</button>
         <button type="button" data-view="sheets" aria-pressed="false">Print layout</button>
       </nav>
       <div class="reader screen-only" id="reader" hidden>
@@ -877,8 +1018,183 @@
         </figure>
         <figure class="sheet-side" data-sheet="4" data-side="back" aria-label="Sheet 4, back">
           <div class="paper">
-          <article class="page" data-slot="8" aria-label="Page 7"></article>
-          <article class="page" data-slot="9" aria-label="Page 8"></article>
+          <article class="page unit-page" data-slot="8" aria-label="Page 7">
+            <div class="unit-content lesson-content transport-content">
+              <header class="unit-heading">
+                <p>Unit 2</p>
+                <h2>Cell transport</h2>
+                <p class="intro">Two ways to cross a cell membrane.</p>
+              </header>
+
+              <table class="transport-chart" aria-label="Passive and active transport comparison">
+                <colgroup><col class="chart-topic"><col><col></colgroup>
+                <thead>
+                  <tr>
+                    <td></td>
+                    <th scope="col">Passive transport</th>
+                    <th scope="col">Active transport</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="transport-pictures">
+                    <th scope="row">Movement</th>
+                    <td>
+                      <svg class="molecule-diagram" viewBox="0 0 130 112" role="img" aria-label="Particles move from left to right through a membrane, from the more crowded side to the less crowded side.">
+                        <path class="membrane-line" d="M62 18v68m8-68v68"/>
+                        <path class="membrane-heads" d="M60 21v67m12-67v67"/>
+                        <g class="transport-particles">
+                          <circle cx="15" cy="27" r="4"/><circle cx="38" cy="26" r="4"/>
+                          <circle cx="23" cy="41" r="3.7"/><circle cx="43" cy="43" r="3.4"/>
+                          <circle cx="14" cy="68" r="3.9"/><circle cx="31" cy="77" r="3.8"/>
+                          <circle cx="48" cy="69" r="4"/><circle cx="110" cy="35" r="3.8"/>
+                          <circle cx="100" cy="75" r="3.6"/>
+                        </g>
+                        <path class="particle-arrow" d="M34 55h65m-7-6 7 6-7 6"/>
+                        <text class="label" x="27" y="104">More</text>
+                        <text class="label" x="103" y="104">Fewer</text>
+                      </svg>
+                      <span>Moves to the less crowded side.</span>
+                    </td>
+                    <td>
+                      <svg class="molecule-diagram" viewBox="0 0 130 112" role="img" aria-label="An ATP-powered membrane pump moves particles from right to left, toward the more crowded side.">
+                        <path class="membrane-line" d="M62 18v19m0 35v14m8-68v19m0 35v14"/>
+                        <path class="membrane-heads" d="M60 21v16m0 35v16m12-67v16m0 35v16"/>
+                        <path d="M48 41q9-9 19-2 10-7 19 2l-6 12 6 13q-10 8-19 1-10 7-19-2l5-12Z" class="transport-pump"/>
+                        <path d="M54 43q5-3 8-2" class="pump-highlight"/>
+                        <g class="transport-particles">
+                          <circle cx="15" cy="27" r="4"/><circle cx="38" cy="26" r="4"/>
+                          <circle cx="23" cy="41" r="3.7"/><circle cx="12" cy="61" r="3.9"/>
+                          <circle cx="30" cy="74" r="3.8"/><circle cx="43" cy="68" r="3.4"/>
+                          <circle cx="110" cy="35" r="3.8"/><circle cx="103" cy="74" r="3.6"/>
+                        </g>
+                        <path class="particle-arrow" d="M99 53H34m7-6-7 6 7 6"/>
+                        <path class="leader" d="M79 72v8h4"/>
+                        <text class="note" x="92" y="90">ATP</text>
+                        <text class="label" x="27" y="104">More</text>
+                        <text class="label" x="103" y="104">Fewer</text>
+                      </svg>
+                      <span>Can move to the more crowded side.</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Energy</th>
+                    <td>Uses no cell energy.</td>
+                    <td>Uses cell energy, often from ATP.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Example</th>
+                    <td>Oxygen diffuses in.</td>
+                    <td>A pump moves hydrogen ions.</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <section class="osmosis-note">
+                <h3>Water moves, too</h3>
+                <p><strong>Osmosis</strong> is water moving across a membrane toward the side with more trapped solutes.</p>
+                <p>A <strong>solute</strong> is a dissolved substance, like salt in water.</p>
+              </section>
+            </div>
+            <p class="folio" aria-hidden="true">7</p>
+          </article>
+          <article class="page unit-page" data-slot="9" aria-label="Page 8">
+            <div class="unit-content lesson-content tonicity-content">
+              <header class="unit-heading">
+                <p>Unit 2</p>
+                <h2>When water moves</h2>
+                <p class="intro"><strong>Tonicity</strong> compares the concentration of solutes outside a cell with the concentration inside.</p>
+              </header>
+
+              <div class="tonicity-chart">
+                <div class="tonicity-grid tonicity-types">
+                  <div>
+                    <h3>Hypotonic</h3>
+                    <p>Fewer particles per drop outside.</p>
+                  </div>
+                  <div>
+                    <h3>Isotonic</h3>
+                    <p>Same number per drop inside and out.</p>
+                  </div>
+                  <div>
+                    <h3>Hypertonic</h3>
+                    <p>More particles per drop outside.</p>
+                  </div>
+                </div>
+
+                <section class="tonicity-row">
+                  <h3>Animal cells</h3>
+                  <div class="tonicity-grid">
+                    <figure>
+                      <svg class="molecule-diagram" viewBox="0 10 106 62" role="img" aria-label="In a hypotonic solution, water enters and the animal cell swells.">
+                        <path class="animal-shape" d="M23 43q-1-14 12-23 13-10 29-5 17 5 21 22 4 17-11 26-16 9-34 2-14-5-17-22Z"/>
+                        <path class="cell-light" d="M33 33q6-12 20-12"/>
+                        <path class="animal-inner" d="M47 39q5-5 12-2 6 4 2 9-5 6-12 2-5-3-2-9Z"/>
+                        <path class="water-arrow" d="M2 42h17m-5-4 5 4-5 4m90-4H89m5-4-5 4 5 4"/>
+                      </svg>
+                      <figcaption>Swells and may burst.</figcaption>
+                    </figure>
+                    <figure>
+                      <svg class="molecule-diagram" viewBox="0 10 106 62" role="img" aria-label="In an isotonic solution, water enters and leaves at equal rates and the animal cell stays its usual size.">
+                        <path class="animal-shape" d="M27 42q1-11 11-17 10-6 23-4 12 3 17 13 6 13-7 22-14 8-29 2-15-5-15-16Z"/>
+                        <path class="cell-light" d="M35 34q6-8 17-8"/>
+                        <path class="animal-inner" d="M47 37q6-4 12 0 6 3 1 9-5 4-11 0-4-3-2-9Z"/>
+                        <path class="water-arrow" d="M3 43h18m-14-4-4 4 4 4m10-8 4 4-4 4m68-4h18m-14-4-4 4 4 4m10-8 4 4-4 4"/>
+                      </svg>
+                      <figcaption>Keeps its size.</figcaption>
+                    </figure>
+                    <figure>
+                      <svg class="molecule-diagram" viewBox="0 10 106 62" role="img" aria-label="In a hypertonic solution, water leaves and the animal cell shrivels.">
+                        <path class="animal-shape" d="M34 40q6-3 5-8 0-4 5-3l4 2 5-6q3-2 6 2l2 4 6-1q5 0 3 6l-1 3 6 5q4 4-2 6l-5 1-2 6q-3 5-7 0l-3-2-7 5q-5 1-5-4l-1-4-6-1q-5-1-2-5Z"/>
+                        <path class="cell-light" d="M45 37q5-4 11-3"/>
+                        <path class="animal-inner" d="M48 41q5-4 10 0 3 3 0 6-4 4-9 1-3-3-1-7Z"/>
+                        <path class="water-arrow" d="M27 43H6m6-4-6 4 6 4m68-4h20m-6-4 6 4-6 4"/>
+                      </svg>
+                      <figcaption>Shrivels.</figcaption>
+                    </figure>
+                  </div>
+                </section>
+
+                <section class="tonicity-row plant-tonicity">
+                  <h3>Plant cells</h3>
+                  <div class="tonicity-grid">
+                    <figure>
+                      <svg class="molecule-diagram" viewBox="0 10 106 62" role="img" aria-label="In a hypotonic solution, water enters and the plant cell becomes firm as its vacuole fills.">
+                        <path class="plant-wall" d="M27 15q22-2 49 0 8 0 8 9l-1 36q0 7-9 7l-47-1q-8 0-8-9V24q0-8 8-9Z"/>
+                        <path class="plant-membrane" d="M29 19q22-1 45 0 6 0 6 7l-1 31q0 6-6 6l-45-1q-5 0-5-6V27q0-7 6-8Z"/>
+                        <path class="plant-vacuole" d="M37 27q15-7 30-2 7 2 7 17 0 12-9 15-18 3-32-2-5-3-4-11 0-11 8-17Z"/>
+                        <path class="cell-light" d="M35 39q3-8 13-11"/>
+                        <path class="water-arrow" d="M2 41h14m-4-4 4 4-4 4m91-4H87m5-4-5 4 5 4"/>
+                      </svg>
+                      <figcaption>Fills and gets firm.</figcaption>
+                    </figure>
+                    <figure>
+                      <svg class="molecule-diagram" viewBox="0 10 106 62" role="img" aria-label="In an isotonic solution, water moves in and out at equal rates and the plant cell is limp.">
+                        <path class="plant-wall" d="M27 15q22-2 49 0 8 0 8 9l-1 36q0 7-9 7l-47-1q-8 0-8-9V24q0-8 8-9Z"/>
+                        <path class="plant-membrane" d="M29 19q22-1 45 0 6 0 6 7l-1 31q0 6-6 6l-45-1q-5 0-5-6V27q0-7 6-8Z"/>
+                        <path class="plant-vacuole" d="M41 33q11-5 22 0 6 4 5 12-1 7-7 9-13 2-23-3-4-3-3-9 1-5 6-9Z"/>
+                        <path class="cell-light" d="M40 42q2-5 8-7"/>
+                        <path class="water-arrow" d="M2 41h14m-10-4-4 4 4 4m6-8 4 4-4 4m75-4h16m-12-4-4 4 4 4m8-8 4 4-4 4"/>
+                      </svg>
+                      <figcaption>Goes limp.</figcaption>
+                    </figure>
+                    <figure>
+                      <svg class="molecule-diagram" viewBox="0 10 106 62" role="img" aria-label="In a hypertonic solution, water leaves, and the plant cell membrane pulls away from the cell wall.">
+                        <path class="plant-wall plant-wall-empty" d="M27 15q22-2 49 0 8 0 8 9l-1 36q0 7-9 7l-47-1q-8 0-8-9V24q0-8 8-9Z"/>
+                        <path class="plant-membrane" d="M41 28q13-5 26 1 7 6 7 15-1 9-10 12-14 5-26-3-7-4-6-12 1-9 9-13Z"/>
+                        <path class="plant-vacuole" d="M48 36q10-5 16 3 4 7-3 10-10 4-16-2-4-7 3-11Z"/>
+                        <path class="cell-light" d="M39 39q2-5 7-7"/>
+                        <path class="water-arrow" d="M16 41H2m5-4-5 4 5 4m80-4h16m-5-4 5 4-5 4"/>
+                      </svg>
+                      <figcaption>Membrane pulls from wall.</figcaption>
+                    </figure>
+                  </div>
+                </section>
+              </div>
+
+              <p class="water-key">Blue arrows show which way water moves overall. Double arrows show water moving both ways equally.</p>
+            </div>
+            <p class="folio" aria-hidden="true">8</p>
+          </article>
             <div class="fold-guide" aria-hidden="true"></div>
           </div>
           <figcaption><span>Page 7</span><span>Page 8</span></figcaption>
@@ -958,6 +1274,7 @@
       macromolecules: [2, 3],
       enzymes: [4, 5],
       cells: [6, 7],
+      transport: [8, 9],
     };
 
     function copyPage(slot) {
