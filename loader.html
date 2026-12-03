@@ -3,14 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loading</title>
-<script>
-const target = new URL("https://toluwerr.github.io/Free/cedar-7m4q.html");
-target.search = location.search;
-target.hash = location.hash;
-location.replace(target.href);
-</script>
-<noscript><meta http-equiv="refresh" content="0;url=https://toluwerr.github.io/Free/cedar-7m4q.html"></noscript>
+<title>Life Up Close</title>
 </head>
-<body><a href="https://toluwerr.github.io/Free/cedar-7m4q.html">Open Cedar</a></body>
+<body>
+<p id="status">Loading Cedar...</p>
+<script>
+(async () => {
+  const url = "https://toluwerr.github.io/Free/cedar-7m4q.html";
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const html = await response.text();
+    if (!/<html[\s>]/i.test(html)) throw new Error("Invalid HTML response");
+    const content = html.replace(/<head\b[^>]*>/i, match => match + '<base href="' + url + '">');
+    document.open();
+    document.write(content);
+    document.close();
+  } catch (error) {
+    document.getElementById("status").textContent = "Unable to load Cedar: " + error.message;
+  }
+})();
+</script>
+</body>
 </html>
