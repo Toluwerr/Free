@@ -1,0 +1,183 @@
+import { createElement } from "../core/index.js";
+import type { ElementHandle, RootHandle } from "../core/index.js";
+import { getFocusedElement } from "./focus.js";
+import { registerOverlay } from "./overlay-stack.js";
+
+export type OverlayPlacement = "bottom" | "top" | "left" | "right";
+export type OverlayDismissReason = "outside" | "escape";
+
+export interface OverlayOptions {
+  placement?: OverlayPlacement;
+  onDismiss?: (reason: OverlayDismissReason) => void;
+}
+
+export interface OverlayHandle {
+  readonly content: ElementHandle<HTMLDivElement>;
+  readonly isOpen: boolean;
+  readonly disposed: boolean;
+  open(): void;
+  close(): void;
+  reposition(): void;
+  dispose(): void;
+}
+
+const gap = 6;
+const edge = 8;
+
+export function createOverlay(
+  root: RootHandle,
+  anchor: HTMLElement,
+  options: OverlayOptions = {}
+): OverlayHandle {
+  if (root.disposed) throw new Error("Root has been disposed");
+
+  const document = root.container.ownerDocument;
+  const view = document.defaultView;
+
+  if (!view || anchor.ownerDocument !== document) {
+    throw new Error("Overlay and anchor must belong to the same active document");
+  }
+
+  const content = createElement("div", {
+    attributes: { popover: "manual" },
+    styles: {
+      position: "fixed",
+      inset: "auto",
+      margin: "0",
+      padding: "0",
+      border: "0",
+      "box-sizing": "border-box",
+      background: "transparent",
+      color: "inherit",
+      "font": "inherit",
+      overflow: "auto"
+    }
+  }, document);
+
+  const panel = content.element;
+
+  if (typeof panel.showPopover !== "function") {
+    content.dispose();
+    throw new Error("This browser does not support native popovers");
+  }
+
+  root.append(content);
+
+  let releaseOpen: (() => void) | null = null;
+  let frame = 0;
+  let previousFocus: Element | null = null;
+  const placement = options.placement ?? "bottom";
+
+  function reposition(): void {
+    if (!releaseOpen) return;
+    if (!anchor.isConnected || !panel.isConnected) {
+      close();
+      return;
+    }
+
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
+    panel.style.maxWidth = `${Math.max(0, viewportWidth - edge * 2)}px`;
+    panel.style.maxHeight = `${Math.max(0, viewportHeight - edge * 2)}px`;
+
+    const target = anchor.getBoundingClientRect();
+    const size = panel.getBoundingClientRect();
+    const opposite = { bottom: "top", top: "bottom", left: "right", right: "left" } as const;
+    const available = {
+      bottom: viewportHeight - target.bottom - gap - edge,
+      top: target.top - gap - edge,
+      left: target.left - gap - edge,
+      right: viewportWidth - target.right - gap - edge
+    };
+
+    const alternate = opposite[placement];
+    const required = placement === "top" || placement === "bottom" ? size.height : size.width;
+    const side = available[placement] < required && available[alternate] > available[placement]
+      ? alternate
+      : placement;
+
+    const x = side === "right" ? target.right + gap
+      : side === "left" ? target.left - size.width - gap
+      : target.left;
+    const y = side === "bottom" ? target.bottom + gap
+      : side === "top" ? target.top - size.height - gap
+      : target.top;
+
+    panel.style.left = `${Math.max(edge, Math.min(x, viewportWidth - size.width - edge))}px`;
+    panel.style.top = `${Math.max(edge, Math.min(y, viewportHeight - size.height - edge))}px`;
+  }
+
+  function schedule(): void {
+    if (!releaseOpen || frame) return;
+    frame = view!.requestAnimationFrame(() => {
+      frame = 0;
+      reposition();
+    });
+  }
+
+  function close(): void {
+    const release = releaseOpen;
+    if (!release) return;
+    releaseOpen = null;
+    release();
+    if (panel.matches(":popover-open")) panel.hidePopover();
+    previousFocus = null;
+  }
+
+  function dismiss(reason: OverlayDismissReason): void {
+    const focused = getFocusedElement(document);
+    const restore = reason === "escape" && focused && panel.contains(focused) ? previousFocus : null;
+    close();
+
+    if (restore?.isConnected && "focus" in restore && typeof restore.focus === "function") {
+      restore.focus({ preventScroll: true });
+    }
+
+    options.onDismiss?.(reason);
+  }
+
+  function open(): void {
+    if (content.disposed) throw new Error("Overlay has been disposed");
+    if (releaseOpen) return;
+    if (!anchor.isConnected || !panel.isConnected) throw new Error("Overlay and anchor must be connected");
+
+    previousFocus = getFocusedElement(document);
+    panel.showPopover();
+
+    const unregister = registerOverlay(document, {
+      contains: path => path.includes(panel) || path.includes(anchor),
+      dismiss
+    });
+
+    const scrollTargets = new Set<EventTarget>([document, anchor.getRootNode(), panel.getRootNode()]);
+    const observer = new ResizeObserver(schedule);
+    observer.observe(anchor);
+    observer.observe(panel);
+
+    for (const target of scrollTargets) target.addEventListener("scroll", schedule, true);
+    view!.addEventListener("resize", schedule);
+
+    releaseOpen = () => {
+      unregister();
+      observer.disconnect();
+      for (const target of scrollTargets) target.removeEventListener("scroll", schedule, true);
+      view!.removeEventListener("resize", schedule);
+      if (frame) view!.cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
+    reposition();
+  }
+
+  content.addCleanup(close);
+
+  return {
+    content,
+    get isOpen() { return releaseOpen !== null; },
+    get disposed() { return content.disposed; },
+    open,
+    close,
+    reposition,
+    dispose() { content.dispose(); }
+  };
+}

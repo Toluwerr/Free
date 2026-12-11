@@ -347,3 +347,38 @@ test("applies transition endpoints immediately when reduced motion is requested"
   });
   expect(result).toEqual([true, "1", true, "0", "1"]);
 });
+
+test("positions overlays within the viewport and dismisses only the topmost open overlay", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 240 });
+  await page.evaluate(() => {
+    const { createRoot, createElement, createOverlay } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const anchor = createElement("button", { text: "Anchor", styles: { position: "fixed", left: "280px", top: "205px", width: "60px", height: "25px" } });
+    root.append(anchor);
+    const dismissals: string[] = [];
+    const first = createOverlay(root, anchor.element, { onDismiss: reason => dismissals.push("first:" + reason) });
+    const second = createOverlay(root, anchor.element, { onDismiss: reason => dismissals.push("second:" + reason) });
+    for (const overlay of [first, second]) {
+      overlay.content.append(createElement("div", { styles: { width: "120px", height: "70px" } }));
+      overlay.open();
+    }
+    Object.assign(globalThis, { overlays: { root, first, second, dismissals, anchor } });
+  });
+
+  const positioned = await page.evaluate(() => {
+    const { first, anchor } = (globalThis as any).overlays;
+    const rect = first.content.element.getBoundingClientRect();
+    return rect.right <= 352 && rect.bottom < anchor.element.getBoundingClientRect().top && rect.left >= 8;
+  });
+  expect(positioned).toBe(true);
+  await page.keyboard.press("Escape");
+  await page.mouse.click(20, 20);
+  const result = await page.evaluate(() => {
+    const { root, first, second, dismissals } = (globalThis as any).overlays;
+    const closed = !first.isOpen && !second.isOpen;
+    first.open();
+    root.dispose();
+    return [closed, dismissals, first.disposed, second.disposed, !first.content.element.isConnected];
+  });
+  expect(result).toEqual([true, ["second:escape", "first:outside"], true, true, true]);
+});
