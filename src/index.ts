@@ -8,5 +8,5 @@ export { createTransition } from "./motion/index.js";
 export type { TransitionHandle, TransitionOptions } from "./motion/index.js";
 export { bindPointerDrag, getFocusedElement, captureFocus, bindKeyActions, createOverlay } from "./interaction/index.js";
 export type { PointerDragHandlers, KeyAction, OverlayHandle, OverlayOptions, OverlayPlacement, OverlayDismissReason } from "./interaction/index.js";
-export { createComponent, createSurface, createCard } from "./components/index.js";
-export type { ComponentHandle, ComponentRenderer, SurfaceProps, SurfaceVariant, SurfaceDensity, CardProps, CardHandle } from "./components/index.js";
+export { createComponent, createSurface, createCard, createSection } from "./components/index.js";
+export type { ComponentHandle, ComponentRenderer, SurfaceProps, SurfaceVariant, SurfaceDensity, CardProps, CardHandle, SectionProps, SectionOptions, SectionHeadingLevel } from "./components/index.js";

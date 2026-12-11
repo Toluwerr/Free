@@ -479,3 +479,30 @@ test("preserves card regions when properties change and disposes owned content",
   });
   expect(result).toEqual([true, true, "After", true, "rgb(234, 225, 211)", true, true, true, true, true]);
 });
+
+test("updates section semantics without replacing its heading or content", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createSection, createElement } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const section = createSection({ title: "Preferences", headingLevel: 3 });
+    const child = createElement("button", { text: "Action" });
+    section.append(child);
+    root.append(section);
+    child.element.focus();
+    const heading = section.element.querySelector("h3")!;
+    const before = [section.element.tagName, section.element.getAttribute("aria-label"), heading.textContent];
+    section.setProps({ title: "" });
+    const hidden = getComputedStyle(heading).display === "none" && !section.element.hasAttribute("aria-label");
+    section.setProps({ title: "Settings" });
+    const after = [
+      section.element.getAttribute("aria-label"),
+      section.element.querySelector("h3") === heading,
+      heading.textContent,
+      getComputedStyle(heading).display !== "none",
+      root.shadowRoot!.activeElement === child.element
+    ];
+    root.dispose();
+    return [...before, hidden, ...after, child.disposed];
+  });
+  expect(result).toEqual(["SECTION", "Preferences", "Preferences", true, "Settings", true, "Settings", true, true, true]);
+});
