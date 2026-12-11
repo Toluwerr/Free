@@ -44,3 +44,5 @@ export { createToggle } from "./controls/toggle.js";
 export type { ToggleProps, ToggleHandle } from "./controls/toggle.js";
 export { createCheckbox } from "./controls/checkbox.js";
 export type { CheckboxProps, CheckboxHandle } from "./controls/checkbox.js";
+export { createRadioGroup } from "./controls/radio-group.js";
+export type { RadioOption, RadioGroupProps, RadioGroupOptions, RadioGroupHandle } from "./controls/radio-group.js";

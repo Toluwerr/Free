@@ -1078,3 +1078,40 @@ test("preserves native checkbox activation, mixed state and form submission", as
   });
   expect(result).toEqual([true, false, "yes", true, true, false, [true], true]);
 });
+
+test("maintains independent radio groups with native keyboard selection and form values", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createElement, createRadioGroup } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const form = createElement("form");
+    const changes: string[] = [];
+    const group = createRadioGroup([
+      { value: "small", label: "Small" },
+      { value: "medium", label: "Medium" },
+      { value: "large", label: "Large", disabled: true }
+    ], { label: "Text size", name: "size", value: "small", required: true, onChange: value => changes.push(value) });
+    const other = createRadioGroup([{ value: "a", label: "A" }], { label: "Other", value: "a" });
+    form.append(group).append(other);
+    root.append(form);
+    Object.assign(globalThis, { radioTest: { root, form, group, other, changes } });
+  });
+  const small = page.getByRole("radio", { name: "Small", exact: true });
+  const medium = page.getByRole("radio", { name: "Medium", exact: true });
+  await small.focus();
+  await small.press("ArrowDown");
+  await expect(medium).toBeChecked();
+  await expect(small).not.toBeChecked();
+  await expect(page.getByRole("radio", { name: "Large", exact: true })).toBeDisabled();
+  await expect(page.getByRole("radio", { name: "A", exact: true })).toBeChecked();
+  const result = await page.evaluate(() => {
+    const { root, form, group, other, changes } = (globalThis as any).radioTest;
+    const selected = [group.props.value, new FormData(form.element).get("size"), other.props.value];
+    group.setProps({ value: null });
+    const invalid = !form.element.checkValidity();
+    group.setProps({ value: "small", disabled: true, orientation: "horizontal" });
+    const excluded = !new FormData(form.element).has("size");
+    root.dispose();
+    return [...selected, invalid, excluded, changes, group.disposed];
+  });
+  expect(result).toEqual(["medium", "medium", "a", true, true, ["medium"], true]);
+});

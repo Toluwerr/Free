@@ -57,6 +57,7 @@ A renderer is synchronous. If it throws, the previous property snapshot is retai
 - [Textarea](components/textarea.md)
 - [Toggle](components/toggle.md)
 - [Checkbox](components/checkbox.md)
+- [Radio Group](components/radio-group.md)
 
 ## Initial inventory
 
