@@ -506,3 +506,39 @@ test("updates section semantics without replacing its heading or content", async
   });
   expect(result).toEqual(["SECTION", "Preferences", "Preferences", true, "Settings", true, "Settings", true, true, true]);
 });
+
+test("scrolls panel content independently and preserves header actions during updates", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { createRoot, createPanel, createElement, setLayoutSize } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const panel = createPanel({ title: "Files" });
+    setLayoutSize(panel, { width: 240, height: 180 });
+    const action = createElement("button", { text: "New" });
+    panel.actions.append(action);
+    panel.content.append(createElement("div", { styles: { height: "600px" } }));
+    root.append(panel);
+    await Promise.resolve();
+
+    const header = panel.element.querySelector("header")!;
+    const top = header.getBoundingClientRect().top;
+    panel.content.element.scrollTop = 100;
+    action.element.focus({ preventScroll: true });
+    panel.setProps({ title: "Documents", variant: "inset" });
+    const state = [
+      panel.content.element.scrollTop === 100,
+      header.getBoundingClientRect().top === top,
+      panel.content.element.scrollHeight > panel.content.element.clientHeight,
+      panel.element.getAttribute("aria-label"),
+      root.shadowRoot!.activeElement === action.element
+    ];
+    panel.setProps({ title: "" });
+    const visibleWithActions = getComputedStyle(header).display !== "none";
+    action.detach();
+    await Promise.resolve();
+    const emptyHidden = getComputedStyle(header).display === "none";
+    panel.content.append(action);
+    root.dispose();
+    return [...state, visibleWithActions, emptyHidden, action.disposed, panel.content.disposed, panel.actions.disposed];
+  });
+  expect(result).toEqual([true, true, true, "Documents", true, true, true, true, true, true]);
+});
