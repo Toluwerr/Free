@@ -8,5 +8,5 @@ export { createTransition } from "./motion/index.js";
 export type { TransitionHandle, TransitionOptions } from "./motion/index.js";
 export { bindPointerDrag, getFocusedElement, captureFocus, bindKeyActions, createOverlay } from "./interaction/index.js";
 export type { PointerDragHandlers, KeyAction, OverlayHandle, OverlayOptions, OverlayPlacement, OverlayDismissReason } from "./interaction/index.js";
-export { createComponent, createSurface, createCard, createSection, createPanel, createToolbar, createSidebar, createSplitView } from "./components/index.js";
-export type { ComponentHandle, ComponentRenderer, SurfaceProps, SurfaceVariant, SurfaceDensity, CardProps, CardHandle, SectionProps, SectionOptions, SectionHeadingLevel, PanelProps, PanelHandle, ToolbarProps, ToolbarHandle, SidebarProps, SidebarHandle, SplitViewProps, SplitViewHandle } from "./components/index.js";
+export { createComponent, createSurface, createCard, createSection, createPanel, createToolbar, createSidebar, createSplitView, createAccordion } from "./components/index.js";
+export type { ComponentHandle, ComponentRenderer, SurfaceProps, SurfaceVariant, SurfaceDensity, CardProps, CardHandle, SectionProps, SectionOptions, SectionHeadingLevel, PanelProps, PanelHandle, ToolbarProps, ToolbarHandle, SidebarProps, SidebarHandle, SplitViewProps, SplitViewHandle, AccordionItem, AccordionProps, AccordionHandle } from "./components/index.js";

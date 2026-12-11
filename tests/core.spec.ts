@@ -644,3 +644,39 @@ test("resizes split panes through pointer and keyboard without rebuilding conten
   });
   expect(result).toEqual([320, 94, [70, 80], true, true]);
 });
+
+test("preserves accordion content and focus across single and multiple expansion", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createAccordion, createElement } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const changes: string[][] = [];
+    const accordion = createAccordion([
+      { id: "general", title: "General" },
+      { id: "advanced", title: "Advanced" }
+    ], { expanded: ["general"], onChange: ids => changes.push([...ids]) });
+    const input = createElement("input");
+    input.element.value = "Retained";
+    accordion.getContent("general").append(input);
+    root.append(accordion);
+    const buttons = accordion.element.querySelectorAll("button");
+    input.element.focus();
+    buttons[1]!.click();
+    const single = [
+      accordion.getContent("general").element.hidden,
+      !accordion.getContent("advanced").element.hidden,
+      root.shadowRoot!.activeElement === buttons[0],
+      input.element.value
+    ];
+    accordion.setProps({ multiple: true });
+    buttons[0]!.click();
+    const both = [buttons[0]!.getAttribute("aria-expanded"), buttons[1]!.getAttribute("aria-expanded")];
+    buttons[0]!.focus();
+    buttons[0]!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+    const moved = root.shadowRoot!.activeElement === buttons[1];
+    accordion.setProps({ multiple: false, expanded: [] });
+    const retained = input.element.isConnected && input.element.value === "Retained";
+    root.dispose();
+    return [...single, ...both, moved, retained, changes, input.disposed];
+  });
+  expect(result).toEqual([true, true, true, "Retained", "true", "true", true, true, [["advanced"], ["advanced", "general"]], true]);
+});
