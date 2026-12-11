@@ -1,0 +1,36 @@
+# Architecture
+
+## Source modules
+
+| Module | Responsibility | Allowed internal dependencies |
+| --- | --- | --- |
+| core | Element contracts, composition, property updates and lifecycle | utils |
+| theme | Tokens, inheritance and scoped overrides | core, utils |
+| layout | Containers, sizing, alignment and positioning | core, utils |
+| motion | Animation scheduling and transitions | core, utils |
+| interaction | Input events, focus and accessibility primitives | core, utils |
+| components | Composable public UI elements | core, theme, layout, motion, interaction, utils |
+| utils | Shared internal functions | None |
+
+## Module boundaries
+
+- Each public module owns its entry point and exports only its supported interface.
+- The root entry point aggregates public modules. Internal modules must not import from the root.
+- Cross-module imports use the target module's entry point. Private implementation files remain local to their owning module.
+- Dependencies follow the table. Circular imports are prohibited.
+- Shared utilities must not depend on public modules or maintain application state.
+- Importing a module must not mount elements, attach global listeners, inject styles or modify the host document.
+- Instances own their state and resources. No shared mutable application singleton is required.
+- Prefer native DOM and CSS primitives. Add abstractions only when they serve a defined requirement.
+
+## Public entry points
+
+The source root is `src/index.ts`. Public module entry points are `src/core/index.ts`, `src/theme/index.ts`, `src/layout/index.ts`, `src/motion/index.ts`, `src/interaction/index.ts` and `src/components/index.ts`.
+
+The build will expose the root and corresponding package subpaths. Internal utilities are not public exports. The standalone browser bundle will expose the root interface. Package export mappings and bundle generation belong to step 1.5.
+
+Entry points are intentionally empty until their owning implementations are introduced. Public symbols, runtime contracts and concrete component APIs are not defined by this stage. Replace provisional wildcard re-exports with explicit named exports as public symbols are introduced.
+
+## Verification
+
+The scaffold must pass strict TypeScript checking. Dependency rules are reviewed as modules gain implementation; automated enforcement is not yet configured.

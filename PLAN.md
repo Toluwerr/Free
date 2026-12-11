@@ -21,7 +21,7 @@ Use modular TypeScript source and native CSS. Use esbuild for distribution, Vite
 
 ### 1. Project foundation
 - [x] 1.1 Initialize the package, TypeScript configuration and development dependencies. Verify the local toolchain.
-- [ ] 1.2 Define module boundaries, public exports and internal dependency rules.
+- [x] 1.2 Define module boundaries, public exports and internal dependency rules.
 - [ ] 1.3 Implement the core element, composition, update and lifecycle contracts.
 - [ ] 1.4 Implement independent mounting and optional style isolation.
 - [ ] 1.5 Configure bundling, declaration generation and test execution.
@@ -66,4 +66,4 @@ Complete and validate each numbered step before advancing. Do not begin the next
 
 ## Current status
 
-Stage 1.1 is complete. Local typechecking passed, and GitHub Actions run 48707645324 verified dependency installation and toolchain execution. Stage 1.2 is next. No library implementation exists. The project name, exact token values, public API, motion specifications, supported browser baseline and final component inventory remain open.
+Stage 1.1 is complete. Local typechecking passed, and GitHub Actions run 48707645324 verified dependency installation and toolchain execution. Stage 1.2 is complete. Module entry points and dependency rules are defined in ARCHITECTURE.md; the scaffold passed strict local TypeScript checking. Stage 1.3 is next. No runtime implementation exists. The project name, exact token values, public API, motion specifications, supported browser baseline and final component inventory remain open.
