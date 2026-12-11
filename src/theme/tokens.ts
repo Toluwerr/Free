@@ -1,0 +1,69 @@
+export const defaultTokens = Object.freeze({
+  color: Object.freeze({
+    background: "#F5EFE4",
+    surface: "#FBF6ED",
+    surfaceInset: "#EAE1D3",
+    border: "#DED5C7",
+    borderStrong: "#8D7965",
+    text: "#362D24",
+    textSecondary: "#675848",
+    accent: "#A84F20",
+    accentText: "#97421D",
+    onAccent: "#FFF7EC",
+    danger: "#9D352C",
+    transparent: "transparent"
+  }),
+  typography: Object.freeze({
+    fontFamily: '"DM Sans", system-ui, sans-serif',
+    sizeXs: "12px",
+    sizeSm: "13px",
+    sizeMd: "14px",
+    sizeLg: "16px",
+    sizeXl: "20px",
+    size2xl: "26px",
+    weightRegular: "400",
+    weightMedium: "500",
+    weightSemibold: "600",
+    lineHeightTight: "1.25",
+    lineHeightNormal: "1.5",
+    lineHeightRelaxed: "1.65"
+  }),
+  space: Object.freeze({
+    none: "0px",
+    xs: "4px",
+    sm: "8px",
+    md: "12px",
+    lg: "16px",
+    xl: "24px",
+    "2xl": "32px",
+    "3xl": "48px"
+  }),
+  size: Object.freeze({
+    controlSm: "28px",
+    controlMd: "36px",
+    controlLg: "44px",
+    iconSm: "14px",
+    iconMd: "16px",
+    iconLg: "20px"
+  }),
+  radius: Object.freeze({
+    none: "0px",
+    sm: "5px",
+    md: "8px",
+    lg: "12px",
+    xl: "16px",
+    full: "9999px"
+  }),
+  elevation: Object.freeze({
+    none: "none",
+    low: "0 1px 2px rgb(54 45 36 / 0.07)",
+    medium: "0 4px 12px rgb(54 45 36 / 0.10)",
+    high: "0 12px 32px rgb(54 45 36 / 0.14)"
+  })
+});
+
+export type ThemeTokens = {
+  readonly [Group in keyof typeof defaultTokens]: {
+    readonly [Name in keyof (typeof defaultTokens)[Group]]: string;
+  };
+};
