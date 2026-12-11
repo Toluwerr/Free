@@ -1115,3 +1115,43 @@ test("maintains independent radio groups with native keyboard selection and form
   });
   expect(result).toEqual(["medium", "medium", "a", true, true, ["medium"], true]);
 });
+
+test("maintains native slider values, steps, callbacks and form participation", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createElement, createSlider } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const form = createElement("form");
+    const events: string[] = [];
+    const slider = createSlider({
+      label: "Volume", min: 0, max: 100, value: 40, step: 5, name: "volume",
+      onInput: value => events.push("input:" + value),
+      onChange: value => events.push("change:" + value)
+    });
+    form.append(slider);
+    root.append(form);
+    Object.assign(globalThis, { sliderTest: { root, form, slider, events } });
+  });
+  const slider = page.getByRole("slider", { name: "Volume" });
+  await slider.focus();
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("45");
+  const result = await page.evaluate(() => {
+    const { root, form, slider, events } = (globalThis as any).sliderTest;
+    const initial = [slider.props.value, new FormData(form.element).get("volume"), [...events]];
+    slider.setProps({ min: -20, max: 20, step: 2, value: 0 });
+    const position = slider.element.style.getPropertyValue("--ui-slider-position");
+    let rejected = false;
+    try { slider.setProps({ value: 3 }); } catch { rejected = true; }
+    const updated = [slider.element.valueAsNumber, position, rejected, [...events]];
+    slider.setProps({ disabled: true });
+    const excluded = !new FormData(form.element).has("volume");
+    root.dispose();
+    return [...initial, ...updated, excluded, slider.disposed];
+  });
+  expect(result[0]).toBe(45);
+  expect(result[1]).toBe("45");
+  expect(result[2]).toEqual(["input:45", "change:45"]);
+  expect(result[3]).toBe(0);
+  expect(result[4]).toContain("50%");
+  expect(result.slice(5)).toEqual([true, ["input:45", "change:45"], true, true]);
+});

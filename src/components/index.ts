@@ -46,3 +46,5 @@ export { createCheckbox } from "./controls/checkbox.js";
 export type { CheckboxProps, CheckboxHandle } from "./controls/checkbox.js";
 export { createRadioGroup } from "./controls/radio-group.js";
 export type { RadioOption, RadioGroupProps, RadioGroupOptions, RadioGroupHandle } from "./controls/radio-group.js";
+export { createSlider } from "./controls/slider.js";
+export type { SliderProps, SliderHandle } from "./controls/slider.js";
