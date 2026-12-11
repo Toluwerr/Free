@@ -1,0 +1,22 @@
+name: Toolchain
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - tsconfig.json
+      - src/**
+      - .github/workflows/toolchain.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run verify

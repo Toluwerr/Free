@@ -64,4 +64,4 @@ Complete and validate each numbered step before advancing. Do not begin the next
 
 ## Current status
 
-Stage 1.1 is in progress. The initial project configuration is present; dependency installation and toolchain verification are pending. No library implementation exists. The project name, exact token values, public API, motion specifications, supported browser baseline and final component inventory remain open.
+Stage 1.1 is in progress. The package and strict TypeScript configuration are present. Local typechecking passed with TypeScript 5.8.3 and Node 22.16.0. Dependency installation is blocked in the local environment by npm registry DNS resolution. The toolchain workflow verifies installation and executable availability; its result must be reviewed before closing this step. No library implementation exists. The project name, exact token values, public API, motion specifications, supported browser baseline and final component inventory remain open.
