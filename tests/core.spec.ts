@@ -965,7 +965,7 @@ test("preserves native input editing and synchronizes user changes without emitt
     input.setProps({ placeholder: "Name", invalid: true });
   });
   await expect(input).toHaveAttribute("aria-invalid", "true");
-  await input.press("X");
+  await input.press("x");
   await expect(input).toHaveValue("abxcd");
   await page.getByRole("spinbutton", { name: "Count" }).focus();
   const result = await page.evaluate(() => {
