@@ -980,3 +980,43 @@ test("preserves native input editing and synchronizes user changes without emitt
   });
   expect(result).toEqual(["abxcd", ["input:abxcd", "change:abxcd"], "Updated", true, "12", true, 1, true, true]);
 });
+
+test("shares field styles and preserves multiline textarea editing", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createInput, createTextarea } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const input = createInput({ label: "Name" });
+    const events: string[] = [];
+    const area = createTextarea({
+      label: "Description",
+      value: "firstsecond",
+      onInput: value => events.push("input:" + value),
+      onChange: value => events.push("change:" + value)
+    });
+    root.append(input).append(area);
+    Object.assign(globalThis, { textareaTest: { root, input, area, events } });
+  });
+  const area = page.getByRole("textbox", { name: "Description" });
+  await area.focus();
+  await page.evaluate(() => {
+    const { area } = (globalThis as any).textareaTest;
+    area.element.setSelectionRange(5, 5);
+    area.setProps({ rows: 6, resize: "none" });
+  });
+  await area.press("Enter");
+  await expect(area).toHaveValue("first\nsecond");
+  await page.getByRole("textbox", { name: "Name" }).focus();
+  const result = await page.evaluate(() => {
+    const { root, input, area, events } = (globalThis as any).textareaTest;
+    const userValue = area.props.value;
+    area.setProps({ value: "Updated\ntext", readOnly: true });
+    const state = [userValue, [...events], area.element.value, area.element.rows, getComputedStyle(area.element).resize, root.shadowRoot.querySelectorAll("style").length];
+    input.dispose();
+    const retained = root.shadowRoot.querySelectorAll("style").length;
+    area.dispose();
+    const released = root.shadowRoot.querySelectorAll("style").length;
+    root.dispose();
+    return [...state, retained, released];
+  });
+  expect(result).toEqual(["first\nsecond", ["input:first\nsecond", "change:first\nsecond"], "Updated\ntext", 6, "none", 1, 1, 0]);
+});

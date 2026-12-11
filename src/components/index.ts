@@ -38,3 +38,5 @@ export { createIconButton } from "./controls/icon-button.js";
 export type { IconButtonProps, IconButtonHandle } from "./controls/icon-button.js";
 export { createInput } from "./controls/input.js";
 export type { InputType, FieldSize, InputProps, InputOptions, InputHandle } from "./controls/input.js";
+export { createTextarea } from "./controls/textarea.js";
+export type { TextareaProps, TextareaOptions, TextareaHandle, TextareaResize } from "./controls/textarea.js";
