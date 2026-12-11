@@ -28,3 +28,5 @@ export { createList } from "./content/list.js";
 export type { ListProps, ListOptions, ListHandle } from "./content/list.js";
 export { createTable } from "./content/table.js";
 export type { TableColumn, TableCell, TableProps, TableRowHandle, TableHandle } from "./content/table.js";
+export { createTreeView } from "./content/tree-view.js";
+export type { TreeNode, TreeViewProps, TreeViewHandle } from "./content/tree-view.js";

@@ -828,3 +828,38 @@ test("manages table rows and cells without replacing retained content", async ({
   });
   expect(result).toEqual(["Items", "col", "end", "4px 8px", true, "Retained", "30", true, 1, true, true, true]);
 });
+
+test("navigates a tree and restores focus when a branch closes", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createTreeView } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const changes: string[] = [];
+    const tree = createTreeView([
+      { id: "src", label: "Source", icon: "folder", children: [{ id: "index", label: "index.ts", icon: "file-code" }] },
+      { id: "readme", label: "README" }
+    ], { onSelect: id => changes.push(id) });
+    root.append(tree);
+    Object.assign(globalThis, { treeTest: { root, tree, changes } });
+  });
+  const branch = page.getByRole("treeitem", { name: "Source", exact: true });
+  const child = page.getByRole("treeitem", { name: "index.ts", exact: true });
+  await branch.focus();
+  await branch.press("ArrowRight");
+  await expect(branch).toHaveAttribute("aria-expanded", "true");
+  await branch.press("ArrowRight");
+  await expect(child).toBeFocused();
+  await child.press("Space");
+  await expect(child).toHaveAttribute("aria-selected", "true");
+  await page.evaluate(() => (globalThis as any).treeTest.tree.setProps({ expanded: [] }));
+  await expect(branch).toBeFocused();
+  await expect(child).toBeHidden();
+  await branch.press("ArrowDown");
+  await expect(page.getByRole("treeitem", { name: "README" })).toBeFocused();
+  const result = await page.evaluate(() => {
+    const { root, tree, changes } = (globalThis as any).treeTest;
+    const state = [tree.props.selected, changes];
+    root.dispose();
+    return [...state, tree.disposed];
+  });
+  expect(result).toEqual(["index", ["index"], true]);
+});
