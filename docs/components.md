@@ -53,6 +53,7 @@ A renderer is synchronous. If it throws, the previous property snapshot is retai
 - [Divider](components/divider.md)
 - [Button](components/button.md)
 - [Icon Button](components/icon-button.md)
+- [Input](components/input.md)
 
 ## Initial inventory
 

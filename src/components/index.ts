@@ -36,3 +36,5 @@ export { createButton } from "./controls/button.js";
 export type { ButtonProps, ButtonHandle, ButtonVariant, ButtonSize, ButtonType } from "./controls/button.js";
 export { createIconButton } from "./controls/icon-button.js";
 export type { IconButtonProps, IconButtonHandle } from "./controls/icon-button.js";
+export { createInput } from "./controls/input.js";
+export type { InputType, FieldSize, InputProps, InputOptions, InputHandle } from "./controls/input.js";

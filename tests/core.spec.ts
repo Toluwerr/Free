@@ -941,3 +941,42 @@ test("shares button styling with accessible icon-only controls", async ({ page }
   });
   expect(result).toEqual([1, true, true, "Close", 44, 1, 1, 1, 0]);
 });
+
+test("preserves native input editing and synchronizes user changes without emitting programmatic events", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createInput } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const events: string[] = [];
+    const input = createInput({
+      label: "Project name",
+      value: "abcd",
+      onInput: value => events.push("input:" + value),
+      onChange: value => events.push("change:" + value)
+    });
+    const number = createInput({ label: "Count", type: "number", value: "12" });
+    root.append(input).append(number);
+    Object.assign(globalThis, { inputTest: { root, input, number, events } });
+  });
+  const input = page.getByRole("textbox", { name: "Project name" });
+  await input.focus();
+  await page.evaluate(() => {
+    const { input } = (globalThis as any).inputTest;
+    input.element.setSelectionRange(2, 2);
+    input.setProps({ placeholder: "Name", invalid: true });
+  });
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await input.press("X");
+  await expect(input).toHaveValue("abxcd");
+  await page.getByRole("spinbutton", { name: "Count" }).focus();
+  const result = await page.evaluate(() => {
+    const { root, input, number, events } = (globalThis as any).inputTest;
+    const userValue = input.props.value;
+    input.setProps({ value: "Updated", invalid: false, readOnly: true });
+    let rejected = false;
+    try { number.setProps({ value: "invalid" }); } catch { rejected = true; }
+    const state = [userValue, [...events], input.element.value, input.element.readOnly, number.element.value, rejected, root.shadowRoot.querySelectorAll("style").length];
+    root.dispose();
+    return [...state, input.disposed, number.disposed];
+  });
+  expect(result).toEqual(["abxcd", ["input:abxcd", "change:abxcd"], "Updated", true, "12", true, 1, true, true]);
+});
