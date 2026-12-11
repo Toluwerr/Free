@@ -16,3 +16,5 @@ export { createSplitView } from "./structures/split-view.js";
 export type { SplitViewProps, SplitViewHandle } from "./structures/split-view.js";
 export { createAccordion } from "./structures/accordion.js";
 export type { AccordionItem, AccordionProps, AccordionHandle } from "./structures/accordion.js";
+export { createScrollArea } from "./structures/scroll-area.js";
+export type { ScrollAreaProps, ScrollAreaHandle } from "./structures/scroll-area.js";

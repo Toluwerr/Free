@@ -680,3 +680,38 @@ test("preserves accordion content and focus across single and multiple expansion
   });
   expect(result).toEqual([true, true, true, "Retained", "true", "true", true, true, [["advanced"], ["advanced", "general"]], true]);
 });
+
+test("scrolls within a managed scroll area and preserves content across axis changes", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createScrollArea, createElement, setLayoutSize } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const area = createScrollArea({ label: "Documents" });
+    const child = createElement("div", { styles: { width: "600px", height: "600px" } });
+    setLayoutSize(area, { width: 200, height: 180 });
+    area.append(child);
+    root.append(area);
+    Object.assign(globalThis, { scrollAreaTest: { root, area, child } });
+  });
+  const area = page.getByRole("region", { name: "Documents" });
+  await area.focus();
+  await area.press("PageDown");
+  await expect.poll(() => area.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  const result = await page.evaluate(() => {
+    const { root, area, child } = (globalThis as any).scrollAreaTest;
+    const before = getComputedStyle(area.element).overflowX;
+    area.setProps({ horizontal: true });
+    area.element.scrollLeft = 100;
+    const state = [
+      before,
+      getComputedStyle(area.element).overflowX,
+      area.element.scrollLeft,
+      area.element.contains(child.element),
+      root.shadowRoot.activeElement === area.element
+    ];
+    area.setProps({ horizontal: false, vertical: false });
+    const disabled = !area.element.hasAttribute("tabindex") && !area.element.hasAttribute("role");
+    root.dispose();
+    return [...state, disabled, child.disposed];
+  });
+  expect(result).toEqual(["hidden", "auto", 100, true, true, true, true]);
+});
