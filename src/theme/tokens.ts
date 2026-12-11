@@ -13,6 +13,22 @@ export const defaultTokens = Object.freeze({
     danger: "#9D352C",
     transparent: "transparent"
   }),
+  state: Object.freeze({
+    hoverSurface: "#EEE4D5",
+    pressedSurface: "#E4D5C1",
+    hoverAccent: "#96441B",
+    pressedAccent: "#803916",
+    selectedSurface: "#F0DCC6",
+    selectedText: "#833D1A",
+    disabledSurface: "#EAE1D3",
+    disabledText: "#8D8073",
+    invalidSurface: "#F7E4DD",
+    invalidBorder: "#9D352C",
+    invalidText: "#9D352C",
+    focusRing: "#A84F20",
+    focusWidth: "2px",
+    focusOffset: "2px"
+  }),
   typography: Object.freeze({
     fontFamily: '"DM Sans", system-ui, sans-serif',
     sizeXs: "12px",
