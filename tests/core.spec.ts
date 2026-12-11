@@ -417,3 +417,35 @@ test("composes a typed component using the existing managed element lifecycle", 
   });
   expect(result).toEqual([true, "After", 2, "Before", true, true, 2, true, 2, true]);
 });
+
+test("updates a surface without rebuilding its content or changing adjacent surfaces", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createSurface, createElement, createStack } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const surface = createSurface();
+    const neighbor = createSurface();
+    const stack = createStack({ gap: 8 });
+    const child = createElement("button", { text: "Action" });
+    stack.append(child);
+    surface.append(stack);
+    root.append(surface).append(neighbor);
+    child.element.focus();
+    const original = surface.element;
+    surface.setProps({ variant: "inset", density: "compact" });
+    const style = getComputedStyle(surface.element);
+    const updated = [style.backgroundColor, style.padding, style.borderRadius, style.display];
+    surface.setProps({ variant: "transparent" });
+    const state = [
+      ...updated,
+      getComputedStyle(surface.element).backgroundColor,
+      getComputedStyle(neighbor.element).backgroundColor,
+      surface.element === original,
+      root.shadowRoot!.activeElement === child.element,
+      surface.props.density,
+      child.element.isConnected
+    ];
+    root.dispose();
+    return [...state, child.disposed, surface.disposed];
+  });
+  expect(result).toEqual(["rgb(234, 225, 211)", "8px", "8px", "block", "rgba(0, 0, 0, 0)", "rgb(251, 246, 237)", true, true, "compact", true, true, true]);
+});

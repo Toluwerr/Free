@@ -33,6 +33,10 @@ The component retains append, detach, on, addCleanup and dispose from the core. 
 
 A renderer is synchronous. If it throws, the previous property snapshot is retained, but DOM writes are not transactional. The caller owns recovery after a failed render. Reentrant property updates are rejected. Component properties are not a general reactive state or virtual DOM system.
 
+## Implemented components
+
+- [Surface](components/surface.md)
+
 ## Initial inventory
 
 | Group | Components |
