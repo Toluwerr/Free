@@ -1,4 +1,4 @@
-import { rm } from "node:fs/promises";
+import { rm, copyFile } from "node:fs/promises";
 import { build } from "esbuild";
 
 const modules = ["core", "theme", "layout", "motion", "interaction", "components"];
@@ -29,3 +29,5 @@ await build({
   globalName: "UI",
   minify: true
 });
+
+await copyFile("node_modules/lucide-static/LICENSE", "dist/LUCIDE-LICENSE.txt");

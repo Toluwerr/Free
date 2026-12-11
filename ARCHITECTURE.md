@@ -31,6 +31,10 @@ The build will expose the root and corresponding package subpaths. Internal util
 
 The core module exports the managed element and root factories and associated types. The theme module exports immutable fixed design tokens, their type contract and scoped theme application. No consumer theme overrides or theme switching are supported. The layout module exports managed flex and grid containers and sizing operations. The interaction module exports pointer capture, local keyboard actions, focus restoration and managed non-modal overlays. Open overlays share a document-scoped dismissal stack with listeners released when the stack empties. The motion module exports a reversible transition primitive backed by native browser animations. The components module exports the shared component contract. Components extend existing managed handles rather than creating a second ownership tree. Individual component factories are added incrementally. Replace provisional wildcard re-exports with explicit named exports as public symbols are introduced.
 
+## Bundled icon assets
+
+Lucide static SVG assets are pinned as a build-time development dependency. The generator includes every upstream SVG filename and validates canonical coverage, deduplicates geometry and emits local TypeScript data. No icon package is needed at runtime. Distribution retains the upstream license separately.
+
 ## API naming
 
 - `create` constructs an object or resource; `createRoot` creates and attaches an independent interface root.

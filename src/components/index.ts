@@ -20,3 +20,5 @@ export { createScrollArea } from "./structures/scroll-area.js";
 export type { ScrollAreaProps, ScrollAreaHandle } from "./structures/scroll-area.js";
 export { createText } from "./content/text.js";
 export type { TextProps, TextOptions, TextVariant, TextTone, TextTag } from "./content/text.js";
+export { createIcon, iconNames } from "./content/icon.js";
+export type { IconName, IconProps, IconSize, IconTone } from "./content/icon.js";

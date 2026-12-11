@@ -28,3 +28,13 @@ runInNewContext(await readFile("dist/browser.js", "utf8"), browser);
 assert.equal(typeof browser.UI.createElement, "function");
 assert.equal(typeof browser.UI.createRoot, "function");
 assert.equal("createMount" in browser.UI, false);
+
+const upstream = JSON.parse(await readFile("node_modules/lucide-static/icon-nodes.json", "utf8"));
+const { readdir } = await import("node:fs/promises");
+const expectedNames = (await readdir("node_modules/lucide-static/icons"))
+  .filter(file => file.endsWith(".svg")).map(file => file.slice(0, -4)).sort();
+assert.deepEqual([...root.iconNames], expectedNames);
+assert.deepEqual(Array.from(browser.UI.iconNames), expectedNames);
+assert.ok(Object.keys(upstream).every(name => root.iconNames.includes(name)));
+assert.equal(typeof browser.UI.createIcon, "function");
+await access("dist/LUCIDE-LICENSE.txt");

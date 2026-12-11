@@ -45,6 +45,7 @@ A renderer is synchronous. If it throws, the previous property snapshot is retai
 - [Accordion](components/accordion.md)
 - [Scroll Area](components/scroll-area.md)
 - [Text](components/text.md)
+- [Icon](components/icon.md)
 
 ## Initial inventory
 

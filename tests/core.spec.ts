@@ -715,3 +715,21 @@ test("scrolls within a managed scroll area and preserves content across axis cha
   });
   expect(result).toEqual(["hidden", "auto", 100, true, true, true, true]);
 });
+
+test("renders canonical and alias icons locally and updates their accessible presentation", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createIcon, iconNames } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const icon = createIcon({ name: "house" });
+    root.append(icon);
+    const svg = icon.element.querySelector("svg")!;
+    const before = [svg.namespaceURI, svg.children.length > 0, icon.element.getAttribute("aria-hidden"), iconNames.includes("home")];
+    icon.setProps({ name: "home", label: "Home", size: "large" });
+    const alias = [svg === icon.element.querySelector("svg"), svg.children.length > 0, icon.element.getAttribute("aria-label"), svg.getAttribute("width")];
+    icon.setProps({ name: "search" });
+    const changed = svg.children.length > 0;
+    root.dispose();
+    return [...before, ...alias, changed, icon.disposed];
+  });
+  expect(result).toEqual(["http://www.w3.org/2000/svg", true, "true", true, true, true, "Home", "20px", true, true]);
+});
