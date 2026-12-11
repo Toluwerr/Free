@@ -763,3 +763,35 @@ test("updates native image sources and callbacks without replacing the element",
   });
   expect(disposed).toEqual([true, 2]);
 });
+
+test("composes and removes list items without replacing retained content", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createList, createElement } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const list = createList({ ordered: true });
+    const first = list.addItem("First");
+    const input = createElement("input");
+    const second = list.addItem(input);
+    const third = list.addItem("Third");
+    root.append(list);
+    input.element.value = "Retained";
+    input.element.focus();
+    list.setProps({ markers: true, density: "compact" });
+    const updated = [
+      list.element.tagName,
+      list.element.getAttribute("role"),
+      getComputedStyle(list.element).listStyleType,
+      getComputedStyle(list.element).gap,
+      root.shadowRoot!.activeElement === input.element,
+      input.element.value
+    ];
+    first.dispose();
+    third.detach();
+    const count = list.element.children.length;
+    root.dispose();
+    const state = [...updated, count, first.disposed, second.disposed, input.disposed, third.disposed];
+    third.dispose();
+    return state;
+  });
+  expect(result).toEqual(["OL", "list", "decimal", "4px", true, "Retained", 1, true, true, true, false]);
+});

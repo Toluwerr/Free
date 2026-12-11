@@ -47,6 +47,7 @@ A renderer is synchronous. If it throws, the previous property snapshot is retai
 - [Text](components/text.md)
 - [Icon](components/icon.md)
 - [Image](components/image.md)
+- [List](components/list.md)
 
 ## Initial inventory
 
