@@ -12,3 +12,5 @@ export { createToolbar } from "./structures/toolbar.js";
 export type { ToolbarProps, ToolbarHandle } from "./structures/toolbar.js";
 export { createSidebar } from "./structures/sidebar.js";
 export type { SidebarProps, SidebarHandle } from "./structures/sidebar.js";
+export { createSplitView } from "./structures/split-view.js";
+export type { SplitViewProps, SplitViewHandle } from "./structures/split-view.js";

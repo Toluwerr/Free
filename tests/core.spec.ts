@@ -612,3 +612,35 @@ test("keeps sidebar navigation independently scrollable and preserves its region
   });
   expect(result).toEqual([true, true, "NAV", "Projects navigation", true, true, true, "page", "rgb(234, 225, 211)", true, true, true]);
 });
+
+test("resizes split panes through pointer and keyboard without rebuilding content", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createSplitView, createElement, setLayoutSize } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const values: number[] = [];
+    const split = createSplitView({ minimum: 20, maximum: 80, onChange: value => values.push(value) });
+    setLayoutSize(split, { width: 412, height: 200 });
+    const child = createElement("button", { text: "Content" });
+    split.first.append(child);
+    root.append(split);
+    Object.assign(globalThis, { splitTest: { root, split, child, values } });
+  });
+  const divider = page.getByRole("separator", { name: "Resize panes" });
+  const bounds = (await divider.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2 + 80, bounds.y + bounds.height / 2);
+  await page.mouse.up();
+  await expect(divider).toHaveAttribute("aria-valuenow", "70");
+  await divider.press("End");
+  await expect(divider).toHaveAttribute("aria-valuenow", "80");
+  const result = await page.evaluate(() => {
+    const { root, split, child, values } = (globalThis as any).splitTest;
+    const width = split.first.element.getBoundingClientRect().width;
+    split.setProps({ orientation: "vertical", position: 50 });
+    const state = [width, split.first.element.getBoundingClientRect().height, values, child.element.isConnected];
+    root.dispose();
+    return [...state, child.disposed];
+  });
+  expect(result).toEqual([320, 94, [70, 80], true, true]);
+});
