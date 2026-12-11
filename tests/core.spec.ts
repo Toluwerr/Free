@@ -253,3 +253,58 @@ test("updates layout sizing without discarding unrelated properties", async ({ p
   });
   expect(result).toEqual([240, 160, "", "40px", "0px", "8px"]);
 });
+
+test("tracks a captured pointer and cancels an active drag on disposal", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createElement, bindPointerDrag } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const area = createElement("div", { attributes: { id: "drag-area" }, styles: { width: "120px", height: "120px", "touch-action": "none" } });
+    document.body.append(area.element);
+    const events: string[] = [];
+    bindPointerDrag(area, {
+      start: () => { events.push("start"); },
+      move: () => { events.push("move"); },
+      end: () => { events.push("end"); },
+      cancel: () => { events.push("cancel"); }
+    });
+    Object.assign(globalThis, { dragEvents: events, disposeDrag: () => area.dispose() });
+  });
+
+  await page.mouse.move(30, 30);
+  await page.mouse.down();
+  await page.mouse.move(300, 200);
+  await page.mouse.up();
+  await page.mouse.move(30, 30);
+  await page.mouse.down();
+  await page.evaluate(() => (globalThis as unknown as { disposeDrag: () => void }).disposeDrag());
+  await page.mouse.up();
+  const result = await page.evaluate(() => (globalThis as unknown as { dragEvents: string[] }).dragEvents);
+  expect(result).toEqual(["start", "move", "end", "start", "cancel"]);
+});
+
+test("restores focus across shadow roots and keeps key actions local", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createElement, captureFocus, getFocusedElement, bindKeyActions } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const original = createElement("button", { text: "Original" });
+    const target = createElement("div", { attributes: { tabindex: 0 } });
+    const child = createElement("input");
+    root.append(original).append(target);
+    target.append(child);
+    original.element.focus();
+    const restore = captureFocus();
+    target.element.focus();
+    let calls = 0;
+    const unbind = bindKeyActions(target, [{ key: "ArrowDown", action: () => calls++ }]);
+    const fire = (element: HTMLElement, options: KeyboardEventInit = {}) =>
+      element.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true, composed: true, ...options }));
+    const handled = !fire(target.element);
+    fire(child.element);
+    fire(target.element, { ctrlKey: true });
+    unbind();
+    fire(target.element);
+    const restored = restore() && getFocusedElement() === original.element;
+    root.dispose();
+    return [handled, calls, restored, restore()];
+  });
+  expect(result).toEqual([true, 1, true, false]);
+});

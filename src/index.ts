@@ -5,5 +5,6 @@ export type { ThemeTokens } from "./theme/index.js";
 export { createStack, createGrid, setLayoutSize } from "./layout/index.js";
 export type { LayoutLength, LayoutAlignment, LayoutDistribution, LayoutSize, ContainerOptions, StackOptions, GridOptions } from "./layout/index.js";
 export * from "./motion/index.js";
-export * from "./interaction/index.js";
+export { bindPointerDrag, getFocusedElement, captureFocus, bindKeyActions } from "./interaction/index.js";
+export type { PointerDragHandlers, KeyAction } from "./interaction/index.js";
 export * from "./components/index.js";
