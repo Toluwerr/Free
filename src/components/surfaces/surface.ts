@@ -1,6 +1,7 @@
 import { createElement } from "../../core/index.js";
 import { defaultTokens } from "../../theme/index.js";
 import { createComponent } from "../contract.js";
+import type { ElementHandle } from "../../core/index.js";
 import type { ComponentHandle } from "../contract.js";
 
 export type SurfaceVariant = "standard" | "inset" | "raised" | "transparent";
@@ -39,23 +40,28 @@ export function createSurface(
       variant: options.variant ?? "standard",
       density: options.density ?? "regular"
     },
-    (element, props) => {
-      const appearance = appearances[props.variant];
-      const dimensions = geometry[props.density];
-
-      if (!appearance || !dimensions) throw new TypeError("Invalid surface properties");
-
-      element.update({
-        styles: {
-          "box-sizing": "border-box",
-          "min-width": "0px",
-          "min-height": "0px",
-          background: appearance.background,
-          "box-shadow": appearance.shadow,
-          "border-radius": dimensions.radius,
-          padding: dimensions.padding
-        }
-      });
-    }
+    applySurface
   );
 }
+
+export function applySurface(element: ElementHandle, props: Readonly<SurfaceProps>): void {
+  if (!Object.hasOwn(appearances, props.variant) || !Object.hasOwn(geometry, props.density)) {
+    throw new TypeError("Invalid surface properties");
+  }
+
+  const appearance = appearances[props.variant];
+  const dimensions = geometry[props.density];
+
+  element.update({
+    styles: {
+      "box-sizing": "border-box",
+      "min-width": "0px",
+      "min-height": "0px",
+      background: appearance.background,
+      "box-shadow": appearance.shadow,
+      "border-radius": dimensions.radius,
+      padding: dimensions.padding
+    }
+  });
+}
+

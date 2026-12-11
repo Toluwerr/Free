@@ -449,3 +449,33 @@ test("updates a surface without rebuilding its content or changing adjacent surf
   });
   expect(result).toEqual(["rgb(234, 225, 211)", "8px", "8px", "block", "rgba(0, 0, 0, 0)", "rgb(251, 246, 237)", true, true, "compact", true, true, true]);
 });
+
+test("preserves card regions when properties change and disposes owned content", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { createRoot, createCard, createElement } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const card = createCard({ title: "Before" });
+    root.append(card);
+    const initiallyHidden = card.footer.element.hidden;
+    const action = createElement("button", { text: "Open" });
+    card.footer.append(action);
+    await Promise.resolve();
+    action.element.focus();
+    card.setProps({ title: "After", variant: "inset" });
+    const state = [
+      initiallyHidden,
+      !card.footer.element.hidden,
+      card.element.querySelector("h3")?.textContent,
+      root.shadowRoot!.activeElement === action.element,
+      getComputedStyle(card.element).backgroundColor,
+      card.footer.element.contains(action.element)
+    ];
+    action.detach();
+    await Promise.resolve();
+    const hiddenAgain = card.footer.element.hidden;
+    card.content.append(action);
+    root.dispose();
+    return [...state, hiddenAgain, action.disposed, card.content.disposed, card.footer.disposed];
+  });
+  expect(result).toEqual([true, true, "After", true, "rgb(234, 225, 211)", true, true, true, true, true]);
+});
