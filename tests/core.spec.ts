@@ -733,3 +733,33 @@ test("renders canonical and alias icons locally and updates their accessible pre
   });
   expect(result).toEqual(["http://www.w3.org/2000/svg", true, "true", true, true, true, "Home", "20px", true, true]);
 });
+
+test("updates native image sources and callbacks without replacing the element", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createImage } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const events: string[] = [];
+    const src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8"><rect width="12" height="8"/></svg>');
+    const image = createImage({ src, alt: "Cover", loading: "eager", onLoad: () => events.push("loaded") });
+    root.append(image);
+    Object.assign(globalThis, { imageTest: { root, image, events, original: image.element } });
+  });
+  await expect.poll(() => page.evaluate(() => (globalThis as any).imageTest.events.length)).toBe(1);
+  const image = page.getByRole("img", { name: "Cover" });
+  await expect(image).toBeVisible();
+  const state = await page.evaluate(() => {
+    const { image, original, events } = (globalThis as any).imageTest;
+    image.setProps({ fit: "cover", alt: "Updated", onError: () => events.push("failed") });
+    return [image.element === original, image.element.naturalWidth, getComputedStyle(image.element).objectFit, events.length];
+  });
+  expect(state).toEqual([true, 12, "cover", 1]);
+  await page.evaluate(() => (globalThis as any).imageTest.image.setProps({ src: "data:image/png;base64,invalid" }));
+  await expect.poll(() => page.evaluate(() => (globalThis as any).imageTest.events)).toEqual(["loaded", "failed"]);
+  const disposed = await page.evaluate(() => {
+    const { root, image, events } = (globalThis as any).imageTest;
+    root.dispose();
+    image.element.dispatchEvent(new Event("error"));
+    return [image.disposed, events.length];
+  });
+  expect(disposed).toEqual([true, 2]);
+});

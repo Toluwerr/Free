@@ -22,3 +22,5 @@ export { createText } from "./content/text.js";
 export type { TextProps, TextOptions, TextVariant, TextTone, TextTag } from "./content/text.js";
 export { createIcon, iconNames } from "./content/icon.js";
 export type { IconName, IconProps, IconSize, IconTone } from "./content/icon.js";
+export { createImage } from "./content/image.js";
+export type { ImageProps, ImageFit, ImageLoading } from "./content/image.js";
