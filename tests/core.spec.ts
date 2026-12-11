@@ -542,3 +542,36 @@ test("scrolls panel content independently and preserves header actions during up
   });
   expect(result).toEqual([true, true, true, "Documents", true, true, true, true, true, true]);
 });
+
+test("navigates toolbar actions and restores tab order when actions leave", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { createRoot, createToolbar, createElement } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const toolbar = createToolbar({ label: "Editing" });
+    const first = createElement("button", { text: "First" });
+    const disabled = createElement("button", { text: "Disabled", attributes: { disabled: true } });
+    const last = createElement("button", { text: "Last" });
+    const input = createElement("input");
+    toolbar.leading.append(first).append(disabled).append(input);
+    toolbar.trailing.append(last);
+    root.append(toolbar);
+    await Promise.resolve();
+    const initial = [first.element.tabIndex, disabled.element.tabIndex, last.element.tabIndex, input.element.tabIndex];
+    first.element.focus();
+    const key = (element: HTMLElement, name: string) =>
+      element.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, composed: true, cancelable: true }));
+    key(first.element, "ArrowRight");
+    const moved = root.shadowRoot!.activeElement === last.element;
+    toolbar.setProps({ orientation: "vertical" });
+    key(last.element, "ArrowDown");
+    const wrapped = root.shadowRoot!.activeElement === first.element;
+    input.element.focus();
+    const retained = key(input.element, "ArrowDown");
+    last.detach();
+    await Promise.resolve();
+    const restored = last.element.getAttribute("tabindex") === null;
+    root.dispose();
+    return [...initial, moved, wrapped, retained, restored, first.disposed, last.disposed];
+  });
+  expect(result).toEqual([0, -1, -1, 0, true, true, true, true, true, false]);
+});

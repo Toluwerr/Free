@@ -8,3 +8,5 @@ export { createSection } from "./surfaces/section.js";
 export type { SectionProps, SectionOptions, SectionHeadingLevel } from "./surfaces/section.js";
 export { createPanel } from "./surfaces/panel.js";
 export type { PanelProps, PanelHandle } from "./surfaces/panel.js";
+export { createToolbar } from "./structures/toolbar.js";
+export type { ToolbarProps, ToolbarHandle } from "./structures/toolbar.js";

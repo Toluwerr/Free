@@ -39,6 +39,7 @@ A renderer is synchronous. If it throws, the previous property snapshot is retai
 - [Card](components/card.md)
 - [Section](components/section.md)
 - [Panel](components/panel.md)
+- [Toolbar](components/toolbar.md)
 
 ## Initial inventory
 
