@@ -30,3 +30,5 @@ export { createTable } from "./content/table.js";
 export type { TableColumn, TableCell, TableProps, TableRowHandle, TableHandle } from "./content/table.js";
 export { createTreeView } from "./content/tree-view.js";
 export type { TreeNode, TreeViewProps, TreeViewHandle } from "./content/tree-view.js";
+export { createDivider } from "./content/divider.js";
+export type { DividerProps } from "./content/divider.js";
