@@ -29,7 +29,7 @@ The source root is `src/index.ts`. Public module entry points are `src/core/inde
 
 The build will expose the root and corresponding package subpaths. Internal utilities are not public exports. The standalone browser bundle will expose the root interface. Package export mappings and bundle generation belong to step 1.5.
 
-Entry points are intentionally empty until their owning implementations are introduced. Public symbols, runtime contracts and concrete component APIs are not defined by this stage. Replace provisional wildcard re-exports with explicit named exports as public symbols are introduced.
+The core module exports the managed element factory and associated types. Remaining entry points are intentionally empty until their owning implementations are introduced. Replace provisional wildcard re-exports with explicit named exports as public symbols are introduced.
 
 ## Verification
 

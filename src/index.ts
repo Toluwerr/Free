@@ -1,4 +1,5 @@
-export * from "./core/index.js";
+export { createElement } from "./core/index.js";
+export type { AttributeValue, ElementHandle, ElementProperties } from "./core/index.js";
 export * from "./theme/index.js";
 export * from "./layout/index.js";
 export * from "./motion/index.js";

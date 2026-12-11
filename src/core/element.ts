@@ -1,0 +1,161 @@
+import type { ElementHandle, ElementProperties } from "./types.js";
+
+class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
+  readonly element: E;
+  #disposed = false;
+  #parent: ManagedElement<HTMLElement> | null = null;
+  #children = new Set<ManagedElement<HTMLElement>>();
+  #cleanups = new Set<() => void>();
+  #text: Text | null = null;
+
+  constructor(element: E) {
+    this.element = element;
+  }
+
+  get disposed(): boolean {
+    return this.#disposed;
+  }
+
+  #assertActive(): void {
+    if (this.#disposed) throw new Error("Element has been disposed");
+  }
+
+  update(properties: ElementProperties): this {
+    this.#assertActive();
+
+    if (properties.className !== undefined) {
+      this.element.className = properties.className;
+    }
+
+    for (const [name, value] of Object.entries(properties.attributes ?? {})) {
+      if (value === null || value === false) {
+        this.element.removeAttribute(name);
+      } else {
+        this.element.setAttribute(name, value === true ? "" : String(value));
+      }
+    }
+
+    for (const [name, value] of Object.entries(properties.styles ?? {})) {
+      if (value === null) {
+        this.element.style.removeProperty(name);
+      } else {
+        this.element.style.setProperty(name, value);
+      }
+    }
+
+    if (properties.text !== undefined) {
+      if (properties.text === null) {
+        this.#text?.remove();
+        this.#text = null;
+      } else {
+        if (!this.#text) {
+          this.#text = this.element.ownerDocument.createTextNode("");
+        }
+        this.#text.data = properties.text;
+        if (this.#text.parentNode !== this.element) {
+          this.element.prepend(this.#text);
+        }
+      }
+    }
+
+    return this;
+  }
+
+  append(child: ElementHandle): this {
+    this.#assertActive();
+    if (!(child instanceof ManagedElement)) {
+      throw new TypeError("Expected an element created by this library");
+    }
+    child.#assertActive();
+
+    for (let ancestor: ManagedElement<HTMLElement> | null = this; ancestor; ancestor = ancestor.#parent) {
+      if (ancestor === child) throw new Error("Element composition cannot contain cycles");
+    }
+
+    this.element.append(child.element);
+    if (child.#parent) child.#parent.#children.delete(child);
+    child.#parent = this;
+    this.#children.add(child);
+    return this;
+  }
+
+  detach(): this {
+    this.#assertActive();
+    this.element.remove();
+    if (this.#parent) this.#parent.#children.delete(this);
+    this.#parent = null;
+    return this;
+  }
+
+  on<K extends keyof HTMLElementEventMap>(
+    type: K,
+    listener: (event: HTMLElementEventMap[K]) => void,
+    options?: boolean | AddEventListenerOptions
+  ): () => void {
+    this.#assertActive();
+    const callback: EventListener = event => listener(event as HTMLElementEventMap[K]);
+    const capture = typeof options === "boolean" ? options : options?.capture ?? false;
+    this.element.addEventListener(type, callback, options);
+    return this.addCleanup(() => this.element.removeEventListener(type, callback, capture));
+  }
+
+  addCleanup(cleanup: () => void): () => void {
+    this.#assertActive();
+    const release = () => {
+      if (this.#cleanups.delete(release)) cleanup();
+    };
+    this.#cleanups.add(release);
+    return release;
+  }
+
+  dispose(): void {
+    if (this.#disposed) return;
+    this.#disposed = true;
+    if (this.#parent) this.#parent.#children.delete(this);
+    this.#parent = null;
+
+    const errors: unknown[] = [];
+    const attempt = (action: () => void) => {
+      try {
+        action();
+      } catch (error) {
+        errors.push(error);
+      }
+    };
+
+    for (const child of [...this.#children].reverse()) {
+      attempt(() => child.dispose());
+    }
+    this.#children.clear();
+
+    for (const release of [...this.#cleanups].reverse()) {
+      attempt(release);
+    }
+    this.#cleanups.clear();
+    attempt(() => this.element.remove());
+    this.#text = null;
+
+    if (errors.length) throw new AggregateError(errors, "Element disposal failed");
+  }
+}
+
+export function createElement<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  properties?: ElementProperties,
+  ownerDocument?: Document
+): ElementHandle<HTMLElementTagNameMap[K]>;
+
+export function createElement(
+  tag: string,
+  properties?: ElementProperties,
+  ownerDocument?: Document
+): ElementHandle;
+
+export function createElement(
+  tag: string,
+  properties: ElementProperties = {},
+  ownerDocument: Document = globalThis.document
+): ElementHandle {
+  if (!ownerDocument) throw new Error("A DOM document is required");
+  return new ManagedElement(ownerDocument.createElement(tag)).update(properties);
+}
