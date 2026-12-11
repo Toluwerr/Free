@@ -10,3 +10,5 @@ export { createPanel } from "./surfaces/panel.js";
 export type { PanelProps, PanelHandle } from "./surfaces/panel.js";
 export { createToolbar } from "./structures/toolbar.js";
 export type { ToolbarProps, ToolbarHandle } from "./structures/toolbar.js";
+export { createSidebar } from "./structures/sidebar.js";
+export type { SidebarProps, SidebarHandle } from "./structures/sidebar.js";

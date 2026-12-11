@@ -575,3 +575,40 @@ test("navigates toolbar actions and restores tab order when actions leave", asyn
   });
   expect(result).toEqual([0, -1, -1, 0, true, true, true, true, true, false]);
 });
+
+test("keeps sidebar navigation independently scrollable and preserves its regions", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { createRoot, createSidebar, createElement, setLayoutSize } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const sidebar = createSidebar({ label: "Workspace" });
+    setLayoutSize(sidebar, { width: 220, height: 200 });
+    const header = createElement("strong", { text: "Workspace" });
+    const link = createElement("a", { text: "Projects", attributes: { href: "#projects", "aria-current": "page" } });
+    const action = createElement("button", { text: "Settings" });
+    sidebar.header.append(header);
+    sidebar.navigation.append(link).append(createElement("div", { styles: { height: "500px", "flex-shrink": "0" } }));
+    root.append(sidebar);
+    await Promise.resolve();
+    const footerInitiallyHidden = getComputedStyle(sidebar.footer.element).display === "none";
+    sidebar.footer.append(action);
+    await Promise.resolve();
+    const footerTop = sidebar.footer.element.getBoundingClientRect().top;
+    sidebar.navigation.element.scrollTop = 100;
+    action.element.focus({ preventScroll: true });
+    sidebar.setProps({ label: "Projects navigation", variant: "inset" });
+    const state = [
+      footerInitiallyHidden,
+      getComputedStyle(sidebar.footer.element).display !== "none",
+      sidebar.navigation.element.tagName,
+      sidebar.navigation.element.getAttribute("aria-label"),
+      sidebar.navigation.element.scrollTop === 100,
+      sidebar.footer.element.getBoundingClientRect().top === footerTop,
+      root.shadowRoot!.activeElement === action.element,
+      link.element.getAttribute("aria-current"),
+      getComputedStyle(sidebar.element).backgroundColor
+    ];
+    root.dispose();
+    return [...state, header.disposed, link.disposed, action.disposed];
+  });
+  expect(result).toEqual([true, true, "NAV", "Projects navigation", true, true, true, "page", "rgb(234, 225, 211)", true, true, true]);
+});
