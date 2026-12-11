@@ -795,3 +795,36 @@ test("composes and removes list items without replacing retained content", async
   });
   expect(result).toEqual(["OL", "list", "decimal", "4px", true, "Retained", 1, true, true, true, false]);
 });
+
+test("manages table rows and cells without replacing retained content", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createTable, createElement } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const table = createTable([{ label: "Name" }, { label: "Amount", align: "end" }], { label: "Items" });
+    const input = createElement("input");
+    const first = table.addRow(["First", 12]);
+    const second = table.addRow([input, 24]);
+    root.append(table);
+    input.element.value = "Retained";
+    input.element.focus();
+    table.setProps({ density: "compact" });
+    second.cells[1]!.update({ text: "30" });
+    let rejected = false;
+    try { table.addRow(["Invalid"]); } catch { rejected = true; }
+    const state = [
+      table.element.getAttribute("aria-label"),
+      table.element.tHead!.rows[0]!.cells[0]!.scope,
+      getComputedStyle(second.cells[1]!.element).textAlign,
+      getComputedStyle(second.cells[1]!.element).padding,
+      root.shadowRoot!.activeElement === input.element,
+      input.element.value,
+      second.cells[1]!.element.textContent,
+      rejected
+    ];
+    first.dispose();
+    const count = table.element.tBodies[0]!.rows.length;
+    root.dispose();
+    return [...state, count, first.disposed, second.disposed, input.disposed];
+  });
+  expect(result).toEqual(["Items", "col", "end", "4px 8px", true, "Retained", "30", true, 1, true, true, true]);
+});

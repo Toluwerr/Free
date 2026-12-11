@@ -26,3 +26,5 @@ export { createImage } from "./content/image.js";
 export type { ImageProps, ImageFit, ImageLoading } from "./content/image.js";
 export { createList } from "./content/list.js";
 export type { ListProps, ListOptions, ListHandle } from "./content/list.js";
+export { createTable } from "./content/table.js";
+export type { TableColumn, TableCell, TableProps, TableRowHandle, TableHandle } from "./content/table.js";
