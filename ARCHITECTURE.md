@@ -29,7 +29,7 @@ The source root is `src/index.ts`. Public module entry points are `src/core/inde
 
 The build will expose the root and corresponding package subpaths. Internal utilities are not public exports. The standalone browser bundle will expose the root interface. Package export mappings and bundle generation are configured in package.json and scripts/build.mjs.
 
-The core module exports the managed element and root factories and associated types. The theme module exports immutable fixed design tokens, their type contract and scoped theme application. No consumer theme overrides or theme switching are supported. Remaining entry points are intentionally empty until their owning implementations are introduced. Replace provisional wildcard re-exports with explicit named exports as public symbols are introduced.
+The core module exports the managed element and root factories and associated types. The theme module exports immutable fixed design tokens, their type contract and scoped theme application. No consumer theme overrides or theme switching are supported. The layout module exports managed flex and grid containers and sizing operations. Remaining entry points are intentionally empty until their owning implementations are introduced. Replace provisional wildcard re-exports with explicit named exports as public symbols are introduced.
 
 ## API naming
 

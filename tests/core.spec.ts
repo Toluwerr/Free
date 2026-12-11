@@ -209,3 +209,47 @@ test("applies the fixed theme within a managed root without changing its surroun
   });
   expect(result).toEqual(["rgb(54, 45, 36)", "14px", true, "rgb(0, 0, 255)", "21px", true, true]);
 });
+
+test("lays out wrapped stacks and responsive grids using available space", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createStack, createGrid, createElement, setLayoutSize } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const stack = createStack({ direction: "horizontal", wrap: true, width: 150, gap: 10 });
+    const grid = createGrid({ minColumnWidth: 100, width: 330, gap: 10 });
+    root.append(stack).append(grid);
+
+    for (let i = 0; i < 3; i++) {
+      stack.append(createElement("div", { styles: { width: "65px", height: "20px", "flex-shrink": "0" } }));
+      grid.append(createElement("div", { styles: { height: "20px" } }));
+    }
+
+    const stackChildren = Array.from(stack.element.children);
+    const gridChildren = Array.from(grid.element.children);
+    const rows = (children: Element[]) => new Set(children.map(child => child.getBoundingClientRect().top)).size;
+    const initial = [rows(stackChildren), rows(gridChildren)];
+    setLayoutSize(grid, { width: 170 });
+    const narrow = rows(gridChildren);
+    setLayoutSize(grid, { width: 70 });
+    const fits = gridChildren.every(child => child.getBoundingClientRect().width === 70);
+    root.dispose();
+    return [...initial, narrow, fits, stack.disposed, grid.disposed];
+  });
+  expect(result).toEqual([2, 1, 3, true, true, true]);
+});
+
+test("updates layout sizing without discarding unrelated properties", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createStack, createElement, setLayoutSize } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const stack = createStack({ direction: "horizontal", width: 240, gap: 8 });
+    const child = createElement("div");
+    stack.append(child);
+    document.body.append(stack.element);
+    setLayoutSize(child, { grow: 1, basis: 0, minWidth: 0 });
+    const initial = child.element.getBoundingClientRect().width;
+    setLayoutSize(stack, { width: 160 });
+    const updated = child.element.getBoundingClientRect().width;
+    setLayoutSize(child, { grow: null, width: 40 });
+    return [initial, updated, child.element.style.flexGrow, child.element.style.width, child.element.style.minWidth, stack.element.style.gap];
+  });
+  expect(result).toEqual([240, 160, "", "40px", "0px", "8px"]);
+});
