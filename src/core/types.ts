@@ -21,3 +21,17 @@ export interface ElementHandle<E extends HTMLElement = HTMLElement> {
   addCleanup(cleanup: () => void): () => void;
   dispose(): void;
 }
+
+export interface MountOptions {
+  isolate?: boolean;
+}
+
+export interface MountHandle {
+  readonly host: HTMLDivElement;
+  readonly container: HTMLDivElement;
+  readonly shadowRoot: ShadowRoot | null;
+  readonly disposed: boolean;
+  append(child: ElementHandle): this;
+  addCleanup(cleanup: () => void): () => void;
+  dispose(): void;
+}

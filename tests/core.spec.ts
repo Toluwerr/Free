@@ -98,3 +98,92 @@ test("continues cleanup after a resource throws", async ({ page }) => {
   });
   expect(result).toEqual([true, true, true, true, false, true]);
 });
+
+test("mounts independently without replacing existing content", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createElement, createMount } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const existing = document.createElement("p");
+    document.body.append(existing);
+    const first = createMount(document.body);
+    const second = createMount(document.body, { isolate: true });
+    const a = createElement("button");
+    const b = createElement("button");
+    first.append(a);
+    second.append(b);
+    let cleanup = 0;
+    first.addCleanup(() => cleanup++);
+    first.dispose();
+    first.dispose();
+    const state = [existing.isConnected, first.disposed, a.disposed, !first.host.isConnected, b.element.isConnected, !b.disposed, cleanup];
+    second.dispose();
+    return [...state, b.disposed, !second.host.isConnected, existing.isConnected];
+  });
+  expect(result).toEqual([true, true, true, true, true, true, 1, true, true, true]);
+});
+
+test("isolates internal CSS selectors while preserving normal mounts", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createElement, createMount } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const outside = document.createElement("style");
+    outside.textContent = ".probe { background-color: rgb(255, 0, 0); }";
+    document.head.append(outside);
+    const plain = createMount(document.body);
+    const isolated = createMount(document.body, { isolate: true });
+    const a = createElement("div", { className: "probe" });
+    const b = createElement("div", { className: "probe" });
+    plain.append(a);
+    isolated.append(b);
+    const inside = document.createElement("style");
+    inside.textContent = ".probe { background-color: rgb(0, 0, 255); }";
+    isolated.shadowRoot!.prepend(inside);
+    return [
+      plain.shadowRoot === null,
+      isolated.shadowRoot === isolated.host.shadowRoot,
+      getComputedStyle(a.element).backgroundColor,
+      getComputedStyle(b.element).backgroundColor
+    ];
+  });
+  expect(result).toEqual([true, true, "rgb(255, 0, 0)", "rgb(0, 0, 255)"]);
+});
+
+test("supports existing shadow roots and transfers ownership between mounts", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createElement, createMount } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const externalHost = document.createElement("div");
+    const externalRoot = externalHost.attachShadow({ mode: "open" });
+    document.body.append(externalHost);
+    const first = createMount(externalRoot);
+    const second = createMount(document.body, { isolate: true });
+    const child = createElement("span");
+    first.append(child);
+    const initiallyInside = child.element.getRootNode() === externalRoot;
+    second.append(child);
+    first.dispose();
+    const transferred = child.element.getRootNode() === second.shadowRoot && !child.disposed;
+    second.dispose();
+    let rejected = false;
+    const another = createElement("span");
+    try { second.append(another); } catch { rejected = true; }
+    another.dispose();
+    return [initiallyInside, transferred, child.disposed, externalHost.isConnected, rejected];
+  });
+  expect(result).toEqual([true, true, true, true, true]);
+});
+
+test("uses the target document and removes the isolated host after cleanup errors", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createElement, createMount } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    const doc = frame.contentDocument!;
+    const mount = createMount(doc.body, { isolate: true });
+    const child = createElement("div", {}, doc);
+    mount.append(child);
+    const correctDocument = mount.host.ownerDocument === doc && mount.container.ownerDocument === doc && child.element.ownerDocument === doc;
+    child.addCleanup(() => { throw new Error("failure"); });
+    let reported = false;
+    try { mount.dispose(); } catch (error) { reported = error instanceof AggregateError; }
+    return [correctDocument, reported, mount.disposed, child.disposed, !mount.host.isConnected, frame.isConnected];
+  });
+  expect(result).toEqual([true, true, true, true, true, true]);
+});
