@@ -382,3 +382,38 @@ test("positions overlays within the viewport and dismisses only the topmost open
   });
   expect(result).toEqual([true, ["second:escape", "first:outside"], true, true, true]);
 });
+
+test("composes a typed component using the existing managed element lifecycle", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createStack, createElement, createComponent } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const stack = createStack();
+    const base = createElement("button");
+    const component = createComponent(base, { text: "Before", count: 2 }, (handle, props) => {
+      handle.update({ text: props.text });
+    });
+    const initial = component.props;
+    let clicks = 0;
+    component.on("click", () => { clicks += component.props.count; });
+    stack.append(component);
+    root.append(stack);
+    component.element.focus();
+    component.setProps({ text: "After" });
+    component.element.click();
+    const state = [
+      component === base,
+      component.element.textContent,
+      component.props.count,
+      initial.text,
+      Object.isFrozen(component.props),
+      root.shadowRoot!.activeElement === component.element,
+      clicks
+    ];
+    root.dispose();
+    component.element.click();
+    let rejected = false;
+    try { component.setProps({ text: "Disposed" }); } catch { rejected = true; }
+    return [...state, component.disposed, clicks, rejected];
+  });
+  expect(result).toEqual([true, "After", 2, "Before", true, true, 2, true, 2, true]);
+});

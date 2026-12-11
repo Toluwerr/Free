@@ -1,0 +1,48 @@
+# Component system
+
+Components are managed DOM elements with a typed property contract. They do not require an application, window, or particular parent component. A component can be appended to an existing root, layout container or another managed element.
+
+## Contract
+
+- Factories use create followed by the component name.
+- Component-specific properties are exposed through props and updated through setProps.
+- Initial properties receive component defaults. Updates are partial and preserve omitted properties.
+- Property snapshots are shallowly immutable. Treat nested values as immutable and replace them rather than mutating them.
+- Render updates modify existing DOM nodes where possible, preserving focus and child ownership.
+- User input invokes documented callbacks. Programmatic property updates do not simulate user input or emit change callbacks.
+- Event bindings, transitions and other owned resources are released through the existing managed lifecycle.
+- Native semantics and keyboard behavior are preferred. Components document their accessible names, states and keyboard interactions.
+- Fixed tokens determine appearance. Component properties describe supported semantic variants, content, layout and behavior, not arbitrary theme overrides.
+
+## Shared implementation
+
+`createComponent(handle, initial, render)` attaches a property contract to an existing managed element and returns the same handle. The renderer receives the next snapshot and the previous snapshot, which is undefined on initialization. It should update existing DOM and not register new listeners on every render.
+
+```ts
+const title = createComponent(
+  createElement("h2"),
+  { text: "Untitled" },
+  (handle, props) => handle.update({ text: props.text })
+);
+
+root.append(title);
+title.setProps({ text: "Settings" });
+```
+
+The component retains append, detach, on, addCleanup and dispose from the core. No wrapper element or separate ownership tree is created. Layout and interaction utilities accept the same handle. The low-level update method remains available for managed DOM operations; built-in component consumers should use the documented property contract.
+
+A renderer is synchronous. If it throws, the previous property snapshot is retained, but DOM writes are not transactional. The caller owns recovery after a failed render. Reentrant property updates are rejected. Component properties are not a general reactive state or virtual DOM system.
+
+## Initial inventory
+
+| Group | Components |
+| --- | --- |
+| Surfaces | Surface, Card, Section, Panel |
+| Structure | Toolbar, Sidebar, Split View, Accordion, Scroll Area |
+| Content | Text, Icon, Image, List, Table, Tree View, Divider |
+| Controls | Button, Icon Button, Input, Textarea, Toggle, Checkbox, Radio Group, Slider, Select, Combobox |
+| Navigation | Tabs, Segmented Control, Breadcrumb, Pagination |
+| Overlays | Popover, Context Menu, Dialog, Tooltip, Drawer |
+| Feedback | Progress Bar, Spinner, Notification, Skeleton |
+
+The initial inventory contains 39 components. Each group is implemented and reviewed independently, with documentation and substantive behavioral tests alongside the relevant implementation. Layout primitives already exist and are not counted again. The inventory may be refined where components would otherwise duplicate behavior.
