@@ -2,7 +2,7 @@
 
 ## Design tokens
 
-The theme module exports `defaultTokens` and `ThemeTokens`. The defaults are immutable CSS values grouped by purpose. Importing them has no effect on the document.
+The theme module exports `defaultTokens` and `ThemeTokens`. The fixed design tokens are immutable CSS values grouped by purpose. They are reference values, not a theme configuration interface. Importing them has no effect on the document.
 
 | Group | Responsibility |
 | --- | --- |
@@ -41,6 +41,23 @@ Focus remains visible when combined with selection or invalid states. Selection 
 
 The state tokens define appearance, not event handling. Components will consume them without a separate JavaScript hover tracker. Animation timing and interruption behavior belong to the motion module.
 
+## Theme application
+
+`applyTheme(root)` applies the library's fixed text color and typography to an existing managed root. Descendants inherit these values through the DOM. Apply it after creating a root; it does not affect the host document or other roots.
+
+```ts
+import { createRoot, applyTheme } from "ui-library";
+
+const root = createRoot(document.body, { isolate: true });
+applyTheme(root);
+```
+
+There are no theme options, token overrides, custom palettes or theme switching APIs. Components consume the fixed token values directly rather than exposing CSS custom properties as customization hooks. Layout and composition remain independent of theme application. Applying the theme does not force an opaque background or a specific layout. Native DOM and CSS can still be modified by their owner; this is an API restriction, not a browser security boundary. Native form controls will receive explicit typography rules when components are implemented.
+
+## Contrast
+
+Target WCAG AA: 4.5:1 for normal text, 3:1 for large text and necessary control boundaries or focus indicators against adjacent surfaces. Decorative separators and disabled controls are not required to satisfy these thresholds. Check transparent surfaces and combined states in context. Default accent foreground, selected text and invalid text pairs have been checked; component-level contrast remains subject to visual review.
+
 ## Scope
 
-CSS variable generation, theme inheritance, scoped overrides, runtime component behavior and font delivery are not implemented in this step. Token values may be refined during visual review.
+Component styling and font delivery are not implemented in this step. Design tokens may be revised by library maintainers during visual review, not by consumer theme overrides.

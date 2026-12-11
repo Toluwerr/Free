@@ -180,3 +180,32 @@ test("uses the target document and removes the isolated host after cleanup error
   });
   expect(result).toEqual([true, true, true, true, true, true]);
 });
+
+test("applies the fixed theme within a managed root without changing its surroundings", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createElement, applyTheme, defaultTokens } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    document.body.style.color = "rgb(0, 0, 255)";
+    document.body.style.fontSize = "21px";
+    const root = createRoot(document.body, { isolate: true });
+    const other = createRoot(document.body);
+    const child = createElement("div", { text: "Example" });
+    root.append(child);
+    applyTheme(root);
+    applyTheme(root);
+    const styled = getComputedStyle(child.element);
+    const result = [
+      styled.color,
+      styled.fontSize,
+      styled.fontFamily.includes("DM Sans"),
+      getComputedStyle(other.container).color,
+      getComputedStyle(document.body).fontSize,
+      Object.isFrozen(defaultTokens.color)
+    ];
+    root.dispose();
+    let rejected = false;
+    try { applyTheme(root); } catch { rejected = true; }
+    other.dispose();
+    return [...result, rejected];
+  });
+  expect(result).toEqual(["rgb(54, 45, 36)", "14px", true, "rgb(0, 0, 255)", "21px", true, true]);
+});
