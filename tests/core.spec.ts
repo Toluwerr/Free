@@ -901,3 +901,43 @@ test("uses native button interaction states and releases shared scoped styles", 
   });
   expect(result).toEqual([1, true, 0, 1, 1, 0]);
 });
+
+test("shares button styling with accessible icon-only controls", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createButton, createIconButton } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    let clicks = 0;
+    const regular = createButton({ label: "Save" });
+    const icon = createIconButton({ label: "Settings", icon: "settings", onClick: () => clicks++ });
+    root.append(regular).append(icon);
+    Object.assign(globalThis, { iconButtonTest: { root, icon, regular, clicks: () => clicks } });
+  });
+  const button = page.getByRole("button", { name: "Settings" });
+  await expect(button).toHaveCSS("width", "36px");
+  await expect(button).toHaveCSS("height", "36px");
+  await expect(button).toHaveText("");
+  await button.focus();
+  await button.press("Space");
+  const result = await page.evaluate(() => {
+    const { root, icon, regular, clicks } = (globalThis as any).iconButtonTest;
+    const original = icon.element;
+    icon.setProps({ label: "Close", icon: "x", size: "large" });
+    const state = [
+      root.shadowRoot.querySelectorAll("style").length,
+      icon.element === original,
+      root.shadowRoot.activeElement === original,
+      icon.element.getAttribute("aria-label"),
+      icon.element.getBoundingClientRect().width,
+      clicks()
+    ];
+    icon.setProps({ disabled: true });
+    icon.element.click();
+    regular.dispose();
+    const retained = root.shadowRoot.querySelectorAll("style").length;
+    icon.dispose();
+    const released = root.shadowRoot.querySelectorAll("style").length;
+    root.dispose();
+    return [...state, clicks(), retained, released];
+  });
+  expect(result).toEqual([1, true, true, "Close", 44, 1, 1, 1, 0]);
+});

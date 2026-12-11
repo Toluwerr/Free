@@ -34,3 +34,5 @@ export { createDivider } from "./content/divider.js";
 export type { DividerProps } from "./content/divider.js";
 export { createButton } from "./controls/button.js";
 export type { ButtonProps, ButtonHandle, ButtonVariant, ButtonSize, ButtonType } from "./controls/button.js";
+export { createIconButton } from "./controls/icon-button.js";
+export type { IconButtonProps, IconButtonHandle } from "./controls/icon-button.js";

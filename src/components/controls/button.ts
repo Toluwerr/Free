@@ -27,8 +27,24 @@ export function createButton(
   options: Pick<ButtonProps, "label"> & Partial<Omit<ButtonProps, "label">>,
   ownerDocument?: Document
 ): ButtonHandle {
+  return createButtonControl({
+    label: options.label,
+    variant: options.variant ?? "primary",
+    size: options.size ?? "medium",
+    icon: options.icon ?? null,
+    disabled: options.disabled ?? false,
+    type: options.type ?? "button",
+    onClick: options.onClick ?? null
+  }, false, ownerDocument);
+}
+
+export function createButtonControl<P extends ButtonProps>(
+  initial: P,
+  iconOnly: boolean,
+  ownerDocument?: Document
+): ComponentHandle<P, HTMLButtonElement> {
   const button = createElement("button", {
-    attributes: { "data-ui-button": true }
+    attributes: { "data-ui-button": true, "data-ui-icon-button": iconOnly }
   }, ownerDocument);
   const document = button.element.ownerDocument;
   const slot = createElement("span", {
@@ -41,23 +57,16 @@ export function createButton(
 
   let icon: ReturnType<typeof createIcon> | null = null;
 
-  const component = createComponent<ButtonProps, HTMLButtonElement>(
+  const component = createComponent<P, HTMLButtonElement>(
     button,
-    {
-      label: options.label,
-      variant: options.variant ?? "primary",
-      size: options.size ?? "medium",
-      icon: options.icon ?? null,
-      disabled: options.disabled ?? false,
-      type: options.type ?? "button",
-      onClick: options.onClick ?? null
-    },
+    initial,
     (handle, props) => {
       if (!props.label.trim() ||
         !["primary", "secondary", "ghost", "danger"].includes(props.variant) ||
         !["small", "medium", "large"].includes(props.size) ||
         !["button", "submit", "reset"].includes(props.type) ||
-        (props.icon !== null && !names.has(props.icon))) {
+        (props.icon !== null && !names.has(props.icon)) ||
+        (iconOnly && props.icon === null)) {
         throw new TypeError("Invalid button properties");
       }
 
@@ -65,9 +74,10 @@ export function createButton(
         type: props.type,
         disabled: props.disabled,
         "data-variant": props.variant,
-        "data-size": props.size
+        "data-size": props.size,
+        "aria-label": iconOnly ? props.label : null
       } });
-      label.update({ text: props.label });
+      label.update({ text: iconOnly ? "" : props.label, styles: { display: iconOnly ? "none" : null } });
 
       if (props.icon === null) {
         icon?.dispose();

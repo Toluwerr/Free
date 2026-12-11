@@ -38,6 +38,22 @@ button[data-ui-button][data-size="large"] {
   border-radius: ${radius.lg};
   font-size: ${typography.sizeLg};
 }
+button[data-ui-button][data-ui-icon-button] {
+  padding: 0;
+  flex-shrink: 0;
+}
+button[data-ui-button][data-ui-icon-button][data-size="small"] {
+  width: ${size.controlSm};
+  height: ${size.controlSm};
+}
+button[data-ui-button][data-ui-icon-button][data-size="medium"] {
+  width: ${size.controlMd};
+  height: ${size.controlMd};
+}
+button[data-ui-button][data-ui-icon-button][data-size="large"] {
+  width: ${size.controlLg};
+  height: ${size.controlLg};
+}
 button[data-ui-button][data-variant="primary"] {
   background: ${color.accent};
   color: ${color.onAccent};
