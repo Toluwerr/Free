@@ -1,17 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { build } from "esbuild";
+import { readFile } from "node:fs/promises";
 
 let bundle: string;
 
 test.beforeAll(async () => {
-  const result = await build({
-    entryPoints: ["src/core/index.ts"],
-    bundle: true,
-    format: "iife",
-    globalName: "Core",
-    write: false
-  });
-  bundle = result.outputFiles[0]!.text;
+  bundle = await readFile("dist/browser.js", "utf8");
 });
 
 test.beforeEach(async ({ page }) => {
@@ -21,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 
 test("creates detached elements and applies partial updates", async ({ page }) => {
   const result = await page.evaluate(() => {
-    const { createElement } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const { createElement } = (globalThis as unknown as { UI: typeof import("../src/core/index.js") }).UI;
     const parent = createElement("section", { text: "Before", attributes: { "data-active": "yes" }, styles: { color: "red" } });
     const child = createElement("button", { text: "Child" });
     const detached = !parent.element.isConnected;
@@ -35,7 +28,7 @@ test("creates detached elements and applies partial updates", async ({ page }) =
 
 test("transfers ownership, rejects cycles and permits detachment", async ({ page }) => {
   const result = await page.evaluate(() => {
-    const { createElement } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const { createElement } = (globalThis as unknown as { UI: typeof import("../src/core/index.js") }).UI;
     const first = createElement("div");
     const second = createElement("div");
     const child = createElement("span");
@@ -56,7 +49,7 @@ test("transfers ownership, rejects cycles and permits detachment", async ({ page
 
 test("removes listeners and releases owned resources exactly once", async ({ page }) => {
   const result = await page.evaluate(() => {
-    const { createElement } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const { createElement } = (globalThis as unknown as { UI: typeof import("../src/core/index.js") }).UI;
     const parent = createElement("div");
     const button = createElement("button");
     let clicks = 0;
@@ -82,7 +75,7 @@ test("removes listeners and releases owned resources exactly once", async ({ pag
 
 test("continues cleanup after a resource throws", async ({ page }) => {
   const result = await page.evaluate(() => {
-    const { createElement } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const { createElement } = (globalThis as unknown as { UI: typeof import("../src/core/index.js") }).UI;
     const root = createElement("div");
     const child = createElement("div");
     root.append(child);
@@ -101,11 +94,11 @@ test("continues cleanup after a resource throws", async ({ page }) => {
 
 test("mounts independently without replacing existing content", async ({ page }) => {
   const result = await page.evaluate(() => {
-    const { createElement, createMount } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const { createElement, createRoot } = (globalThis as unknown as { UI: typeof import("../src/core/index.js") }).UI;
     const existing = document.createElement("p");
     document.body.append(existing);
-    const first = createMount(document.body);
-    const second = createMount(document.body, { isolate: true });
+    const first = createRoot(document.body);
+    const second = createRoot(document.body, { isolate: true });
     const a = createElement("button");
     const b = createElement("button");
     first.append(a);
@@ -123,12 +116,12 @@ test("mounts independently without replacing existing content", async ({ page })
 
 test("isolates internal CSS selectors while preserving normal mounts", async ({ page }) => {
   const result = await page.evaluate(() => {
-    const { createElement, createMount } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const { createElement, createRoot } = (globalThis as unknown as { UI: typeof import("../src/core/index.js") }).UI;
     const outside = document.createElement("style");
     outside.textContent = ".probe { background-color: rgb(255, 0, 0); }";
     document.head.append(outside);
-    const plain = createMount(document.body);
-    const isolated = createMount(document.body, { isolate: true });
+    const plain = createRoot(document.body);
+    const isolated = createRoot(document.body, { isolate: true });
     const a = createElement("div", { className: "probe" });
     const b = createElement("div", { className: "probe" });
     plain.append(a);
@@ -148,12 +141,12 @@ test("isolates internal CSS selectors while preserving normal mounts", async ({ 
 
 test("supports existing shadow roots and transfers ownership between mounts", async ({ page }) => {
   const result = await page.evaluate(() => {
-    const { createElement, createMount } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const { createElement, createRoot } = (globalThis as unknown as { UI: typeof import("../src/core/index.js") }).UI;
     const externalHost = document.createElement("div");
     const externalRoot = externalHost.attachShadow({ mode: "open" });
     document.body.append(externalHost);
-    const first = createMount(externalRoot);
-    const second = createMount(document.body, { isolate: true });
+    const first = createRoot(externalRoot);
+    const second = createRoot(document.body, { isolate: true });
     const child = createElement("span");
     first.append(child);
     const initiallyInside = child.element.getRootNode() === externalRoot;
@@ -172,11 +165,11 @@ test("supports existing shadow roots and transfers ownership between mounts", as
 
 test("uses the target document and removes the isolated host after cleanup errors", async ({ page }) => {
   const result = await page.evaluate(() => {
-    const { createElement, createMount } = (globalThis as unknown as { Core: typeof import("../src/core/index.js") }).Core;
+    const { createElement, createRoot } = (globalThis as unknown as { UI: typeof import("../src/core/index.js") }).UI;
     const frame = document.createElement("iframe");
     document.body.append(frame);
     const doc = frame.contentDocument!;
-    const mount = createMount(doc.body, { isolate: true });
+    const mount = createRoot(doc.body, { isolate: true });
     const child = createElement("div", {}, doc);
     mount.append(child);
     const correctDocument = mount.host.ownerDocument === doc && mount.container.ownerDocument === doc && child.element.ownerDocument === doc;

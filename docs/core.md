@@ -3,7 +3,7 @@
 `createElement(tag, properties?, ownerDocument?)` creates a detached HTML element and returns its managed handle. The optional document supports independent DOM contexts. Importing the module has no DOM side effects.
 
 ```ts
-import { createElement } from "./src/index.js";
+import { createElement } from "ui-library";
 
 const container = createElement("section");
 const button = createElement("button", { text: "Save", attributes: { type: "button" } });
@@ -26,24 +26,24 @@ container.dispose();
 - `addCleanup` registers a resource cleanup and returns an idempotent release function.
 - `dispose` disposes owned children and releases resources in reverse registration order, removes the element and reports cleanup failures together. Repeated calls are harmless. Other operations on a disposed handle are rejected.
 
-## Mounting
+## Roots
 
-`createMount(target, { isolate?: boolean })` creates an independent mount within an existing element or shadow root. Use `append` to transfer managed elements into the mount.
+`createRoot(target, { isolate?: boolean })` creates an independent interface root within an existing element or shadow root. Use `append` to transfer managed elements into the root.
 
 ```ts
-import { createElement, createMount } from "./src/index.js";
+import { createElement, createRoot } from "ui-library";
 
-const mount = createMount(document.body, { isolate: true });
-mount.append(createElement("button", { text: "Save" }));
-mount.dispose();
+const root = createRoot(document.body, { isolate: true });
+root.append(createElement("button", { text: "Save" }));
+root.dispose();
 ```
 
 - Light DOM is the default. Set `isolate: true` to create an open shadow root and isolate internal selectors from the document.
-- The mount exposes its native `host`, `container` and optional `shadowRoot`.
+- The root exposes its native `host`, `container` and optional `shadowRoot`.
 - Creation appends only the new host. Existing target content is preserved.
-- Disposing a mount releases owned elements and registered resources, then removes its host. Repeated disposal is harmless.
-- Styles applied to the host, inherited properties and CSS custom properties can still influence an isolated mount. Shadow DOM is not a security boundary.
+- Disposing a root releases owned elements and registered resources, then removes its host. Repeated disposal is harmless.
+- Styles applied to the host, inherited properties and CSS custom properties can still influence an isolated root. Shadow DOM is not a security boundary.
 - Native DOM insertions are not managed ownership operations. Use managed append and cleanup for resources that require disposal.
-- The library does not automatically remove or dispose a mount if external code detaches its host.
+- The library does not automatically remove or dispose a root if external code detaches its host.
 
 Reactive state, theme CSS and component contracts remain outside this step.

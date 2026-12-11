@@ -27,9 +27,18 @@
 
 The source root is `src/index.ts`. Public module entry points are `src/core/index.ts`, `src/theme/index.ts`, `src/layout/index.ts`, `src/motion/index.ts`, `src/interaction/index.ts` and `src/components/index.ts`.
 
-The build will expose the root and corresponding package subpaths. Internal utilities are not public exports. The standalone browser bundle will expose the root interface. Package export mappings and bundle generation belong to step 1.5.
+The build will expose the root and corresponding package subpaths. Internal utilities are not public exports. The standalone browser bundle will expose the root interface. Package export mappings and bundle generation are configured in package.json and scripts/build.mjs.
 
-The core module exports the managed element and mount factories and associated types. Remaining entry points are intentionally empty until their owning implementations are introduced. Replace provisional wildcard re-exports with explicit named exports as public symbols are introduced.
+The core module exports the managed element and root factories and associated types. Remaining entry points are intentionally empty until their owning implementations are introduced. Replace provisional wildcard re-exports with explicit named exports as public symbols are introduced.
+
+## API naming
+
+- `create` constructs an object or resource; `createRoot` creates and attaches an independent interface root.
+- `append` adds a child and transfers managed ownership.
+- `update` changes existing properties.
+- `detach` removes an element without disposing it.
+- `dispose` permanently releases managed resources.
+- Use descriptive verbs and consistent type names. Avoid aliases for pre-release names unless compatibility requires them.
 
 ## Verification
 

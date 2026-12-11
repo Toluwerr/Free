@@ -1,12 +1,12 @@
 import { createElement } from "./element.js";
-import type { ElementHandle, MountHandle, MountOptions } from "./types.js";
+import type { ElementHandle, RootHandle, RootOptions } from "./types.js";
 
-class ManagedMount implements MountHandle {
+class ManagedRoot implements RootHandle {
   readonly host: HTMLDivElement;
   readonly shadowRoot: ShadowRoot | null;
   #root: ElementHandle<HTMLDivElement>;
 
-  constructor(target: Element | ShadowRoot, options: MountOptions) {
+  constructor(target: Element | ShadowRoot, options: RootOptions) {
     const ownerDocument = target.ownerDocument;
     this.#root = createElement("div", {}, ownerDocument);
     this.host = options.isolate
@@ -46,9 +46,9 @@ class ManagedMount implements MountHandle {
   }
 }
 
-export function createMount(
+export function createRoot(
   target: Element | ShadowRoot,
-  options: MountOptions = {}
-): MountHandle {
-  return new ManagedMount(target, options);
+  options: RootOptions = {}
+): RootHandle {
+  return new ManagedRoot(target, options);
 }

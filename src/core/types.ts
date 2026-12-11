@@ -22,11 +22,11 @@ export interface ElementHandle<E extends HTMLElement = HTMLElement> {
   dispose(): void;
 }
 
-export interface MountOptions {
+export interface RootOptions {
   isolate?: boolean;
 }
 
-export interface MountHandle {
+export interface RootHandle {
   readonly host: HTMLDivElement;
   readonly container: HTMLDivElement;
   readonly shadowRoot: ShadowRoot | null;

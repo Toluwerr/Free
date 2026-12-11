@@ -1,3 +1,3 @@
 export { createElement } from "./element.js";
-export { createMount } from "./mount.js";
-export type { AttributeValue, ElementHandle, ElementProperties, MountHandle, MountOptions } from "./types.js";
+export { createRoot } from "./root.js";
+export type { AttributeValue, ElementHandle, ElementProperties, RootHandle, RootOptions } from "./types.js";

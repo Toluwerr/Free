@@ -23,7 +23,7 @@ Use modular TypeScript source and native CSS. Use esbuild for distribution, Vite
 - [x] 1.1 Initialize the package, TypeScript configuration and development dependencies. Verify the local toolchain.
 - [x] 1.2 Define module boundaries, public exports and internal dependency rules.
 - [x] 1.3 Implement the core element, composition, update and lifecycle contracts.
-- [ ] 1.4 Implement independent mounting and optional style isolation.
+- [x] 1.4 Implement independent mounting and optional style isolation.
 - [ ] 1.5 Configure bundling, declaration generation and test execution.
 - [ ] 1.6 Verify the core in HTML, browser console and userscript environments.
 
@@ -62,8 +62,8 @@ Use modular TypeScript source and native CSS. Use esbuild for distribution, Vite
 
 Do not include code comments in project source, styles, scripts, tests or configuration. Use descriptive names and clear structure. Keep explanations in separate documentation.
 
-Complete and validate each numbered step before advancing. Do not begin the next step until the current step has been reviewed. Maintain this plan as the project reference. Update checked items only after verification, record changes to accepted requirements, and document unresolved decisions before implementation. Do not introduce features or architectural complexity without a defined purpose.
+Complete and validate each numbered step before advancing. Do not begin the next step until the current step has been reviewed. Maintain this plan as the project reference. Update checked items only after verification, record changes to accepted requirements, and document unresolved decisions before implementation. Do not introduce features or architectural complexity without a defined purpose. Add tests for substantive behavior and regression risks; avoid redundant or trivial test cases.
 
 ## Current status
 
-Stage 1.1 is complete. Local typechecking passed, and GitHub Actions run 48707645324 verified dependency installation and toolchain execution. Stage 1.2 is complete. Module entry points and dependency rules are defined in ARCHITECTURE.md; the scaffold passed strict local TypeScript checking. Stage 1.3 is complete. GitHub Actions run 48708385673 passed strict TypeScript verification and all four core browser tests. Stage 1.4 is in progress. Independent light DOM mounts and optional open Shadow DOM mounts are implemented. Browser verification must pass before closing this step. The project name, exact token values, public API, motion specifications, supported browser baseline and final component inventory remain open.
+Stage 1.1 is complete. Local typechecking passed, and GitHub Actions run 48707645324 verified dependency installation and toolchain execution. Stage 1.2 is complete. Module entry points and dependency rules are defined in ARCHITECTURE.md; the scaffold passed strict local TypeScript checking. Stage 1.3 is complete. GitHub Actions run 48708385673 passed strict TypeScript verification and all four core browser tests. Stage 1.4 is complete. GitHub Actions run 48708772524 passed all eight browser tests and strict TypeScript verification. The public mounting factory has been renamed to createRoot. Stage 1.5 is in progress. ES module and standalone browser builds, declarations, package exports and test commands are configured; build and regression verification are pending. The project name, exact token values, public API, motion specifications, supported browser baseline and final component inventory remain open.
