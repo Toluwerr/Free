@@ -40,3 +40,5 @@ export { createInput } from "./controls/input.js";
 export type { InputType, FieldSize, InputProps, InputOptions, InputHandle } from "./controls/input.js";
 export { createTextarea } from "./controls/textarea.js";
 export type { TextareaProps, TextareaOptions, TextareaHandle, TextareaResize } from "./controls/textarea.js";
+export { createToggle } from "./controls/toggle.js";
+export type { ToggleProps, ToggleHandle } from "./controls/toggle.js";

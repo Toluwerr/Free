@@ -1020,3 +1020,30 @@ test("shares field styles and preserves multiline textarea editing", async ({ pa
   });
   expect(result).toEqual(["first\nsecond", ["input:first\nsecond", "change:first\nsecond"], "Updated\ntext", 6, "none", 1, 1, 0]);
 });
+
+test("toggles switch state through native activation and suppresses disabled changes", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createToggle } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const changes: boolean[] = [];
+    const toggle = createToggle({ label: "Notifications", onChange: checked => changes.push(checked) });
+    root.append(toggle);
+    Object.assign(globalThis, { toggleTest: { root, toggle, changes } });
+  });
+  const toggle = page.getByRole("switch", { name: "Notifications" });
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await toggle.focus();
+  await toggle.press("Space");
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await toggle.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  const result = await page.evaluate(() => {
+    const { root, toggle, changes } = (globalThis as any).toggleTest;
+    toggle.setProps({ checked: true, disabled: true });
+    toggle.element.click();
+    const state = [toggle.props.checked, toggle.element.disabled, toggle.element.getAttribute("aria-checked"), [...changes]];
+    root.dispose();
+    return [...state, toggle.disposed, root.shadowRoot.querySelectorAll("style").length];
+  });
+  expect(result).toEqual([true, true, "true", [true, false], true, 0]);
+});
