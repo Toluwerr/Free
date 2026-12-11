@@ -39,7 +39,7 @@ Prefer native `:hover`, `:active` and `:focus-visible` selectors. Apply hover fe
 
 Focus remains visible when combined with selection or invalid states. Selection and invalid states persist after pointer release. Disabled controls suppress activation and transient feedback. Invalid and selected states must not rely on color alone. Components may combine states according to their semantics; a universal state machine is not required.
 
-The state tokens define appearance, not event handling. Components will consume them without a separate JavaScript hover tracker. Animation timing and interruption behavior belong to the motion module.
+The state tokens define appearance, not event handling. Components consume them through scoped CSS selectors without a separate JavaScript hover tracker. Managed composition transfers the stylesheet with the component and releases unused styles on disposal. Animation timing and interruption behavior belong to the motion module.
 
 ## Theme application
 

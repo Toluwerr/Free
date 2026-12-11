@@ -863,3 +863,41 @@ test("navigates a tree and restores focus when a branch closes", async ({ page }
   });
   expect(result).toEqual(["index", ["index"], true]);
 });
+
+test("uses native button interaction states and releases shared scoped styles", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createButton, createStack } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const other = createRoot(document.body, { isolate: true });
+    const group = createStack();
+    let clicks = 0;
+    const first = createButton({ label: "Save", icon: "check", onClick: () => clicks++ });
+    const second = createButton({ label: "Cancel", variant: "secondary" });
+    group.append(first).append(second);
+    root.append(group);
+    Object.assign(globalThis, { buttonTest: { root, other, group, first, second, clicks: () => clicks } });
+  });
+  const button = page.getByRole("button", { name: "Save" });
+  await expect(button).toHaveCSS("background-color", "rgb(168, 79, 32)");
+  await button.hover();
+  await expect(button).toHaveCSS("background-color", "rgb(150, 68, 27)");
+  await button.focus();
+  await button.press("Enter");
+  const result = await page.evaluate(() => {
+    const { root, other, group, first, second, clicks } = (globalThis as any).buttonTest;
+    const shared = root.shadowRoot.querySelectorAll("style").length;
+    first.setProps({ disabled: true, label: "Saving" });
+    first.element.click();
+    const disabled = first.element.disabled && clicks() === 1;
+    other.append(group);
+    const transferred = [root.shadowRoot.querySelectorAll("style").length, other.shadowRoot.querySelectorAll("style").length];
+    second.dispose();
+    const retained = other.shadowRoot.querySelectorAll("style").length;
+    first.dispose();
+    const removed = other.shadowRoot.querySelectorAll("style").length;
+    root.dispose();
+    other.dispose();
+    return [shared, disabled, ...transferred, retained, removed];
+  });
+  expect(result).toEqual([1, true, 0, 1, 1, 0]);
+});

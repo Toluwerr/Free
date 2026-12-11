@@ -32,3 +32,5 @@ export { createTreeView } from "./content/tree-view.js";
 export type { TreeNode, TreeViewProps, TreeViewHandle } from "./content/tree-view.js";
 export { createDivider } from "./content/divider.js";
 export type { DividerProps } from "./content/divider.js";
+export { createButton } from "./controls/button.js";
+export type { ButtonProps, ButtonHandle, ButtonVariant, ButtonSize, ButtonType } from "./controls/button.js";

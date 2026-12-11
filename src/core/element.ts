@@ -1,4 +1,5 @@
 import type { ElementHandle, ElementProperties } from "./types.js";
+import { getStyleScope, retainStyle } from "./styles.js";
 
 class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
   readonly element: E;
@@ -7,6 +8,7 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
   #children = new Set<ManagedElement<HTMLElement>>();
   #cleanups = new Set<() => void>();
   #text: Text | null = null;
+  #styles = new Set<{ css: string; scope: Document | ShadowRoot; release: () => void }>();
 
   constructor(element: E) {
     this.element = element;
@@ -18,6 +20,29 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
 
   #assertActive(): void {
     if (this.#disposed) throw new Error("Element has been disposed");
+  }
+
+  registerStyle(css: string): void {
+    this.#assertActive();
+    const scope = getStyleScope(this.element);
+    const binding = { css, scope, release: retainStyle(scope, css) };
+    this.#styles.add(binding);
+    this.addCleanup(() => {
+      this.#styles.delete(binding);
+      binding.release();
+    });
+  }
+
+  #syncStyles(): void {
+    const scope = getStyleScope(this.element);
+    for (const binding of this.#styles) {
+      if (binding.scope === scope) continue;
+      const release = retainStyle(scope, binding.css);
+      binding.release();
+      binding.scope = scope;
+      binding.release = release;
+    }
+    for (const child of this.#children) child.#syncStyles();
   }
 
   update(properties: ElementProperties): this {
@@ -76,6 +101,7 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
     if (child.#parent) child.#parent.#children.delete(child);
     child.#parent = this;
     this.#children.add(child);
+    child.#syncStyles();
     return this;
   }
 
@@ -84,6 +110,7 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
     this.element.remove();
     if (this.#parent) this.#parent.#children.delete(this);
     this.#parent = null;
+    this.#syncStyles();
     return this;
   }
 
@@ -158,4 +185,9 @@ export function createElement(
 ): ElementHandle {
   if (!ownerDocument) throw new Error("A DOM document is required");
   return new ManagedElement(ownerDocument.createElement(tag)).update(properties);
+}
+
+export function registerElementStyle(handle: ElementHandle, css: string): void {
+  if (!(handle instanceof ManagedElement)) throw new TypeError("Expected a managed element");
+  handle.registerStyle(css);
 }
