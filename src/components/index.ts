@@ -48,3 +48,5 @@ export { createRadioGroup } from "./controls/radio-group.js";
 export type { RadioOption, RadioGroupProps, RadioGroupOptions, RadioGroupHandle } from "./controls/radio-group.js";
 export { createSlider } from "./controls/slider.js";
 export type { SliderProps, SliderHandle } from "./controls/slider.js";
+export { createSelect } from "./controls/select.js";
+export type { SelectOption, SelectProps, SelectHandle } from "./controls/select.js";

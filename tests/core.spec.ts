@@ -1155,3 +1155,42 @@ test("maintains native slider values, steps, callbacks and form participation", 
   expect(result[4]).toContain("50%");
   expect(result.slice(5)).toEqual([true, ["input:45", "change:45"], true, true]);
 });
+
+test("preserves native select values, disabled options and form validation", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createElement, createInput, createSelect } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const form = createElement("form");
+    const changes: (string | null)[] = [];
+    const input = createInput({ label: "Name" });
+    const select = createSelect([
+      { value: "daily", label: "Daily" },
+      { value: "weekly", label: "Weekly" },
+      { value: "monthly", label: "Monthly", disabled: true }
+    ], { label: "Frequency", name: "frequency", required: true, onChange: value => changes.push(value) });
+    form.append(input).append(select);
+    root.append(form);
+    Object.assign(globalThis, { selectTest: { root, form, input, select, changes } });
+  });
+  const select = page.getByRole("combobox", { name: "Frequency" });
+  await expect(select).toHaveValue("");
+  await expect(select.locator('option[value="monthly"]')).toBeDisabled();
+  await select.selectOption("weekly");
+  await expect(select).toHaveValue("weekly");
+  const result = await page.evaluate(() => {
+    const { root, form, input, select, changes } = (globalThis as any).selectTest;
+    const initial = [select.props.value, new FormData(form.element).get("frequency"), form.element.checkValidity()];
+    select.setProps({ value: null, invalid: true });
+    const invalid = !form.element.checkValidity();
+    let rejected = false;
+    try { select.setProps({ value: "unknown" }); } catch { rejected = true; }
+    const state = [select.element.value, select.element.getAttribute("aria-invalid"), rejected, [...changes], root.shadowRoot.querySelectorAll("style").length];
+    input.dispose();
+    const retained = root.shadowRoot.querySelectorAll("style").length;
+    select.dispose();
+    const released = root.shadowRoot.querySelectorAll("style").length;
+    root.dispose();
+    return [...initial, invalid, ...state, retained, released];
+  });
+  expect(result).toEqual(["weekly", "weekly", true, true, "", "true", true, ["weekly"], 1, 1, 0]);
+});
