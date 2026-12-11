@@ -1047,3 +1047,34 @@ test("toggles switch state through native activation and suppresses disabled cha
   });
   expect(result).toEqual([true, true, "true", [true, false], true, 0]);
 });
+
+test("preserves native checkbox activation, mixed state and form submission", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createElement, createCheckbox } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const form = createElement("form");
+    const changes: boolean[] = [];
+    const checkbox = createCheckbox({ label: "Include archived", name: "archived", value: "yes", indeterminate: true, required: true, onChange: checked => changes.push(checked) });
+    form.append(checkbox);
+    root.append(form);
+    Object.assign(globalThis, { checkboxTest: { root, form, checkbox, changes } });
+  });
+  const checkbox = page.getByRole("checkbox", { name: "Include archived" });
+  await expect(checkbox).toHaveJSProperty("indeterminate", true);
+  await checkbox.focus();
+  await checkbox.press("Space");
+  await expect(checkbox).toBeChecked();
+  await expect(checkbox).toHaveJSProperty("indeterminate", false);
+  const result = await page.evaluate(() => {
+    const { root, form, checkbox, changes } = (globalThis as any).checkboxTest;
+    const state = [checkbox.props.checked, checkbox.props.indeterminate, new FormData(form.element).get("archived"), form.element.checkValidity()];
+    checkbox.setProps({ checked: false });
+    const invalid = !form.element.checkValidity();
+    checkbox.setProps({ checked: true, disabled: true });
+    checkbox.element.click();
+    const disabled = new FormData(form.element).has("archived");
+    root.dispose();
+    return [...state, invalid, disabled, changes, checkbox.disposed];
+  });
+  expect(result).toEqual([true, false, "yes", true, true, false, [true], true]);
+});

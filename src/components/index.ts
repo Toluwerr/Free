@@ -42,3 +42,5 @@ export { createTextarea } from "./controls/textarea.js";
 export type { TextareaProps, TextareaOptions, TextareaHandle, TextareaResize } from "./controls/textarea.js";
 export { createToggle } from "./controls/toggle.js";
 export type { ToggleProps, ToggleHandle } from "./controls/toggle.js";
+export { createCheckbox } from "./controls/checkbox.js";
+export type { CheckboxProps, CheckboxHandle } from "./controls/checkbox.js";
