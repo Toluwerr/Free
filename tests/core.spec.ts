@@ -308,3 +308,42 @@ test("restores focus across shadow roots and keeps key actions local", async ({ 
   });
   expect(result).toEqual([true, 1, true, false]);
 });
+
+test("reverses transitions from their current position and releases active playback on disposal", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { createElement, createTransition } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const panel = createElement("div");
+    document.body.append(panel.element);
+    const transition = createTransition(panel, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: "linear" });
+    const opening = transition.play(true);
+    const animation = panel.element.getAnimations()[0]!;
+    animation.currentTime = 160;
+    const before = Number(animation.currentTime);
+    const closing = transition.play(false);
+    const after = Number(animation.currentTime);
+    const interrupted = await opening;
+    const completed = await closing;
+    const endpoint = getComputedStyle(panel.element).opacity;
+    const next = transition.play(true);
+    panel.dispose();
+    return [Math.abs(before - after) < 1, interrupted, completed, endpoint, await next, transition.disposed, panel.element.getAnimations().length];
+  });
+  expect(result).toEqual([true, false, true, "0", false, true, 0]);
+});
+
+test("applies transition endpoints immediately when reduced motion is requested", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const result = await page.evaluate(async () => {
+    const { createElement, createTransition } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const element = createElement("div");
+    document.body.append(element.element);
+    const transition = createTransition(element, [{ opacity: 0 }, { opacity: 1 }], { duration: 60000 });
+    const opened = await transition.play(true);
+    const visible = getComputedStyle(element.element).opacity;
+    const closed = await transition.play(false);
+    const hidden = getComputedStyle(element.element).opacity;
+    transition.dispose();
+    return [opened, visible, closed, hidden, getComputedStyle(element.element).opacity];
+  });
+  expect(result).toEqual([true, "1", true, "0", "1"]);
+});
