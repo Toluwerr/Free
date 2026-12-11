@@ -13,20 +13,25 @@ Develop a general-purpose, framework-independent JavaScript UI library for HTML 
 - Equal support for shared, individual, nested and transparent surfaces.
 - Customizable themes, geometry, spacing and behavior.
 
+## Technical approach
+
+Use modular TypeScript source and native CSS. Use esbuild for distribution, Vitest for unit tests and Playwright for browser tests. Development tools must not become runtime dependencies. Produce standalone browser and ES module builds with TypeScript declarations. Keep the package private until its name and release policy are settled.
+
 ## Implementation
 
-### 1. Visual foundation
+### 1. Project foundation
+- [ ] 1.1 Initialize the package, TypeScript configuration and development dependencies. Verify the local toolchain.
+- [ ] 1.2 Define module boundaries, public exports and internal dependency rules.
+- [ ] 1.3 Implement the core element, composition, update and lifecycle contracts.
+- [ ] 1.4 Implement independent mounting and optional style isolation.
+- [ ] 1.5 Configure bundling, declaration generation and test execution.
+- [ ] 1.6 Verify the core in HTML, browser console and userscript environments.
+
+### 2. Visual foundation
 - [ ] Define semantic color, typography, spacing, sizing, radius and elevation tokens.
 - [ ] Define hover, focus, pressed, selected, disabled and invalid states.
 - [ ] Establish theme inheritance, overrides and contrast requirements.
 - [ ] Create a browser-based design preview for review.
-
-### 2. Core architecture
-- [ ] Establish the public API, module structure and build configuration.
-- [ ] Implement element creation, mounting, composition and property updates.
-- [ ] Support independent instances and optional style isolation for injected interfaces.
-- [ ] Implement lifecycle management and deterministic cleanup.
-- [ ] Produce a self-contained browser bundle and an ES module build.
 
 ### 3. Layout and interaction
 - [ ] Implement composable containers, alignment, spacing, sizing and responsive behavior.
@@ -55,8 +60,8 @@ Develop a general-purpose, framework-independent JavaScript UI library for HTML 
 
 ## Development procedure
 
-Complete and validate each stage before advancing. Maintain this plan as the project reference. Update checked items only after verification, record changes to accepted requirements, and document unresolved decisions before implementation. Do not introduce features or architectural complexity without a defined purpose.
+Complete and validate each numbered step before advancing. Do not begin the next step until the current step has been reviewed. Maintain this plan as the project reference. Update checked items only after verification, record changes to accepted requirements, and document unresolved decisions before implementation. Do not introduce features or architectural complexity without a defined purpose.
 
 ## Current status
 
-Stage 1 is pending. No library implementation exists. The project name, exact token values, public API, motion specifications, supported browser baseline and final component inventory remain open.
+Stage 1.1 is in progress. The initial project configuration is present; dependency installation and toolchain verification are pending. No library implementation exists. The project name, exact token values, public API, motion specifications, supported browser baseline and final component inventory remain open.
