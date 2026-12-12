@@ -20,7 +20,7 @@ tabs.setProps({ selected: "settings" });
 
 Items require unique nonempty IDs and labels. Disabled items are visible but cannot be selected. At least one enabled item is required. The initial selection defaults to the first enabled item. The accessible group label defaults to Tabs. Items remain fixed at creation.
 
-The tab list scrolls horizontally when constrained. The selected tab uses an accent underline and foreground color. The content is transparent and has no automatic padding or surface. Each panel remains mounted while hidden, preserving managed content and native input state. Switching is immediate, without a content-remount or transition.
+The tab list scrolls horizontally when constrained. The selected tab uses the accent foreground and semibold text, without an underline or tab-row divider. The content is transparent and has no automatic padding or surface. Each panel remains mounted while hidden, preserving managed content and native input state. Switching is immediate, without a content-remount or transition.
 
 Arrow keys wrap between enabled tabs and activate them immediately. Home and End activate the first or last enabled tab. Horizontal navigation respects right-to-left direction. Only the selected tab is in the tab sequence, and the visible panel is focusable. Focus moves to the selected tab when a programmatic update hides the previously focused panel. Clicking the current tab does not trigger another callback or remount.
 

@@ -102,3 +102,5 @@ The initial inventory contains 39 components. Each group is implemented and revi
 [Forms, files and selection](components/forms-and-selection.md) adds nine further component factories, for 68 total.
 
 [Date/time, tags and navigation](components/date-time-and-navigation.md) adds seven further component factories, for 75 total.
+
+[Navigation Bar](components/navigation-bar.md) adds grouped destination navigation, including rail and bottom modes, for 76 component factories.

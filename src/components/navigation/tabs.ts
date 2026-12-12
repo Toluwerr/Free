@@ -38,9 +38,8 @@ const tabsStyle = `
   overflow-x: auto;
   min-width: 0;
   flex-shrink: 0;
-  box-shadow: inset 0 -1px ${color.border};
   scrollbar-width: thin;
-  padding: 3px 3px 0;
+  padding: 3px;
 }
 button[data-ui-tab] {
   appearance: none;
@@ -50,7 +49,7 @@ button[data-ui-tab] {
   min-height: 36px;
   padding: ${space.sm} ${space.md};
   border: 0;
-  border-radius: ${radius.sm} ${radius.sm} 0 0;
+  border-radius: ${radius.sm};
   background: transparent;
   color: ${color.textSecondary};
   font: ${typography.weightMedium} ${typography.sizeMd}/${typography.lineHeightTight} ${typography.fontFamily};
@@ -58,15 +57,7 @@ button[data-ui-tab] {
 }
 button[data-ui-tab][aria-selected="true"] {
   color: ${color.accentText};
-}
-button[data-ui-tab][aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  inset-inline: ${space.sm};
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: ${color.accent};
+  font-weight: ${typography.weightSemibold};
 }
 @media (hover: hover) {
   button[data-ui-tab]:not(:disabled):hover {

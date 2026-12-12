@@ -2849,3 +2849,57 @@ test("responsive components share native breakpoint queries and release the fina
   });
   expect(released).toEqual([1, 2, true]);
 });
+
+test("navigation modes share selection, grouped items and native semantics", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const changes: string[] = [];
+    const groups = [{ id: "main", label: "Main", items: [
+      { id: "home", label: "Home", icon: "house" as const },
+      { id: "files", label: "Files", icon: "folder" as const },
+      { id: "disabled", label: "Disabled", icon: "settings" as const, disabled: true }
+    ] }];
+    const nav = UI.createNavigationBar(groups, { selected: "home", onChange: id => changes.push(id) });
+    root.append(nav);
+    const find = (label: string) => nav.element.querySelector<HTMLElement>('[aria-label="' + label + '"]')!;
+    const home = find("Home");
+    const files = find("Files");
+    files.click();
+    find("Disabled").click();
+    const selected = [nav.props.selected, files.getAttribute("aria-current"), home.getAttribute("aria-current"), [...changes]];
+    files.focus();
+    nav.setProps({ mode: "rail" });
+    const rail = [files === find("Files"), getComputedStyle(files.querySelector("[data-ui-navigation-label]")!).display, root.shadowRoot!.activeElement === files];
+    nav.setProps({ mode: "bottom" });
+    const bottom = getComputedStyle(files).flexDirection;
+    nav.setProps({ groups: [{ id: "main", items: [groups[0]!.items[1]!, groups[0]!.items[0]!] }] });
+    const reorder = [nav.element.querySelector("[data-ui-navigation-item]") === files, files === find("Files")];
+    let rejected = false;
+    try { nav.setProps({ selected: "unknown" }); } catch { rejected = true; }
+    root.dispose();
+    return [selected, rail, bottom, reorder, rejected, nav.disposed];
+  });
+  expect(result).toEqual([["files", "page", null, ["files"]], [true, "none", true], "column", [true, true], true, true]);
+});
+
+test("navigation links retain native destinations and tabs no longer have underline decorations", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const navigation = UI.createNavigationBar([{ id: "links", items: [
+      { id: "docs", label: "Docs", href: "https://example.com/docs" },
+      { id: "offline", label: "Offline", href: "https://example.com/offline", disabled: true }
+    ] }], { selected: "docs" });
+    const tabs = UI.createTabs([{ id: "one", label: "One" }, { id: "two", label: "Two" }]);
+    root.append(navigation).append(tabs);
+    const docs = navigation.element.querySelector('[aria-label="Docs"]')!;
+    const offline = navigation.element.querySelector('[aria-label="Offline"]')!;
+    const tab = tabs.element.querySelector('[role="tab"][aria-selected="true"]')!;
+    const tablist = tabs.element.querySelector('[role="tablist"]')!;
+    const result = [docs.tagName, docs.getAttribute("href"), docs.getAttribute("aria-current"), offline.hasAttribute("href"), offline.getAttribute("aria-disabled"), getComputedStyle(tab, "::after").content, getComputedStyle(tablist).boxShadow];
+    root.dispose();
+    return result;
+  });
+  expect(result).toEqual(["A", "https://example.com/docs", "page", false, "true", "none", "none"]);
+});
