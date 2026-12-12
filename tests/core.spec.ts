@@ -2421,3 +2421,105 @@ test("pauses, resumes, resets and disposes a monotonic stopwatch", async ({ page
   expect(await page.evaluate(() => (globalThis as any).stopwatch.running)).toBe(false);
   await expect(page.getByRole("timer")).toHaveCount(0);
 });
+
+test("selects local files and rejects incompatible dropped files", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body, { isolate: true });
+    const picker = UI.createFilePicker({ label: "Pick files", multiple: true });
+    const accepted = UI.createText({ text: "None accepted" });
+    const rejected = UI.createText({ text: "None rejected" });
+    const drop = UI.createFileDropzone({ label: "Drop files", accept: ".txt", onFiles: files => accepted.setProps({ text: files.map(file => file.name).join(", ") }), onReject: files => rejected.setProps({ text: files.map(file => file.name).join(", ") }) });
+    root.append(picker).append(drop).append(accepted).append(rejected);
+    Object.assign(globalThis, { picker, drop });
+  });
+  await page.locator("input[aria-label='Pick files']").setInputFiles({ name: "one.txt", mimeType: "text/plain", buffer: Buffer.from("one") });
+  expect(await page.evaluate(() => (globalThis as any).picker.files.map((file: File) => file.name))).toEqual(["one.txt"]);
+  await page.evaluate(() => {
+    const { picker, drop } = globalThis as any;
+    picker.clear();
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(["a"], "accepted.txt", { type: "text/plain" }));
+    transfer.items.add(new File(["b"], "rejected.png", { type: "image/png" }));
+    drop.element.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }));
+  });
+  await expect(page.getByText("accepted.txt", { exact: true })).toBeVisible();
+  await expect(page.getByText("rejected.png", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => (globalThis as any).picker.files.length)).toBe(0);
+});
+
+test("composes labeled fields and respects native disabled fieldsets", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body, { isolate: true });
+    const group = UI.createFieldset({ label: "Details" });
+    const field = UI.createFormField(UI.createInput({ label: "Name" }), { label: "Full name", description: "Enter your name", error: "Required", required: true });
+    group.content.append(field);
+    root.append(group);
+    Object.assign(globalThis, { group, field });
+  });
+  const input = page.getByRole("textbox", { name: "Full name" });
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(input).toHaveAccessibleDescription("Enter your name Required");
+  await page.evaluate(() => (globalThis as any).group.setProps({ disabled: true }));
+  await expect(input).toBeDisabled();
+  await page.evaluate(() => {
+    (globalThis as any).group.setProps({ disabled: false });
+    (globalThis as any).field.setProps({ error: "" });
+  });
+  await expect(input).toBeEnabled();
+  await expect(input).not.toHaveAttribute("aria-invalid", "true");
+});
+
+test("edits hex colors and exposes determinate progress and fractional ratings", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body, { isolate: true });
+    const picker = UI.createColorPicker({ label: "Sample", value: "#A84F20" });
+    const progress = UI.createCircularProgress({ label: "Completion", value: 25 });
+    const rating = UI.createRatingControl({ label: "Rating", value: 3.5 });
+    root.append(picker).append(progress).append(rating);
+    Object.assign(globalThis, { picker, progress, rating });
+  });
+  const hex = page.getByRole("textbox", { name: "Sample hex" });
+  await hex.fill("#112233");
+  await hex.press("Tab");
+  expect(await page.evaluate(() => (globalThis as any).picker.props.value)).toBe("#112233");
+  await hex.fill("invalid");
+  await hex.press("Tab");
+  await expect(hex).toHaveValue("#112233");
+  const progress = page.getByRole("progressbar", { name: "Completion" });
+  await expect(progress).toHaveAttribute("aria-valuenow", "25");
+  await page.evaluate(() => (globalThis as any).progress.setProps({ value: 80 }));
+  await expect(progress).toHaveAttribute("aria-valuenow", "80");
+  const rating = page.getByRole("slider", { name: "Rating" });
+  await rating.press("ArrowRight");
+  await expect(rating).toHaveAttribute("aria-valuetext", "4 of 5 stars");
+});
+
+test("clears selection through a consumer callback and finishes countdown once", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body, { isolate: true });
+    const selection = UI.createSelectionSummary({ count: 2, total: 5, onClear: () => selection.setProps({ count: 0 }) });
+    const countdown = UI.createCountdown({ duration: 150, onFinish: () => { (globalThis as any).finishes++; } });
+    root.append(selection).append(countdown);
+    Object.assign(globalThis, { countdown, finishes: 0 });
+  });
+  await expect(page.getByText("2 of 5 selected")).toBeVisible();
+  await page.getByRole("button", { name: "Clear selection" }).click();
+  await expect(page.getByText("0 of 5 selected")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Clear selection" })).toBeDisabled();
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByText("Time is up")).toBeVisible();
+  expect(await page.evaluate(() => (globalThis as any).finishes)).toBe(1);
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.getByRole("timer")).toHaveText("00:01");
+  await page.evaluate(() => {
+    const countdown = (globalThis as any).countdown;
+    countdown.setProps({ duration: 10000 });
+    countdown.start();
+    countdown.dispose();
+  });
+  expect(await page.evaluate(() => (globalThis as any).countdown.running)).toBe(false);
+});

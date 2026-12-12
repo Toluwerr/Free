@@ -120,7 +120,8 @@ Document public properties, accessibility and behavior during each implementatio
 ### 8. Component expansion
 - [x] 8.1 Foundational batch: action groups, asynchronous actions, clipboard, history controls, disclosure, numeric stepper, badges, alerts, description lists and text counters.
 - [ ] 8.2 Additional straightforward components, consolidated by behavior.
-  - [ ] 8.2.1 Text entry, download, scroll controls, empty states, avatars, color swatches, checklists and stopwatch.
+  - [x] 8.2.1 Text entry, download, scroll controls, empty states, avatars, color swatches, checklists and stopwatch.
+  - [ ] 8.2.2 File selection and drop, form composition, color selection, circular progress, ratings, selection summaries and countdown.
 - [ ] 8.3 Review larger subsystems and module boundaries before implementation.
 
 The expansion target is more than 500 meaningful additions, not a mandatory count of variants. Avoid overlapping APIs, preserve the fixed visual system and implement complete functionality in reviewed batches.
@@ -137,4 +138,6 @@ Stage 1.1 is complete. Local typechecking passed, and GitHub Actions run 4870764
 
 Stage 8.1 implements ten additional component factories, reuses the button and task-control implementations, consolidates character and word counters, and combines numeric increment controls with a native number field. Version 0.1.0-alpha.2 is prepared. Run 48934940853 passed all build, browser, deployment and hosted verification jobs. Version 0.1.0-alpha.2 is published; Stage 8.1 is complete.
 
-Stage 8.2.1 adds ten independent components with shared field, button, task and avatar implementations. Version 0.1.0-alpha.3 is prepared with 59 total factories. Validation and deployment are pending.
+Stage 8.2.1 adds ten independent components with shared field, button, task and avatar implementations. Version 0.1.0-alpha.3 is prepared with 59 total factories. Run 48935590100 passed every verification and deployment job. Version 0.1.0-alpha.3 is published; Stage 8.2.1 is complete.
+
+Stage 8.2.2 adds nine distinct component factories, for 68 total, and prepares version 0.1.0-alpha.4. File operations are consumer-controlled; rating and countdown support native keyboard controls and managed cleanup. Validation and deployment are pending.
