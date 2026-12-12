@@ -84,3 +84,5 @@ Compatibility is determined by available runtime capabilities, not by the name o
 Script loading and style application remain subject to the host's security policies and permissions. Shadow DOM isolation is not a security boundary. The library does not override those policies. The fixed typography uses DM Sans when available, with a system fallback.
 
 See [Runtime requirements](runtime.md) for the capability contract and security constraints, and [Core](core.md), [Composition](composition.md) and individual component documentation for ownership and lifecycle.
+
+For the planned hosted script and ES module URLs, version selection and independent examples, see [Hosted distribution](hosting.md). The hosted URLs are not confirmed live until deployment verification is complete.
