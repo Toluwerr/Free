@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oranges — Workspace</title>
+  <style>
+    body { margin: 0; background: #F5EFE4; }
+    main { max-width: 1000px; margin: 0 auto; padding: clamp(16px, 4vw, 40px); box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <main id="app"><p id="load-status" role="status" style="font: 14px system-ui, sans-serif; color: #675848;">Loading Oranges…</p></main>
+  <script src="https://toluwerr.github.io/Oranges/latest/oranges.js"></script>
+  <script>
+    const status = document.getElementById("load-status");
+    try {
+      if (!globalThis.UI) throw new Error("Oranges could not be loaded. Check your connection and reload.");
+      const root = UI.createRoot(document.getElementById("app"), { isolate: true });
+      UI.applyTheme(root);
+
+      const layout = UI.createStack({ gap: 16 });
+      const heading = UI.createStack({ gap: 4 });
+      heading.append(UI.createText({ text: "Workspace", variant: "title", as: "h1" }));
+      heading.append(UI.createText({ text: "Manage your projects and preferences.", tone: "secondary" }));
+      layout.append(heading);
+
+      const tabs = UI.createTabs([
+        { id: "projects", label: "Projects" },
+        { id: "settings", label: "Settings" }
+      ], { label: "Workspace navigation" });
+      layout.append(tabs);
+      root.append(layout);
+
+      const projects = UI.createStack({ gap: 12 });
+      projects.update({ styles: { padding: "16px 0" } });
+      tabs.getContent("projects").append(projects);
+      const grid = UI.createGrid({ minColumnWidth: 220, gap: 12 });
+      const projectNames = ["Website", "Design system", "Documentation"];
+      for (const [index, name] of projectNames.entries()) {
+        const card = UI.createCard({ title: name, description: ["In development", "Ready for review", "In progress"][index] });
+        const content = UI.createStack({ gap: 12 });
+        const progress = UI.createProgressBar({ label: name + " progress", value: [65, 100, 35][index] });
+        const open = UI.createButton({ label: "View project", variant: "secondary", icon: "arrow-up-right", onClick: () => {
+          details.setProps({ title: name });
+          detailText.setProps({ text: "Review the current project status and progress." });
+          details.open();
+        } });
+        content.append(progress).append(open);
+        card.content.append(content);
+        grid.append(card);
+      }
+      projects.append(grid);
+
+      const details = UI.createDialog(root, { title: "Project" });
+      const detailText = UI.createText({ text: "Project details" });
+      details.content.append(detailText);
+      details.actions.append(UI.createButton({ label: "Done", onClick: () => details.close() }));
+
+      const settings = UI.createStack({ gap: 12 });
+      settings.update({ styles: { padding: "16px 0" } });
+      tabs.getContent("settings").append(settings);
+      const panel = UI.createPanel({ title: "General" });
+      const fields = UI.createStack({ gap: 12 });
+      const name = UI.createInput({ label: "Workspace name", value: "My workspace" });
+      const frequency = UI.createSelect([
+        { value: "daily", label: "Daily" },
+        { value: "weekly", label: "Weekly" }
+      ], { label: "Summary frequency", value: "weekly" });
+      const alerts = UI.createToggle({ label: "Notifications", checked: true });
+      const alertRow = UI.createStack({ direction: "horizontal", justify: "space-between", align: "center" });
+      alertRow.append(UI.createText({ text: "Notifications" })).append(alerts);
+      fields.append(UI.createText({ text: "Workspace name", variant: "label" })).append(name);
+      fields.append(UI.createText({ text: "Summary frequency", variant: "label" })).append(frequency);
+      fields.append(alertRow);
+      panel.content.append(fields);
+      panel.actions.append(UI.createButton({ label: "Save", onClick: () => {
+        UI.createNotification(settings, { title: "Settings saved", description: name.props.value, tone: "success", duration: 3000 });
+      } }));
+      settings.append(panel);
+      status.remove();
+    } catch (error) {
+      status.setAttribute("role", "alert");
+      status.textContent = error instanceof Error ? error.message : String(error);
+      console.error(error);
+    }
+  </script>
+</body>
+</html>
