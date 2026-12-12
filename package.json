@@ -13,7 +13,8 @@
     "verify": "npm run typecheck && npm run build && npm run test:build && npm run test:unit",
     "generate:icons": "node scripts/generate-icons.mjs",
     "pretypecheck": "npm run generate:icons",
-    "prebuild": "npm run generate:icons"
+    "prebuild": "npm run generate:icons",
+    "test:browser:all": "playwright test tests/core.spec.ts tests/html.spec.ts --browser=all"
   },
   "devDependencies": {
     "typescript": "5.8.3",

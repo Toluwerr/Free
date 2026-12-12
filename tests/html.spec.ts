@@ -99,14 +99,19 @@ for (const format of ["classic", "module"]) {
   });
 }
 
-test("loads the standalone library after navigation and removes only its managed interface", async ({ page }) => {
+test("loads the standalone library after navigation and removes only its managed interface", async ({ page, browserName }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin + "/host");
   expect(await page.evaluate(() => typeof (globalThis as any).UI)).toBe("undefined");
-  const client = await page.context().newCDPSession(page);
-  const evaluated = await client.send("Runtime.evaluate", {
-    expression: `(async () => {
+  const client = browserName === "chromium" ? await page.context().newCDPSession(page) : null;
+  async function evaluate(expression: string): Promise<unknown> {
+    if (!client) return page.evaluate(expression);
+    const result = await client.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    expect(result.exceptionDetails).toBeUndefined();
+    return result.result.value;
+  }
+  const evaluated = await evaluate(`(async () => {
       await new Promise((resolve, reject) => {
         const script = document.createElement("script");
         script.src = "/dist/browser.js";
@@ -121,22 +126,14 @@ test("loads the standalone library after navigation and removes only its managed
       root.append(UI.createButton({ label: "Increment", onClick: () => count.setProps({ text: String(++value) }) })).append(count);
       globalThis.integrationRoot = root;
       return typeof UI.createRoot;
-    })()`,
-    awaitPromise: true,
-    returnByValue: true
-  });
-  expect(evaluated.exceptionDetails).toBeUndefined();
-  expect(evaluated.result.value).toBe("function");
+    })()`);
+  expect(evaluated).toBe("function");
   await page.getByRole("button", { name: "Increment" }).click();
   await expect(page.getByText("1", { exact: true })).toBeVisible();
-  const disposed = await client.send("Runtime.evaluate", {
-    expression: "integrationRoot.dispose(); delete globalThis.integrationRoot;",
-    returnByValue: true
-  });
-  expect(disposed.exceptionDetails).toBeUndefined();
+  await evaluate("integrationRoot.dispose(); delete globalThis.integrationRoot;");
   await expect(page.locator("#mount")).toBeEmpty();
   await expect(page.getByText("Existing page content")).toBeVisible();
   expect(await page.evaluate(() => document.querySelectorAll("style").length)).toBe(0);
   expect(errors).toEqual([]);
-  await client.detach();
+  await client?.detach();
 });

@@ -34,4 +34,4 @@ The host must permit execution of the distribution and its dynamically created s
 
 ## Verification scope
 
-Automated tests currently exercise Chromium, including compiled distribution loading, existing-document initialization, independent document contexts and component behavior. Other browser engines, mobile rendering, and strict security policy configurations require further validation. The capability contract does not imply certification of every environment. Exact supported browser versions will be established during release validation.
+The release-validation matrix exercises Chromium, Firefox and WebKit using the same regression suite, including compiled distribution loading, existing-document initialization, independent document contexts and component behavior. Successful results must be confirmed for each engine before declaring the supported baseline. Mobile rendering and strict security policy configurations require further validation. The capability contract does not imply certification of every environment. Exact supported browser versions will be established during release validation.
