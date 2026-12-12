@@ -19,4 +19,5 @@ export interface ContextMenuHandle extends ComponentHandle<ContextMenuProps, HTM
     }): void;
     close(): void;
 }
+export declare function createActionMenu(root: RootHandle, target: ElementHandle, items: readonly ContextMenuItem[], options: Pick<ContextMenuProps, "label"> & Partial<Omit<ContextMenuProps, "label">>, activation: "context" | "button"): ContextMenuHandle;
 export declare function createContextMenu(root: RootHandle, target: ElementHandle, items: readonly ContextMenuItem[], options: Pick<ContextMenuProps, "label"> & Partial<Omit<ContextMenuProps, "label">>): ContextMenuHandle;
