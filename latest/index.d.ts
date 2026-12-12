@@ -22,3 +22,5 @@ export type { LayoutProperties, LayoutValue } from "./core/index.js";
 export { createBox, createContainer, createSpacer } from "./layout/index.js";
 export type { BoxOptions, ContentContainerOptions, SpacerOptions } from "./layout/index.js";
 export type { LayoutBreakpoint, ResponsiveLayout } from "./core/index.js";
+export { createNavigationBar } from "./components/index.js";
+export type { NavigationBarProps, NavigationBarHandle, NavigationItem, NavigationGroup, NavigationMode } from "./components/index.js";

@@ -151,3 +151,5 @@ export { createStepNavigation } from "./navigation/step-navigation.js";
 export type { StepNavigationProps, StepNavigationHandle, NavigationStep } from "./navigation/step-navigation.js";
 export { createFileList } from "./content/file-list.js";
 export type { FileListProps, FileListHandle, FileListItem } from "./content/file-list.js";
+export { createNavigationBar } from "./navigation/navigation-bar.js";
+export type { NavigationBarProps, NavigationBarHandle, NavigationItem, NavigationGroup, NavigationMode } from "./navigation/navigation-bar.js";
