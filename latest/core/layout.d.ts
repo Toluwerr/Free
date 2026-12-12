@@ -40,5 +40,8 @@ export interface LayoutProperties {
     flexDirection?: "row" | "column" | "row-reverse" | "column-reverse" | null;
     flexWrap?: "nowrap" | "wrap" | "wrap-reverse" | null;
     columns?: number | null;
+    overflow?: "visible" | "hidden" | "clip" | "auto" | "scroll" | null;
+    overflowX?: "visible" | "hidden" | "clip" | "auto" | "scroll" | null;
+    overflowY?: "visible" | "hidden" | "clip" | "auto" | "scroll" | null;
 }
 export declare function layoutDeclarations(document: Document, patch: LayoutProperties): Map<string, string | null>;

@@ -17,7 +17,7 @@ export type { SplitViewProps, SplitViewHandle } from "./structures/split-view.js
 export { createAccordion } from "./structures/accordion.js";
 export type { AccordionItem, AccordionProps, AccordionHandle } from "./structures/accordion.js";
 export { createScrollArea } from "./structures/scroll-area.js";
-export type { ScrollAreaProps, ScrollAreaHandle } from "./structures/scroll-area.js";
+export type { ScrollAreaProps, ScrollAreaHandle, ScrollState } from "./structures/scroll-area.js";
 export { createText } from "./content/text.js";
 export type { TextProps, TextOptions, TextVariant, TextTone, TextTag } from "./content/text.js";
 export { createIcon, iconNames } from "./content/icon.js";
