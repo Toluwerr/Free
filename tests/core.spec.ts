@@ -2696,3 +2696,64 @@ test("layout primitives keep native ownership and reject invalid sizing", async 
   });
   expect(result).toEqual([true, "20px", "2 / 1", true, true]);
 });
+
+test("responsive layouts cascade, update and restore across viewport changes", async ({ page }) => {
+  await page.setViewportSize({ width: 500, height: 600 });
+  await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const stack = UI.createStack({ gap: 8, responsive: [
+      { minWidth: 900, layout: { gap: 24 } },
+      { minWidth: 600, layout: { flexDirection: "row", gap: 16 } }
+    ] });
+    const grid = UI.createGrid({ columns: 1, responsive: [
+      { minWidth: 600, layout: { columns: 2 } },
+      { minWidth: 900, layout: { columns: 3 } }
+    ] });
+    const button = UI.createButton({ label: "Responsive" }).setLayout({ width: 100 });
+    button.setResponsive([{ minWidth: 600, layout: { width: 180 } }, { minWidth: 900, layout: { width: null } }]);
+    stack.update({ attributes: { id: "responsive-stack" } });
+    grid.update({ attributes: { id: "responsive-grid" } });
+    button.update({ attributes: { id: "responsive-button" } });
+    stack.append(button);
+    root.append(stack).append(grid);
+    (globalThis as any).responsiveTest = { root, stack, grid, button };
+  });
+  const state = () => page.evaluate(() => {
+    const { stack, grid, button } = (globalThis as any).responsiveTest;
+    return [stack.element.style.flexDirection, stack.element.style.gap, Number(grid.element.style.gridTemplateColumns.match(/repeat\((\d+)/)?.[1]), button.element.style.width];
+  });
+  expect(await state()).toEqual(["column", "8px", 1, "100px"]);
+  await page.setViewportSize({ width: 750, height: 600 });
+  await expect.poll(state).toEqual(["row", "16px", 2, "180px"]);
+  await page.setViewportSize({ width: 1000, height: 600 });
+  await expect.poll(state).toEqual(["row", "24px", 3, ""]);
+  await page.evaluate(() => {
+    const { stack, grid, button } = (globalThis as any).responsiveTest;
+    stack.setResponsive([]);
+    grid.setResponsive([]);
+    button.setResponsive([]);
+  });
+  expect(await state()).toEqual(["column", "8px", 1, "100px"]);
+  await page.evaluate(() => (globalThis as any).responsiveTest.root.dispose());
+});
+
+test("responsive rules reject invalid replacements and release listeners", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const box = UI.createBox({ width: 100 });
+    box.setResponsive([{ minWidth: 600, layout: { width: 200 } }]);
+    let rejected = false;
+    try { box.setResponsive([{ minWidth: 600, layout: { width: 300 } }, { minWidth: 600, layout: { width: 400 } }]); } catch { rejected = true; }
+    const active = box.element.style.width;
+    box.dispose();
+    let disposed = false;
+    try { box.setResponsive([]); } catch { disposed = true; }
+    (globalThis as any).disposedResponsive = box;
+    return [rejected, active, disposed];
+  });
+  expect(result).toEqual([true, "200px", true]);
+  await page.setViewportSize({ width: 400, height: 600 });
+  expect(await page.evaluate(() => (globalThis as any).disposedResponsive.element.style.width)).toBe("200px");
+});

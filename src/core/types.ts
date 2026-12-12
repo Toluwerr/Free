@@ -1,4 +1,5 @@
 import type { LayoutProperties } from "./layout.js";
+import type { ResponsiveLayout } from "./responsive.js";
 
 export type AttributeValue = string | number | boolean | null;
 
@@ -8,6 +9,7 @@ export interface ElementProperties {
   attributes?: Readonly<Record<string, AttributeValue>>;
   styles?: Readonly<Record<string, string | null>>;
   layout?: LayoutProperties;
+  responsive?: ResponsiveLayout;
 }
 
 export interface ElementHandle<E extends HTMLElement = HTMLElement> {
@@ -15,6 +17,7 @@ export interface ElementHandle<E extends HTMLElement = HTMLElement> {
   readonly disposed: boolean;
   update(properties: ElementProperties): this;
   setLayout(patch: LayoutProperties): this;
+  setResponsive(rules: ResponsiveLayout): this;
   append(child: ElementHandle): this;
   detach(): this;
   on<K extends keyof HTMLElementEventMap>(

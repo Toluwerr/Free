@@ -78,3 +78,30 @@ root.append(content);
 ```
 
 For a centered group, use a Stack with `align: "center"` and `justify: "center"`. Use a wrapping horizontal Stack for a flowing row. For aspect ratios, sticky content, absolute positioning and layers use shared layout properties on the relevant handle rather than introducing additional container types. Viewport-relative dimensions can use values such as `"100dvh"`.
+
+## Responsive layout
+
+Use `setResponsive(rules)` on any managed handle. Each rule contains a minimum viewport width in CSS pixels and a layout patch. Rules are applied from smallest to largest; a larger matching breakpoint overrides only the properties it declares. Base layout remains active below the first breakpoint.
+
+```js
+const actions = UI.createStack({ gap: 8 });
+actions.setResponsive([
+  { minWidth: 640, layout: { flexDirection: "row", gap: 16 } }
+]);
+
+const cards = UI.createGrid({ columns: 1, gap: 12 });
+cards.setResponsive([
+  { minWidth: 640, layout: { columns: 2 } },
+  { minWidth: 1024, layout: { columns: 3 } }
+]);
+
+const details = UI.createBox({ padding: 16 });
+details.setResponsive([
+  { minWidth: 0, layout: { display: "none" } },
+  { minWidth: 800, layout: { display: null } }
+]);
+```
+
+A null breakpoint value suppresses the shared layout setting for that property and restores the underlying component declaration. Calling `setResponsive([])` removes all rules. Calling `setResponsive` again replaces the previous rule set. Rule widths must be unique and non-negative. Rules react to viewport changes through native media queries, without resize polling. Media query listeners are released on replacement or disposal. The owner document must have a viewport when rules are supplied.
+
+Stack and Grid also accept `responsive` at creation. Plain managed elements accept it through creation and update properties. Layout options now also include display, flexDirection, flexWrap and a positive integer columns count. These are opt-in layout settings; the fixed theme and default designs are unchanged.

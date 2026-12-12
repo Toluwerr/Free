@@ -2,6 +2,8 @@ import type { ElementHandle, ElementProperties } from "./types.js";
 import { getStyleScope, retainStyle } from "./styles.js";
 import { layoutDeclarations } from "./layout.js";
 import type { LayoutProperties } from "./layout.js";
+import { bindResponsiveLayout } from "./responsive.js";
+import type { ResponsiveLayout } from "./responsive.js";
 
 const managedElements = new WeakSet<HTMLElement>();
 
@@ -13,6 +15,7 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
   #cleanups = new Set<() => void>();
   #text: Text | null = null;
   #layout = new Map<string, string>();
+  #responsive: ReturnType<typeof bindResponsiveLayout> | null = null;
   #layoutBase = new Map<string, { value: string; priority: string }>();
   #styles = new Set<{ css: string; scope: Document | ShadowRoot; release: () => void }>();
 
@@ -64,13 +67,18 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
 
   #applyLayout(): void {
     const style = this.element.style;
-    for (const name of this.#layout.keys()) {
+    const active = new Map(this.#layout);
+    for (const [name, value] of this.#responsive?.current() ?? []) {
+      if (value === null) active.delete(name);
+      else active.set(name, value);
+    }
+    for (const name of active.keys()) {
       this.#layoutBase.set(name, {
         value: style.getPropertyValue(name),
         priority: style.getPropertyPriority(name)
       });
     }
-    for (const [name, value] of this.#layout) style.setProperty(name, value);
+    for (const [name, value] of active) style.setProperty(name, value);
   }
 
   setLayout(patch: LayoutProperties): this {
@@ -82,6 +90,20 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
       if (value === null) this.#layout.delete(name);
       else this.#layout.set(name, value);
     }
+    this.#applyLayout();
+    return this;
+  }
+
+  setResponsive(rules: ResponsiveLayout): this {
+    this.#assertActive();
+    const next = bindResponsiveLayout(this.element.ownerDocument, rules, () => {
+      if (this.#disposed) return;
+      this.#restoreLayout();
+      this.#applyLayout();
+    });
+    this.#restoreLayout();
+    this.#responsive?.release();
+    this.#responsive = next;
     this.#applyLayout();
     return this;
   }
@@ -114,6 +136,7 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
     }
 
     if (properties.layout !== undefined) this.setLayout(properties.layout);
+    if (properties.responsive !== undefined) this.setResponsive(properties.responsive);
 
     if (properties.text !== undefined) {
       if (properties.text === null) {
@@ -209,6 +232,8 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
       attempt(release);
     }
     this.#cleanups.clear();
+    attempt(() => this.#responsive?.release());
+    this.#responsive = null;
     attempt(() => this.element.remove());
     this.#text = null;
     this.#layout.clear();

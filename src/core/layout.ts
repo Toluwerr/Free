@@ -37,6 +37,10 @@ export interface LayoutProperties {
   left?: LayoutValue | null;
   zIndex?: number | null;
   aspectRatio?: string | number | null;
+  display?: "none" | "block" | "inline-block" | "flex" | "inline-flex" | "grid" | "inline-grid" | null;
+  flexDirection?: "row" | "column" | "row-reverse" | "column-reverse" | null;
+  flexWrap?: "nowrap" | "wrap" | "wrap-reverse" | null;
+  columns?: number | null;
 }
 
 const names = {
@@ -53,7 +57,9 @@ const names = {
   alignItems: "align-items", justifyContent: "justify-content",
   order: "order", gridColumn: "grid-column", gridRow: "grid-row",
   position: "position", top: "top", right: "right", bottom: "bottom", left: "left",
-  zIndex: "z-index", aspectRatio: "aspect-ratio"
+  zIndex: "z-index", aspectRatio: "aspect-ratio",
+  display: "display", flexDirection: "flex-direction", flexWrap: "flex-wrap",
+  columns: "grid-template-columns"
 } as const satisfies Record<keyof LayoutProperties, string>;
 
 const lengths = new Set<string>([
@@ -96,7 +102,11 @@ export function layoutDeclarations(document: Document, patch: LayoutProperties):
       }
       if (name === "aspect-ratio" && value <= 0) throw new RangeError("Aspect ratio must be positive");
     }
-    const serialized = typeof value === "number" && lengths.has(name) ? value + "px" : String(value);
+    if (key === "columns" && (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1)) {
+      throw new RangeError("Grid columns must be a positive integer");
+    }
+    const serialized = key === "columns" ? "repeat(" + value + ", minmax(0, 1fr))" :
+      typeof value === "number" && lengths.has(name) ? value + "px" : String(value);
     probe.cssText = "";
     probe.setProperty(name, serialized);
     if (!probe.getPropertyValue(name)) throw new TypeError("Invalid layout value for " + key);

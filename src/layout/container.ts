@@ -22,6 +22,7 @@ function createContainer(
 
   setLayoutSize(handle, options);
   if (options.layout !== undefined) handle.setLayout(options.layout);
+  if (options.responsive !== undefined) handle.setResponsive(options.responsive);
   return handle;
 }
 

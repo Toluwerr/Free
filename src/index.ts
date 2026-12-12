@@ -22,3 +22,4 @@ export type { DateTimeFieldProps, DateTimeFieldHandle, DateTimeKind, DateTimeFie
 export type { LayoutProperties, LayoutValue } from "./core/index.js";
 export { createBox, createContainer, createSpacer } from "./layout/index.js";
 export type { BoxOptions, ContentContainerOptions, SpacerOptions } from "./layout/index.js";
+export type { LayoutBreakpoint, ResponsiveLayout } from "./core/index.js";
