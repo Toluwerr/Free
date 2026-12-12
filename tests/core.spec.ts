@@ -1946,3 +1946,34 @@ test("rejects cross-document ownership transfers without moving or disposing the
   });
   expect(result).toEqual([true, true, true, true, true, true]);
 });
+
+test("positions overlays against the layout viewport in standards and quirks documents", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createElement, createOverlay } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    return ["CSS1Compat", "BackCompat"].map(mode => {
+      const frame = document.createElement("iframe");
+      frame.style.cssText = "width:400px;height:300px;border:0";
+      document.body.append(frame);
+      const doc = frame.contentDocument!;
+      doc.open();
+      doc.write((mode === "CSS1Compat" ? "<!doctype html>" : "") + "<html><body></body></html>");
+      doc.close();
+      const root = createRoot(doc.body, { isolate: true });
+      const anchor = createElement("button", { text: "Anchor", styles: { position: "fixed", left: "100px", top: "80px", width: "60px", height: "30px", "box-sizing": "border-box" } }, doc);
+      root.append(anchor);
+      const overlay = createOverlay(root, anchor.element);
+      const content = createElement("div", { styles: { width: "140px", height: "96px" } }, doc);
+      overlay.content.append(content);
+      overlay.open();
+      const bounds = content.element.getBoundingClientRect();
+      const state = { mode: doc.compatMode, x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, maxHeight: overlay.content.element.style.maxHeight };
+      root.dispose();
+      frame.remove();
+      return state;
+    });
+  });
+  expect(result).toEqual([
+    { mode: "CSS1Compat", x: 100, y: 116, width: 140, height: 96, maxHeight: "284px" },
+    { mode: "BackCompat", x: 100, y: 116, width: 140, height: 96, maxHeight: "284px" }
+  ]);
+});

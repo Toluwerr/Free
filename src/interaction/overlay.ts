@@ -81,14 +81,13 @@ export function createOverlay(
       return;
     }
 
-    const viewportWidth = document.documentElement.clientWidth;
-    const viewportHeight = document.documentElement.clientHeight;
+    const viewport = document.compatMode === "BackCompat" ? document.body : document.documentElement;
+    const viewportWidth = viewport?.clientWidth || view!.innerWidth;
+    const viewportHeight = viewport?.clientHeight || view!.innerHeight;
     panel.style.maxWidth = `${Math.max(0, viewportWidth - edge * 2)}px`;
     panel.style.maxHeight = `${Math.max(0, viewportHeight - edge * 2)}px`;
 
     const target = options.getAnchorRect?.() ?? anchor.getBoundingClientRect();
-    panel.style.left = "0px";
-    panel.style.top = "0px";
     const size = panel.getBoundingClientRect();
     const opposite = { bottom: "top", top: "bottom", left: "right", right: "left" } as const;
     const available = {

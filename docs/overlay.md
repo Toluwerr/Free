@@ -14,7 +14,7 @@ overlay.close();
 overlay.dispose();
 ```
 
-Placement defaults to bottom; top, left and right are also available. Positioning flips to the opposite side when it has more available space and clamps the container to the layout viewport. Resize and scroll events and changes in anchor or panel dimensions schedule repositioning while open. Call reposition after other position changes that do not emit those events.
+Placement defaults to bottom; top, left and right are also available. Positioning flips to the opposite side when it has more available space and clamps the container to the layout viewport in both standards-mode and quirks-mode documents. Resize and scroll events and changes in anchor or panel dimensions schedule repositioning while open. Call reposition after other position changes that do not emit those events.
 
 Open overlays share a dismissal stack within their document. Escape and outside pointer interaction dismiss only the most recently opened overlay. The anchor and overlay content are treated as inside. Escape attempts to restore previous focus if focus was inside the overlay; outside interaction does not explicitly restore focus. The onDismiss callback reports user dismissal, not programmatic close or disposal.
 
