@@ -17,6 +17,6 @@ The root and public module subpaths are available through package exports. Inter
 
 ## Testing
 
-Use unit tests for isolated logic with meaningful edge cases. Unit tests are optional until such logic exists. Browser tests exercise DOM behavior using the actual standalone bundle and load both distribution formats from HTTP-served HTML documents. Console-style loading is exercised through Chromium DevTools Protocol runtime evaluation. See [HTML integration](integration.md). The build smoke check verifies package exports, declaration files, module identity and the browser global. Avoid redundant tests for trivial wrappers or naming changes.
+Use unit tests for isolated logic with meaningful edge cases. Unit tests are optional until such logic exists. Browser tests exercise DOM behavior, both compiled distribution formats, initialization in an existing document and managed removal. See [Integration](integration.md). The build smoke check verifies package exports, declaration files, module identity and the browser global. Avoid redundant tests for trivial wrappers or naming changes.
 
 GitHub Actions runs typechecking, build verification and browser tests.

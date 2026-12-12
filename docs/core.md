@@ -46,4 +46,4 @@ root.dispose();
 - Native DOM insertions are not managed ownership operations. Use managed append and cleanup for resources that require disposal.
 - The library does not automatically remove or dispose a root if external code detaches its host.
 
-See [Component system](components.md) and [HTML integration](integration.md) for composition, fixed theme application and mounting the compiled library.
+See [Component system](components.md) and [Integration](integration.md) for composition, fixed theme application and mounting the compiled library.

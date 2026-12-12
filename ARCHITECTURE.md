@@ -12,6 +12,10 @@
 | components | Composable public UI elements | core, theme, layout, motion, interaction, utils |
 | utils | Shared internal functions | None |
 
+## Runtime boundary
+
+The library depends on standard JavaScript, DOM and CSS capabilities rather than host-specific application or loading APIs. Distribution loading is independent of mounting and component ownership. Host-specific adapters are not part of the core architecture. Component-specific native API requirements are documented separately.
+
 ## Module boundaries
 
 - Each public module owns its entry point and exports only its supported interface.

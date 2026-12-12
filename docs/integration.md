@@ -1,81 +1,55 @@
-# HTML integration
+# Integration
 
-The library is framework-independent. Build the distribution with Node.js 22.12 or newer:
+The library is independent of application frameworks, host environments and loading mechanisms. It requires the DOM, JavaScript and CSS capabilities used by the selected components. No environment-specific adapter or runtime package is required.
+
+## Distribution
+
+Build using Node.js 22.12 or newer:
 
 ```sh
 npm install
 npm run build
 ```
 
-Serve the HTML document and compiled distribution through an HTTP server. The examples assume the dist directory is served relative to the HTML document. Generated builds are not committed.
+The distribution contains ES modules, TypeScript declarations and a self-contained standalone script. Node.js is a development requirement, not a runtime dependency.
 
-## Standalone script
-
-```html
-<div id="app"></div>
-<script src="./dist/browser.js"></script>
-<script>
-  const root = UI.createRoot(document.getElementById("app"), { isolate: true });
-  UI.applyTheme(root);
-
-  const panel = UI.createPanel({ title: "Settings" });
-  panel.content.append(UI.createInput({ label: "Project name" }));
-  root.append(panel);
-</script>
-```
-
-The standalone build exposes the provisional UI global. It includes all components and icon assets and does not require a module loader or runtime dependencies. Mount after the target exists.
-
-## ES modules
-
-```html
-<div id="app"></div>
-<script type="module">
-  import { createRoot, applyTheme, createPanel, createInput } from "./dist/index.js";
-
-  const root = createRoot(document.getElementById("app"), { isolate: true });
-  applyTheme(root);
-
-  const panel = createPanel({ title: "Settings" });
-  panel.content.append(createInput({ label: "Project name" }));
-  root.append(panel);
-</script>
-```
-
-Serve the complete dist directory for ES modules, including its shared chunks. Serve JavaScript files with a JavaScript MIME type. Loading ES modules directly through a file URL is not a supported deployment assumption. The package's bare module specifiers require a bundler or an import map in browsers.
-
-Choose one distribution format per composed interface. Handles from separate copies of the library cannot be mixed. Use root.dispose to remove the managed interface and its owned resources without removing the existing mount target or unrelated page content.
-
-Shadow DOM isolation is optional and not a security boundary. The fixed theme applies typography but does not automatically download DM Sans or impose a background. Native modal and popover support remains required for relevant overlays.
-
-## Verification
-
-The HTML regression tests serve actual compiled assets from a local HTTP server. They cover classic script and ES module loading, shared module identity, component composition, native field interaction, state updates and disposal while preserving existing document content.
-
-## Browser console
-
-On a page you own or are authorized to modify, the standalone distribution can be loaded after the document is ready. For example, serve the built assets alongside a local development page and enter the following in Chromium DevTools:
+### ES modules
 
 ```js
-await new Promise((resolve, reject) => {
-  const script = document.createElement("script");
-  script.src = "/dist/browser.js";
-  script.onload = () => {
-    script.remove();
-    resolve();
-  };
-  script.onerror = () => {
-    script.remove();
-    reject(new Error("Library loading failed"));
-  };
-  document.head.append(script);
-});
+import { createRoot, applyTheme, createPanel, createInput } from "./dist/index.js";
 
+const root = createRoot(document.body, { isolate: true });
+applyTheme(root);
+
+const panel = createPanel({ title: "Settings" });
+panel.content.append(createInput({ label: "Project name" }));
+root.append(panel);
+```
+
+The module path is illustrative. Resolve it using the available module loading mechanism. Package exports support the root and public subpaths. When serving compiled files directly, retain the shared chunks and use the appropriate JavaScript MIME type.
+
+### Standalone distribution
+
+Load `dist/browser.js` using the host's supported script loading mechanism. It exposes the provisional `UI` namespace.
+
+```js
 const root = UI.createRoot(document.body, { isolate: true });
 UI.applyTheme(root);
 root.append(UI.createButton({ label: "Ready" }));
 ```
 
-Keep the returned root handle. Call `root.dispose()` to remove the interface. The loaded UI namespace remains available for creating another root. Do not reload the standalone script while existing handles are in use. Use a trusted build and do not paste unfamiliar code into a developer console.
+The standalone build includes all components and icon assets. Choose one library instance for each managed composition; handles from separately loaded copies cannot be mixed.
 
-The asset URL in this example refers to the current page's own origin. The page must allow the script and styles under its security policy; the library does not bypass browser restrictions. The console regression exercises Chromium's DevTools Runtime evaluation interface on a controlled HTTP-served host without a preloaded library. Tampermonkey and additional browser security and compatibility verification remain separate steps.
+## Mounting and lifecycle
+
+Initialize after the target exists. A root can mount into an existing element or shadow root without replacing unrelated content. Isolation is optional. Apply the fixed theme to the root when its typography and foreground inheritance are needed.
+
+Retain the returned root handle. Call `root.dispose()` to release its managed elements, listeners, styles and owned resources. Disposal leaves the original mount target intact. Loading the library alone does not mount an interface.
+
+## Compatibility
+
+Compatibility is determined by available runtime capabilities, not by the name of the host application. The current distribution targets ES2022 and modern DOM and CSS implementations. Components that use native dialogs, popovers, pointer capture or browser animations require the corresponding APIs. A DOM-free runtime cannot render interfaces without a suitable DOM implementation.
+
+Script loading and style application remain subject to the host's security policies and permissions. Shadow DOM isolation is not a security boundary. The library does not override those policies. The fixed typography uses DM Sans when available, with a system fallback.
+
+See [Core](core.md), [Composition](composition.md) and the individual component documentation for ownership, lifecycle and component-specific requirements.
