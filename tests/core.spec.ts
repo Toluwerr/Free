@@ -1233,3 +1233,43 @@ test("filters combobox results, commits keyboard selection and restores the sele
   });
   expect(result).toEqual(["apple", "", ["apple"], 0, true]);
 });
+
+test("retains tab panel contents and navigates enabled tabs with focus preservation", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createInput, createTabs } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const changes: string[] = [];
+    const tabs = createTabs([
+      { id: "overview", label: "Overview" },
+      { id: "disabled", label: "Unavailable", disabled: true },
+      { id: "settings", label: "Settings" }
+    ], { label: "Workspace", onChange: id => changes.push(id) });
+    const input = createInput({ label: "Name", value: "Original" });
+    tabs.getContent("overview").append(input);
+    root.append(tabs);
+    Object.assign(globalThis, { tabsTest: { root, tabs, input, changes } });
+  });
+  const overview = page.getByRole("tab", { name: "Overview" });
+  const settings = page.getByRole("tab", { name: "Settings" });
+  await page.getByRole("textbox", { name: "Name" }).fill("Retained");
+  await overview.focus();
+  await overview.press("ArrowRight");
+  await expect(settings).toHaveAttribute("aria-selected", "true");
+  await expect(settings).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: "Overview" })).toHaveCount(0);
+  await settings.click();
+  await settings.press("Home");
+  await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Retained");
+  await page.getByRole("textbox", { name: "Name" }).focus();
+  const result = await page.evaluate(() => {
+    const { root, tabs, input, changes } = (globalThis as any).tabsTest;
+    tabs.setProps({ selected: "settings" });
+    const focused = root.shadowRoot.activeElement?.textContent;
+    let rejected = false;
+    try { tabs.setProps({ selected: "disabled" }); } catch { rejected = true; }
+    const state = [tabs.props.selected, focused, rejected, input.element.value, [...changes]];
+    root.dispose();
+    return [...state, input.disposed];
+  });
+  expect(result).toEqual(["settings", "Settings", true, "Retained", ["settings", "overview"], true]);
+});

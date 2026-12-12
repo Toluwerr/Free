@@ -52,3 +52,5 @@ export { createSelect } from "./controls/select.js";
 export type { SelectOption, SelectProps, SelectHandle } from "./controls/select.js";
 export { createCombobox } from "./controls/combobox.js";
 export type { ComboboxProps, ComboboxHandle } from "./controls/combobox.js";
+export { createTabs } from "./navigation/tabs.js";
+export type { TabItem, TabsProps, TabsHandle } from "./navigation/tabs.js";
