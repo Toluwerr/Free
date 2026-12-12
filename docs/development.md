@@ -11,7 +11,7 @@ npx playwright install chromium
 npm test
 ```
 
-The build produces ES modules and declaration files in `dist/`, with shared chunks to preserve module identity across entry points. The standalone, minified `dist/browser.js` exposes the provisional `UI` global. It does not require a module loader. The package remains private until its name and release policy are settled.
+The build produces ES modules and declaration files in `dist/`, with shared chunks to preserve module identity across entry points. The standalone, minified `dist/browser.js` exposes the provisional `UI` global. It does not require a module loader. The initial internal version is 0.1.0-alpha.1. The package remains private and its package identifier is provisional.
 
 The root and public module subpaths are available through package exports. Internal utilities are not exported. Generated files are not committed.
 
@@ -28,3 +28,9 @@ The composed rendering benchmark mounts 100 cards with text and interactive butt
 ## Distribution size
 
 Both ES module and standalone JavaScript outputs are minified. Shared module chunks preserve public export identity; the standalone script contains the full icon catalog and public API. The catalog deduplicates identical SVG geometry without removing aliases. Run `npm run report:size` after building to inspect raw, gzip and Brotli sizes for each script and aggregate sizes by distribution format. Aggregate compressed module sizes represent separate file compression, not the payload of every import. Size reporting runs in verification without a machine-dependent performance threshold. There are no runtime package dependencies.
+
+## Versioned builds
+
+After all browser matrix jobs pass, the workflow builds the current commit and uploads its complete distribution and documentation as a versioned workflow artifact. The artifact name includes the package version and commit SHA. It is not an npm publication or a stable release. Generated distribution files remain outside the source tree. Keep the standalone license notice and all ES module chunks when redistributing the build.
+
+The pre-release version identifies the current API snapshot. A public package name, project licensing and stable release policy require separate decisions.
