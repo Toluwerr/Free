@@ -2903,3 +2903,60 @@ test("navigation links retain native destinations and tabs no longer have underl
   });
   expect(result).toEqual(["A", "https://example.com/docs", "page", false, "true", "none", "none"]);
 });
+
+test("dynamic tabs retain panel state across insertion, reorder and removal", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const tabs = UI.createTabs([{ id: "a", label: "A" }, { id: "b", label: "B", closable: true }]);
+    const a = tabs.getContent("a");
+    const b = tabs.getContent("b");
+    const input = UI.createInput({ label: "Name", value: "Retained" });
+    a.append(input);
+    root.append(tabs);
+    tabs.addTab({ id: "c", label: "C" }, 1).moveTab("b", 0);
+    const order = tabs.getItems().map(item => item.id);
+    const preserved = tabs.getContent("a") === a && input.element.value === "Retained";
+    tabs.setProps({ selected: "b" });
+    tabs.removeTab("b");
+    const selected = tabs.props.selected;
+    tabs.setItems([]);
+    const empty = [tabs.props.selected, tabs.element.querySelectorAll('[role="tab"]').length, a.disposed, b.disposed, input.disposed];
+    tabs.addTab({ id: "new", label: "New" });
+    const restored = tabs.props.selected;
+    root.dispose();
+    return [order, preserved, selected, empty, restored];
+  });
+  expect(result).toEqual([["b", "a", "c"], true, "a", ["", 0, true, true, true], "new"]);
+});
+
+test("closable tabs support keyboard closure and opt-in keyboard reordering", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const events: string[] = [];
+    const tabs = UI.createTabs([{ id: "a", label: "A", closable: true }, { id: "b", label: "B", closable: true }], {
+      reorderable: true,
+      onChange: id => events.push("select:" + id),
+      onClose: id => events.push("close:" + id),
+      onReorder: ids => events.push("order:" + ids.join(","))
+    });
+    root.append(tabs);
+    (globalThis as any).dynamicTabsTest = { root, tabs, events };
+  });
+  const a = page.getByRole("tab", { name: "A", exact: true });
+  await a.focus();
+  await a.press("Shift+ArrowRight");
+  await expect(a).toBeFocused();
+  await a.press("Delete");
+  await expect(page.getByRole("tab", { name: "B", exact: true })).toBeFocused();
+  await expect(a).toHaveCount(0);
+  await page.getByRole("button", { name: "Close B" }).click();
+  const result = await page.evaluate(() => {
+    const { root, tabs, events } = (globalThis as any).dynamicTabsTest;
+    const state = [tabs.props.selected, [...events]];
+    root.dispose();
+    return state;
+  });
+  expect(result).toEqual(["", ["order:b,a", "close:a", "select:b", "close:b", "select:"]]);
+});
