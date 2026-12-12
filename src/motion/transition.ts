@@ -66,7 +66,7 @@ export function createTransition(
       ?.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
     if (reduced || duration === 0 || current === target) {
-      settle(false);
+      settle(pending?.forward === forward);
       animation.pause();
       animation.currentTime = target;
       return Promise.resolve(true);

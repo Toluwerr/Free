@@ -2142,3 +2142,78 @@ test("keeps anchored overlays interactive inside modal surfaces and dismisses th
   });
   expect(disposed).toEqual([true, true, true, 0]);
 });
+
+test("settles repeated and interrupted transition requests consistently at their requested endpoints", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { createRoot, createElement, createTransition } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const item = createElement("div");
+    root.append(item);
+    const transition = createTransition(item, [{ opacity: 0 }, { opacity: 1 }], { duration: 1000, easing: "linear" });
+    const animation = item.element.getAnimations()[0]!;
+    const opening = transition.play(true);
+    const repeated = transition.play(true);
+    animation.currentTime = 300;
+    const closing = transition.play(false);
+    animation.currentTime = 200;
+    const reopening = transition.play(true);
+    animation.currentTime = 1000;
+    const endpoint = transition.play(true);
+    const outcomes = await Promise.all([opening, closing, reopening, endpoint]);
+    const opacity = getComputedStyle(item.element).opacity;
+    const interrupted = transition.play(false);
+    root.dispose();
+    return [opening === repeated, ...outcomes, opacity, await interrupted, transition.disposed, item.element.getAnimations().length];
+  });
+  expect(result).toEqual([true, false, false, true, true, "1", false, true, 0]);
+});
+
+test("measures composed rendering and repeated mounting without retaining managed resources", async ({ page, browserName }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createGrid, createCard, createButton, createText, applyTheme } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const host = document.createElement("main");
+    host.textContent = "Existing content";
+    document.body.append(host);
+    const initialStyles = document.head.querySelectorAll("style").length;
+    const samples: { mount: number; update: number; dispose: number }[] = [];
+    const count = 100;
+    for (let cycle = 0; cycle < 6; cycle++) {
+      const start = performance.now();
+      const root = createRoot(host, { isolate: true });
+      applyTheme(root);
+      const grid = createGrid({ minColumnWidth: 120, gap: 8 });
+      const items = Array.from({ length: count }, (_, i) => {
+        const card = createCard({ title: "Item " + i });
+        const label = createText({ text: "Ready" });
+        const button = createButton({ label: "Update", onClick: () => label.setProps({ text: "Updated" }) });
+        card.content.append(label).append(button);
+        grid.append(card);
+        return { card, label, button };
+      });
+      root.append(grid);
+      grid.element.getBoundingClientRect();
+      const mounted = performance.now();
+      for (const { button } of items) button.element.click();
+      grid.element.getBoundingClientRect();
+      const updated = performance.now();
+      const correct = items.every(({ label }) => label.props.text === "Updated");
+      root.dispose();
+      const disposed = performance.now();
+      const retained = items.some(({ card, label, button }) => [card, label, button].some(handle => !handle.disposed || handle.element.isConnected));
+      if (!correct || retained || root.host.isConnected || root.shadowRoot!.querySelectorAll("style").length ||
+        document.head.querySelectorAll("style").length !== initialStyles || host.textContent !== "Existing content") {
+        throw new Error("Managed rendering or cleanup failed");
+      }
+      if (cycle > 0) samples.push({ mount: mounted - start, update: updated - mounted, dispose: disposed - updated });
+    }
+    host.remove();
+    const median = (key: "mount" | "update" | "dispose") => samples.map(sample => sample[key]).sort((a, b) => a - b)[2]!;
+    return { count, cycles: samples.length, mountMs: median("mount"), updateMs: median("update"), disposeMs: median("dispose") };
+  });
+  console.log(JSON.stringify({ benchmark: "composed-rendering", browser: browserName, ...result }));
+  expect(result.count).toBe(100);
+  expect(result.cycles).toBe(5);
+  for (const value of [result.mountMs, result.updateMs, result.disposeMs]) {
+    expect(Number.isFinite(value) && value >= 0).toBe(true);
+  }
+});

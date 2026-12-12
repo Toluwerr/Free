@@ -12,7 +12,7 @@ await transition.play(true);
 await transition.play(false);
 ```
 
-Call `play(true)` to move toward the second state and `play(false)` to move toward the first. Reversing preserves the current timeline position instead of starting over. A playback promise resolves true when its requested endpoint is reached, or false when superseded or disposed. Repeated requests in the same direction share the active playback.
+Call `play(true)` to move toward the second state and `play(false)` to move toward the first. Reversing preserves the current timeline position instead of starting over. A playback promise resolves true when its requested endpoint is reached, or false when superseded or disposed. Repeated requests in the same direction share the active playback while it is in progress. If the requested endpoint has already been reached, outstanding playback in that direction resolves successfully even when the completion callback has not yet run.
 
 The animation holds its endpoint until disposed. Disposing the transition or its managed element cancels it and releases its resources. Disposing the transition removes the animation effect and restores underlying styles.
 
