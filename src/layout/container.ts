@@ -20,7 +20,9 @@ function createContainer(
     }
   }, ownerDocument);
 
-  return setLayoutSize(handle, options);
+  setLayoutSize(handle, options);
+  if (options.layout !== undefined) handle.setLayout(options.layout);
+  return handle;
 }
 
 export function createStack(

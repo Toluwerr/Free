@@ -6,6 +6,7 @@ const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const root = await import(pkg.name);
 const core = await import(`${pkg.name}/core`);
 const components = await import(`${pkg.name}/components`);
+const layout = await import(`${pkg.name}/layout`);
 
 for (const key of ["createElement", "adoptElement", "createRoot"]) {
   assert.equal(typeof root[key], "function");
@@ -30,6 +31,12 @@ assert.equal(typeof browser.UI.createElement, "function");
 assert.equal(typeof browser.UI.adoptElement, "function");
 assert.equal(typeof browser.UI.createRoot, "function");
 assert.equal("createMount" in browser.UI, false);
+
+for (const key of ["createBox", "createContainer", "createSpacer"]) {
+  assert.equal(typeof root[key], "function");
+  assert.equal(root[key], layout[key]);
+  assert.equal(typeof browser.UI[key], "function");
+}
 
 const factories = Object.keys(components).filter(key => key.startsWith("create") && key !== "createComponent");
 assert.equal(factories.length, 75);

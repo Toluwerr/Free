@@ -2649,3 +2649,50 @@ test("shared layout preserves managed updates and rejects invalid patches", asyn
   });
   expect(result).toEqual([["80px", "16px", "6px", "-3px"], true, true, ["50px", "6px"], true]);
 });
+
+test("neutral layout primitives compose with existing components", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const host = UI.createBox({ width: 400 });
+    const content = UI.createContainer({ maxWidth: 200 });
+    const row = UI.createStack({ direction: "horizontal", layout: { height: 40 } });
+    const first = UI.createBox({ width: 20, shrink: 0 });
+    const flexible = UI.createSpacer();
+    const fixed = UI.createSpacer({ size: 12 });
+    const last = UI.createBox({ width: 20, shrink: 0 });
+    row.append(first).append(flexible).append(fixed).append(last);
+    content.append(row);
+    host.append(content);
+    root.append(host);
+    const width = (handle: ReturnType<typeof UI.createBox>) => handle.element.getBoundingClientRect().width;
+    const dimensions = [width(content), width(flexible), width(fixed), row.element.getBoundingClientRect().height];
+    const centered = content.element.getBoundingClientRect().left - host.element.getBoundingClientRect().left;
+    content.setLayout({ maxWidth: 300 });
+    const resized = width(content);
+    const hidden = flexible.element.getAttribute("aria-hidden");
+    root.dispose();
+    return [dimensions, centered, resized, hidden, fixed.disposed, row.disposed];
+  });
+  expect(result).toEqual([[200, 148, 12, 40], 100, 300, "true", true, true]);
+});
+
+test("layout primitives keep native ownership and reject invalid sizing", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const doc = document.implementation.createHTMLDocument();
+    const box = UI.createBox({ aspectRatio: "2 / 1" }, doc);
+    const spacer = UI.createSpacer({ size: 8 }, doc);
+    const grid = UI.createGrid({ columns: 2, layout: { columnGap: 20 } }, doc);
+    box.append(grid);
+    grid.append(spacer);
+    const owner = spacer.element.ownerDocument === doc;
+    const gap = grid.element.style.columnGap;
+    const ratio = box.element.style.aspectRatio;
+    let invalid = false;
+    try { UI.createSpacer({ size: -2 }, doc); } catch { invalid = true; }
+    box.dispose();
+    return [owner, gap, ratio, invalid, spacer.disposed];
+  });
+  expect(result).toEqual([true, "20px", "2 / 1", true, true]);
+});

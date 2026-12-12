@@ -48,3 +48,33 @@ Supported properties cover dimensions, flex growth and basis, padding, margins, 
 Plain managed elements also accept `layout` in `createElement` and `update`. Existing component factories use their normal component options followed by `setLayout`.
 
 No theme, color, font, border, shadow or animation settings are exposed through this API. Responsive behavior and advanced scrolling are separate features.
+
+## Layout primitives
+
+- `createBox(options?)` is a neutral block container with border-box sizing and zero minimum dimensions. Options are shared layout properties.
+- `createContainer(options?)` fills the available width and centers horizontally. Set `maxWidth` to constrain content. It introduces no surface styling.
+- `createSpacer(options?)` reserves space along the main axis of a flex layout. Without a size it grows to fill available space. Pass `size` for a fixed spacer or `grow` to adjust how free space is distributed. It is decorative and should not contain children. For uniform spacing use the parent gap instead.
+- Stack and Grid accept an optional `layout` object for additional shared layout properties at creation. Their existing options and defaults are preserved.
+
+All three primitives return managed handles and accept an optional owner document. Use `setLayout` to adjust them after creation.
+
+```js
+const root = UI.createRoot(document.body, { isolate: true });
+UI.applyTheme(root);
+const content = UI.createContainer({ maxWidth: 720, padding: 16 });
+const column = UI.createStack({ gap: 12 });
+const row = UI.createStack({
+  direction: "horizontal", align: "center",
+  layout: { minHeight: 44 }
+});
+row.append(UI.createText({ text: "Actions" }));
+row.append(UI.createSpacer());
+row.append(UI.createButton({ label: "Save" }));
+const box = UI.createBox({ minHeight: 80, padding: 12 });
+box.append(UI.createText({ text: "Content" }));
+column.append(row).append(box);
+content.append(column);
+root.append(content);
+```
+
+For a centered group, use a Stack with `align: "center"` and `justify: "center"`. Use a wrapping horizontal Stack for a flowing row. For aspect ratios, sticky content, absolute positioning and layers use shared layout properties on the relevant handle rather than introducing additional container types. Viewport-relative dimensions can use values such as `"100dvh"`.
