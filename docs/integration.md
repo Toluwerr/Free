@@ -52,4 +52,30 @@ Shadow DOM isolation is optional and not a security boundary. The fixed theme ap
 
 The HTML regression tests serve actual compiled assets from a local HTTP server. They cover classic script and ES module loading, shared module identity, component composition, native field interaction, state updates and disposal while preserving existing document content.
 
-Browser console and Tampermonkey integration, content security policies and broader browser compatibility are addressed in subsequent steps.
+## Browser console
+
+On a page you own or are authorized to modify, the standalone distribution can be loaded after the document is ready. For example, serve the built assets alongside a local development page and enter the following in Chromium DevTools:
+
+```js
+await new Promise((resolve, reject) => {
+  const script = document.createElement("script");
+  script.src = "/dist/browser.js";
+  script.onload = () => {
+    script.remove();
+    resolve();
+  };
+  script.onerror = () => {
+    script.remove();
+    reject(new Error("Library loading failed"));
+  };
+  document.head.append(script);
+});
+
+const root = UI.createRoot(document.body, { isolate: true });
+UI.applyTheme(root);
+root.append(UI.createButton({ label: "Ready" }));
+```
+
+Keep the returned root handle. Call `root.dispose()` to remove the interface. The loaded UI namespace remains available for creating another root. Do not reload the standalone script while existing handles are in use. Use a trusted build and do not paste unfamiliar code into a developer console.
+
+The asset URL in this example refers to the current page's own origin. The page must allow the script and styles under its security policy; the library does not bypass browser restrictions. The console regression exercises Chromium's DevTools Runtime evaluation interface on a controlled HTTP-served host without a preloaded library. Tampermonkey and additional browser security and compatibility verification remain separate steps.

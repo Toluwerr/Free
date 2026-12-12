@@ -53,9 +53,9 @@ test.beforeAll(async () => {
   const files = new Map<string, Buffer>();
   await assets("dist", "/dist", files);
   server = createServer((request, response) => {
-    if (request.url === "/classic" || request.url === "/module") {
+    if (request.url === "/classic" || request.url === "/module" || request.url === "/host") {
       response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      response.end(documentFor(request.url === "/classic" ? classic : module));
+      response.end(documentFor(request.url === "/classic" ? classic : request.url === "/module" ? module : ""));
       return;
     }
     const asset = files.get(request.url ?? "");
@@ -98,3 +98,45 @@ for (const format of ["classic", "module"]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("loads the standalone library after navigation and removes only its managed interface", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(origin + "/host");
+  expect(await page.evaluate(() => typeof (globalThis as any).UI)).toBe("undefined");
+  const client = await page.context().newCDPSession(page);
+  const evaluated = await client.send("Runtime.evaluate", {
+    expression: `(async () => {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "/dist/browser.js";
+        script.onload = () => { script.remove(); resolve(); };
+        script.onerror = () => { script.remove(); reject(new Error("Library loading failed")); };
+        document.head.append(script);
+      });
+      const root = UI.createRoot(document.getElementById("mount"), { isolate: true });
+      UI.applyTheme(root);
+      const count = UI.createText({ text: "0" });
+      let value = 0;
+      root.append(UI.createButton({ label: "Increment", onClick: () => count.setProps({ text: String(++value) }) })).append(count);
+      globalThis.integrationRoot = root;
+      return typeof UI.createRoot;
+    })()`,
+    awaitPromise: true,
+    returnByValue: true
+  });
+  expect(evaluated.exceptionDetails).toBeUndefined();
+  expect(evaluated.result.value).toBe("function");
+  await page.getByRole("button", { name: "Increment" }).click();
+  await expect(page.getByText("1", { exact: true })).toBeVisible();
+  const disposed = await client.send("Runtime.evaluate", {
+    expression: "integrationRoot.dispose(); delete globalThis.integrationRoot;",
+    returnByValue: true
+  });
+  expect(disposed.exceptionDetails).toBeUndefined();
+  await expect(page.locator("#mount")).toBeEmpty();
+  await expect(page.getByText("Existing page content")).toBeVisible();
+  expect(await page.evaluate(() => document.querySelectorAll("style").length)).toBe(0);
+  expect(errors).toEqual([]);
+  await client.detach();
+});
