@@ -44,7 +44,11 @@ export function createOverlay(
     attributes: { popover: "manual" },
     styles: {
       position: "fixed",
-      inset: "auto",
+      inset: "0 auto auto 0",
+      width: "max-content",
+      height: "max-content",
+      "min-width": "0px",
+      "min-height": "0px",
       margin: "0",
       padding: "0",
       border: "0",
@@ -83,6 +87,8 @@ export function createOverlay(
     panel.style.maxHeight = `${Math.max(0, viewportHeight - edge * 2)}px`;
 
     const target = options.getAnchorRect?.() ?? anchor.getBoundingClientRect();
+    panel.style.left = "0px";
+    panel.style.top = "0px";
     const size = panel.getBoundingClientRect();
     const opposite = { bottom: "top", top: "bottom", left: "right", right: "left" } as const;
     const available = {

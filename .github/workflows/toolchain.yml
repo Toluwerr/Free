@@ -29,3 +29,10 @@ jobs:
       - run: npm run verify
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test:browser -- --browser=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure-${{ matrix.browser }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

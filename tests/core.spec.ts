@@ -1387,17 +1387,17 @@ test("opens and dismisses a managed popover while preserving content and trigger
   });
   const trigger = page.getByRole("button", { name: "Filters", exact: true });
   const panel = page.getByRole("dialog", { name: "Filter settings" });
-  await trigger.click();
+  await trigger.click({ timeout: 5000 });
   await expect(panel).toBeVisible();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await expect(panel).toBeFocused();
-  await panel.getByRole("textbox", { name: "Search" }).fill("Retained");
-  await panel.getByRole("textbox", { name: "Search" }).press("Escape");
+  await panel.getByRole("textbox", { name: "Search" }).fill("Retained", { timeout: 5000 });
+  await panel.getByRole("textbox", { name: "Search" }).press("Escape", { timeout: 5000 });
   await expect(panel).toHaveCount(0);
   await expect(trigger).toBeFocused();
   await trigger.click();
   await expect(panel.getByRole("textbox", { name: "Search" })).toHaveValue("Retained");
-  await page.getByRole("button", { name: "Outside", exact: true }).click();
+  await page.getByRole("button", { name: "Outside", exact: true }).click({ timeout: 5000 });
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   const result = await page.evaluate(() => {
     const { root, trigger, popover, input, changes } = (globalThis as any).popoverTest;
@@ -1447,13 +1447,14 @@ test("opens a context menu at the pointer and supports keyboard actions and mana
     const { root, target, menu, selected } = (globalThis as any).contextMenuTest;
     menu.open({ x: 100, y: 100 });
     const bounds = menu.element.getBoundingClientRect();
+    const outer = menu.element.parentElement.getBoundingClientRect();
     const positioned = Math.abs(bounds.x - 100) <= 1 && Math.abs(bounds.y - 106) <= 1;
     menu.dispose();
-    const state = [positioned, [...selected], target.disposed, target.element.hasAttribute("aria-haspopup"), root.shadowRoot.querySelectorAll("[popover]").length];
+    const state = { positioned, bounds: [bounds.x, bounds.y], outer: [outer.x, outer.y], selected: [...selected], targetDisposed: target.disposed, hasPopup: target.element.hasAttribute("aria-haspopup"), remaining: root.shadowRoot.querySelectorAll("[popover]").length };
     root.dispose();
     return state;
   });
-  expect(result).toEqual([true, ["copy"], false, false, 0]);
+  expect(result, `Menu bounds: ${result.bounds}; overlay bounds: ${result.outer}`).toMatchObject({ positioned: true, selected: ["copy"], targetDisposed: false, hasPopup: false, remaining: 0 });
 });
 
 test("preserves native dialog modality, dismissals, content and focus restoration", async ({ page }) => {
