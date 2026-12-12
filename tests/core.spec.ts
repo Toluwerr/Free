@@ -2609,3 +2609,43 @@ test("step navigation and file list keep consumer state boundaries", async ({ pa
   });
   expect(result).toEqual(["b", "step", ["b", "2"], true, true, true]);
 });
+
+test("shared layout is opt-in, chainable and restores component sizing", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const button = UI.createButton({ label: "Save" });
+    root.append(button);
+    const before = getComputedStyle(button.element).paddingLeft;
+    const same = button.setLayout({ width: 180, margin: 8, padding: 12, paddingLeft: 20 }) === button;
+    const computed = getComputedStyle(button.element);
+    const configured = [computed.width, computed.marginTop, computed.paddingTop, computed.paddingLeft];
+    button.setProps({ label: "Updated" });
+    const afterProps = getComputedStyle(button.element).width;
+    button.setLayout({ padding: null, width: null, margin: null });
+    const restored = getComputedStyle(button.element).paddingLeft === before;
+    root.dispose();
+    return [same, configured, afterProps, restored, button.disposed];
+  });
+  expect(result).toEqual([true, ["180px", "8px", "12px", "20px"], "180px", true, true]);
+});
+
+test("shared layout preserves managed updates and rejects invalid patches", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const handle = UI.createElement("div", { styles: { padding: "4px", width: "40px" }, layout: { width: 80, paddingLeft: 16 } });
+    document.body.append(handle.element);
+    handle.update({ styles: { width: "50px", padding: "6px" }, layout: { marginTop: -3 } });
+    const active = [handle.element.style.width, handle.element.style.paddingLeft, handle.element.style.paddingTop, handle.element.style.marginTop];
+    let rejected = false;
+    try { handle.setLayout({ width: 100, grow: -1 }); } catch { rejected = true; }
+    const unchanged = handle.element.style.width === "80px";
+    handle.setLayout({ width: null, paddingLeft: null });
+    const base = [handle.element.style.width, handle.element.style.paddingLeft];
+    handle.dispose();
+    let disposed = false;
+    try { handle.setLayout({ width: 20 }); } catch { disposed = true; }
+    return [active, rejected, unchanged, base, disposed];
+  });
+  expect(result).toEqual([["80px", "16px", "6px", "-3px"], true, true, ["50px", "6px"], true]);
+});

@@ -1,5 +1,7 @@
 import type { ElementHandle, ElementProperties } from "./types.js";
 import { getStyleScope, retainStyle } from "./styles.js";
+import { layoutDeclarations } from "./layout.js";
+import type { LayoutProperties } from "./layout.js";
 
 const managedElements = new WeakSet<HTMLElement>();
 
@@ -10,6 +12,8 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
   #children = new Set<ManagedElement<HTMLElement>>();
   #cleanups = new Set<() => void>();
   #text: Text | null = null;
+  #layout = new Map<string, string>();
+  #layoutBase = new Map<string, { value: string; priority: string }>();
   #styles = new Set<{ css: string; scope: Document | ShadowRoot; release: () => void }>();
 
   constructor(element: E) {
@@ -49,6 +53,39 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
     for (const child of this.#children) child.#syncStyles();
   }
 
+  #restoreLayout(): void {
+    const style = this.element.style;
+    for (const [name, base] of this.#layoutBase) {
+      if (base.value) style.setProperty(name, base.value, base.priority);
+      else style.removeProperty(name);
+    }
+    this.#layoutBase.clear();
+  }
+
+  #applyLayout(): void {
+    const style = this.element.style;
+    for (const name of this.#layout.keys()) {
+      this.#layoutBase.set(name, {
+        value: style.getPropertyValue(name),
+        priority: style.getPropertyPriority(name)
+      });
+    }
+    for (const [name, value] of this.#layout) style.setProperty(name, value);
+  }
+
+  setLayout(patch: LayoutProperties): this {
+    this.#assertActive();
+    const declarations = layoutDeclarations(this.element.ownerDocument, patch);
+    if (!declarations.size) return this;
+    this.#restoreLayout();
+    for (const [name, value] of declarations) {
+      if (value === null) this.#layout.delete(name);
+      else this.#layout.set(name, value);
+    }
+    this.#applyLayout();
+    return this;
+  }
+
   update(properties: ElementProperties): this {
     this.#assertActive();
 
@@ -64,13 +101,19 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
       }
     }
 
-    for (const [name, value] of Object.entries(properties.styles ?? {})) {
-      if (value === null) {
-        this.element.style.removeProperty(name);
-      } else {
-        this.element.style.setProperty(name, value);
+    if (properties.styles !== undefined) {
+      this.#restoreLayout();
+      try {
+        for (const [name, value] of Object.entries(properties.styles)) {
+          if (value === null) this.element.style.removeProperty(name);
+          else this.element.style.setProperty(name, value);
+        }
+      } finally {
+        this.#applyLayout();
       }
     }
+
+    if (properties.layout !== undefined) this.setLayout(properties.layout);
 
     if (properties.text !== undefined) {
       if (properties.text === null) {
@@ -168,6 +211,8 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
     this.#cleanups.clear();
     attempt(() => this.element.remove());
     this.#text = null;
+    this.#layout.clear();
+    this.#layoutBase.clear();
     managedElements.delete(this.element);
 
     if (errors.length) throw new AggregateError(errors, "Element disposal failed");

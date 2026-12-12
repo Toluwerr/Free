@@ -18,3 +18,5 @@ export { createFilePicker, createFileDropzone, createFormField, createFieldset, 
 export type { FilePickerProps, FilePickerHandle, FileDropzoneProps, FileDropzoneHandle, FormFieldProps, FormFieldHandle, FieldsetProps, FieldsetHandle, ColorPickerProps, ColorPickerHandle, CircularProgressProps, CircularProgressHandle, RatingControlProps, RatingControlHandle, SelectionSummaryProps, SelectionSummaryHandle, CountdownProps, CountdownHandle } from "./components/index.js";
 export { createDateTimeField, createMeter, createKeyboardShortcut, createToggleGroup, createTagInput, createStepNavigation, createFileList } from "./components/index.js";
 export type { DateTimeFieldProps, DateTimeFieldHandle, DateTimeKind, DateTimeFieldOptions, MeterProps, MeterHandle, KeyboardShortcutProps, KeyboardShortcutHandle, ToggleGroupProps, ToggleGroupHandle, ToggleGroupItem, TagInputProps, TagInputHandle, StepNavigationProps, StepNavigationHandle, NavigationStep, FileListProps, FileListHandle, FileListItem } from "./components/index.js";
+
+export type { LayoutProperties, LayoutValue } from "./core/index.js";

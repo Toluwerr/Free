@@ -1,3 +1,5 @@
+import type { LayoutProperties } from "./layout.js";
+
 export type AttributeValue = string | number | boolean | null;
 
 export interface ElementProperties {
@@ -5,12 +7,14 @@ export interface ElementProperties {
   className?: string;
   attributes?: Readonly<Record<string, AttributeValue>>;
   styles?: Readonly<Record<string, string | null>>;
+  layout?: LayoutProperties;
 }
 
 export interface ElementHandle<E extends HTMLElement = HTMLElement> {
   readonly element: E;
   readonly disposed: boolean;
   update(properties: ElementProperties): this;
+  setLayout(patch: LayoutProperties): this;
   append(child: ElementHandle): this;
   detach(): this;
   on<K extends keyof HTMLElementEventMap>(
