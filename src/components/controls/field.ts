@@ -76,12 +76,14 @@ export function createField<P extends FieldProps, E extends HTMLInputElement | H
 
   field.on("input", event => {
     if (field.element.matches(":disabled") || field.element.readOnly) return;
-    component.props.onInput?.(syncValue(), event);
+    const value = syncValue();
+    component.props.onInput?.(value, event);
   });
 
   field.on("change", event => {
     if (field.element.matches(":disabled") || field.element.readOnly) return;
-    component.props.onChange?.(syncValue(), event);
+    const value = syncValue();
+    component.props.onChange?.(value, event);
   });
 
   return component;

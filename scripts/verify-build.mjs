@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm";
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const root = await import(pkg.name);
 const core = await import(`${pkg.name}/core`);
+const components = await import(`${pkg.name}/components`);
 
 for (const key of ["createElement", "createRoot"]) {
   assert.equal(typeof root[key], "function");
@@ -28,6 +29,14 @@ runInNewContext(await readFile("dist/browser.js", "utf8"), browser);
 assert.equal(typeof browser.UI.createElement, "function");
 assert.equal(typeof browser.UI.createRoot, "function");
 assert.equal("createMount" in browser.UI, false);
+
+const factories = Object.keys(components).filter(key => key.startsWith("create") && key !== "createComponent");
+assert.equal(factories.length, 39);
+for (const key of Object.keys(components)) {
+  assert.equal(root[key], components[key], `Root component export: ${key}`);
+  assert.equal(typeof browser.UI[key], typeof components[key], `Browser component export: ${key}`);
+}
+for (const key of factories) assert.equal(typeof browser.UI[key], "function");
 
 const upstream = JSON.parse(await readFile("node_modules/lucide-static/icon-nodes.json", "utf8"));
 const { readdir } = await import("node:fs/promises");

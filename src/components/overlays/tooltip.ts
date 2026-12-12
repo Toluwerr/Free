@@ -26,8 +26,6 @@ let nextTooltip = 0;
 const tooltipStyle = `
 [data-ui-tooltip] {
   width: max-content;
-  color: ${color.onAccent};
-  font: ${typography.weightMedium} ${typography.sizeXs}/${typography.lineHeightNormal} ${typography.fontFamily};
   overflow-wrap: anywhere;
 }
 `;
@@ -102,6 +100,8 @@ export function createTooltip(
 
   panel.update({ styles: {
     background: color.text,
+    color: color.onAccent,
+    font: `${typography.weightMedium} ${typography.sizeXs}/${typography.lineHeightNormal} ${typography.fontFamily}`,
     padding: `${space.xs} ${space.sm}`,
     "border-radius": radius.sm,
     "box-shadow": elevation.low

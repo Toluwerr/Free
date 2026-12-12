@@ -1699,3 +1699,55 @@ test("composes skeleton placeholders with layout sizing and updates their shape 
   });
   expect(result).toEqual(["12px", "none", "40px", "40px", true, "32px", "32px", "true", false, true, true]);
 });
+
+test("composes fields, tabs, toolbar and tooltip without competing state or keyboard ownership", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, applyTheme, createPanel, createToolbar, createButton, createTabs, createInput, createTextarea, createTooltip, createStack, createNotification } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    applyTheme(root);
+    const panel = createPanel({ title: "Project settings" });
+    const toolbar = createToolbar({ label: "Project actions" });
+    const save = createButton({ label: "Save" });
+    const tabs = createTabs([{ id: "general", label: "General" }, { id: "advanced", label: "Advanced" }]);
+    const fields = createStack({ gap: 8 });
+    const name = createInput({ label: "Project name" });
+    const description = createTextarea({ label: "Description" });
+    fields.append(name).append(description);
+    tabs.getContent("general").append(fields);
+    toolbar.leading.append(save).append(tabs);
+    panel.content.append(toolbar);
+    root.append(panel);
+    const tooltip = createTooltip(root, save, { text: "Save settings", delay: 0, placement: "bottom" });
+    save.setProps({ onClick: () => createNotification(panel.content, { title: "Saved", tone: "success" }) });
+    Object.assign(globalThis, { compositionTest: { root, panel, toolbar, tabs, name, description, tooltip } });
+  });
+  const general = page.getByRole("tab", { name: "General" });
+  const advanced = page.getByRole("tab", { name: "Advanced" });
+  await expect(general).toHaveAttribute("tabindex", "0");
+  await expect(advanced).toHaveAttribute("tabindex", "-1");
+  const name = page.getByRole("textbox", { name: "Project name" });
+  const description = page.getByRole("textbox", { name: "Description" });
+  await name.fill("Edited name");
+  await description.fill("Edited description");
+  await general.focus();
+  await general.press("ArrowRight");
+  await expect(advanced).toBeFocused();
+  await expect(advanced).toHaveAttribute("tabindex", "0");
+  await advanced.press("ArrowLeft");
+  await expect(name).toHaveValue("Edited name");
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  await save.hover();
+  const tooltip = page.getByRole("tooltip");
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveCSS("color", "rgb(255, 247, 236)");
+  await expect(tooltip).toHaveCSS("font-size", "12px");
+  await save.click();
+  await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+  const result = await page.evaluate(() => {
+    const { root, panel, toolbar, tabs, name, description, tooltip } = (globalThis as any).compositionTest;
+    const state = [name.props.value, description.props.value, tabs.props.selected];
+    root.dispose();
+    return [...state, panel.disposed, toolbar.disposed, tabs.disposed, name.disposed, description.disposed, tooltip.disposed, root.shadowRoot.querySelectorAll("style").length];
+  });
+  expect(result).toEqual(["Edited name", "Edited description", "general", true, true, true, true, true, true, 0]);
+});

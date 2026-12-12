@@ -1,6 +1,6 @@
 # Component system
 
-Components are managed DOM elements with a typed property contract. They do not require an application, window, or particular parent component. A component can be appended to an existing root, layout container or another managed element.
+Components are managed DOM elements with a typed property contract. They do not require an application, window, or particular parent component. Most components can be appended to an existing root, layout container or another managed element, subject to native HTML nesting rules. Anchored overlays require their root and target; Dialog, Drawer and Notification mount through their factory. Use the documented content regions when a component exposes them.
 
 ## Contract
 
@@ -32,6 +32,10 @@ title.setProps({ text: "Settings" });
 The component retains append, detach, on, addCleanup and dispose from the core. No wrapper element or separate ownership tree is created. Layout and interaction utilities accept the same handle. The low-level update method remains available for managed DOM operations; built-in component consumers should use the documented property contract.
 
 A renderer is synchronous. If it throws, the previous property snapshot is retained, but DOM writes are not transactional. The caller owns recovery after a failed render. Reentrant property updates are rejected. Component properties are not a general reactive state or virtual DOM system.
+
+## Composition
+
+See [Composition and integration boundaries](composition.md) for shared ownership, layout, state, keyboard and overlay rules.
 
 ## Implemented components
 

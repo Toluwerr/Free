@@ -16,6 +16,7 @@ export interface ToolbarHandle extends ComponentHandle<ToolbarProps, HTMLDivElem
 
 const { space } = defaultTokens;
 const selector = "button, a[href]";
+const keyboardScope = '[role="toolbar"], [role="tablist"], [role="tabpanel"], [role="tree"], [role="menu"], [role="radiogroup"], [role="dialog"], dialog, nav';
 
 export function createToolbar(
   options: Partial<ToolbarProps> = {},
@@ -43,7 +44,7 @@ export function createToolbar(
 
   function refresh(): HTMLElement[] {
     const candidates = Array.from(toolbar.element.querySelectorAll<HTMLElement>(selector))
-      .filter(element => element.closest('[role="toolbar"]') === toolbar.element);
+      .filter(element => element.closest(keyboardScope) === toolbar.element);
 
     for (const [element, value] of saved) {
       if (!candidates.includes(element)) {
