@@ -1618,3 +1618,30 @@ test("switches native progress between determinate and indeterminate states with
   });
   expect(result).toEqual([0.5, true, true, 1, 10, true, "8px", true]);
 });
+
+test("updates spinner semantics and sizing and honors reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => {
+    const { createRoot, createSpinner } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const spinner = createSpinner({ label: "Loading results" });
+    root.append(spinner);
+    Object.assign(globalThis, { spinnerTest: { root, spinner } });
+  });
+  const spinner = page.getByRole("progressbar", { name: "Loading results" });
+  await expect(spinner).toBeVisible();
+  await expect(spinner).not.toHaveAttribute("aria-valuenow", /.+/);
+  const result = await page.evaluate(() => {
+    const { root, spinner } = (globalThis as any).spinnerTest;
+    const element = spinner.element;
+    const initial = getComputedStyle(element).width;
+    const animation = getComputedStyle(element, "::before").animationName;
+    spinner.setProps({ label: "", size: "large", tone: "inherit" });
+    let rejected = false;
+    try { spinner.setProps({ size: "invalid" }); } catch { rejected = true; }
+    const state = [initial, animation, element === spinner.element, getComputedStyle(element).width, element.getAttribute("aria-hidden"), element.hasAttribute("role"), rejected];
+    root.dispose();
+    return [...state, spinner.disposed];
+  });
+  expect(result).toEqual(["20px", "none", true, "28px", "true", false, true, true]);
+});
