@@ -1,0 +1,100 @@
+import { test, expect } from "@playwright/test";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import type { AddressInfo } from "node:net";
+
+let server: Server;
+let origin: string;
+
+const application = `
+const root = createRoot(document.getElementById("mount"), { isolate: true });
+applyTheme(root);
+const panel = createPanel({ title: "Settings" });
+const fields = createStack({ gap: 12 });
+const input = createInput({ label: "Project name", value: "Website" });
+const checkbox = createCheckbox({ label: "Enable notifications" });
+const output = createText({ text: "Ready" });
+const button = createButton({ label: "Save", onClick: () => {
+  output.setProps({ text: input.props.value + (checkbox.props.checked ? " enabled" : " disabled") });
+} });
+fields.append(input).append(checkbox).append(button).append(output);
+panel.content.append(fields);
+root.append(panel);
+document.getElementById("remove").addEventListener("click", () => root.dispose());
+document.documentElement.dataset.ready = "true";
+`;
+
+const names = "createRoot, applyTheme, createPanel, createStack, createInput, createCheckbox, createText, createButton";
+const classic = `<script src="/dist/browser.js"></script><script>const { ${names} } = UI;${application}</script>`;
+const module = `<script type="module">
+import { ${names} } from "/dist/index.js";
+import { createRoot as coreRoot } from "/dist/core/index.js";
+import { createInput as componentInput } from "/dist/components/index.js";
+if (coreRoot !== createRoot || componentInput !== createInput) throw new Error("Entry point identity mismatch");
+${application}
+</script>`;
+
+function documentFor(script: string): string {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HTML integration</title></head><body><main><p>Existing page content</p><button id="remove">Remove interface</button><div id="mount"></div></main>${script}</body></html>`;
+}
+
+async function assets(directory: string, prefix: string, files: Map<string, Buffer>): Promise<void> {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    const url = prefix + "/" + entry.name;
+    if (entry.isDirectory()) await assets(path, url, files);
+    else if (entry.name.endsWith(".js")) files.set(url, await readFile(path));
+  }
+}
+
+test.beforeAll(async () => {
+  const files = new Map<string, Buffer>();
+  await assets("dist", "/dist", files);
+  server = createServer((request, response) => {
+    if (request.url === "/classic" || request.url === "/module") {
+      response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      response.end(documentFor(request.url === "/classic" ? classic : module));
+      return;
+    }
+    const asset = files.get(request.url ?? "");
+    if (asset) {
+      response.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" });
+      response.end(asset);
+    } else {
+      response.writeHead(404);
+      response.end();
+    }
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+
+test.afterAll(async () => {
+  if (server) await new Promise<void>((resolve, reject) => {
+    server.close(error => error ? reject(error) : resolve());
+    server.closeAllConnections();
+  });
+});
+
+for (const format of ["classic", "module"]) {
+  test(`loads the compiled ${format} build from an HTML document and preserves host content`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(origin + "/" + format);
+    await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
+    await expect(page.getByRole("textbox", { name: "Project name" })).toHaveValue("Website");
+    await page.getByRole("textbox", { name: "Project name" }).fill("Workspace");
+    await page.getByRole("checkbox", { name: "Enable notifications" }).check();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("Workspace enabled", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Remove interface" }).click();
+    await expect(page.locator("#mount")).toBeEmpty();
+    await expect(page.getByText("Existing page content")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}

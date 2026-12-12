@@ -8,7 +8,7 @@
     "build": "node scripts/build.mjs && tsc -p tsconfig.build.json",
     "test:unit": "vitest run --passWithNoTests tests/unit",
     "test:build": "node scripts/verify-build.mjs",
-    "test:browser": "playwright test tests/core.spec.ts",
+    "test:browser": "playwright test tests/core.spec.ts tests/html.spec.ts",
     "test": "npm run build && npm run test:build && npm run test:unit && npm run test:browser",
     "verify": "npm run typecheck && npm run build && npm run test:build && npm run test:unit",
     "generate:icons": "node scripts/generate-icons.mjs",

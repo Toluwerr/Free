@@ -60,4 +60,4 @@ Target WCAG AA: 4.5:1 for normal text, 3:1 for large text and necessary control 
 
 ## Scope
 
-Component styling and font delivery are not implemented in this step. Design tokens may be revised by library maintainers during visual review, not by consumer theme overrides.
+Components now consume the fixed tokens. Font delivery remains separate. Design tokens may be revised by library maintainers during visual review, not by consumer theme overrides.
