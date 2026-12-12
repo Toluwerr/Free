@@ -1,6 +1,6 @@
 import { createElement, registerElementStyle } from "../../core/index.js";
 import type { ElementHandle, RootHandle } from "../../core/index.js";
-import { captureFocus, registerOverlay } from "../../interaction/index.js";
+import { captureFocus, dismissModalOverlays, isOverlayDismissalPointer, registerOverlay } from "../../interaction/index.js";
 import { defaultTokens } from "../../theme/index.js";
 import { createComponent } from "../contract.js";
 import type { ComponentHandle } from "../contract.js";
@@ -189,7 +189,10 @@ export function createModalSurface(
   }
 
   function close(): void {
-    if (dialog.element.open) dialog.element.close();
+    if (dialog.element.open) {
+      dismissModalOverlays(dialog.element);
+      dialog.element.close();
+    }
     finish(true);
   }
 
@@ -217,7 +220,7 @@ export function createModalSurface(
 
   let backdropPress = false;
   dialog.on("pointerdown", event => {
-    backdropPress = isBackdrop(event);
+    backdropPress = !isOverlayDismissalPointer(event) && isBackdrop(event);
   });
   dialog.on("click", event => {
     const outside = backdropPress && isBackdrop(event);

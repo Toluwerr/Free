@@ -114,7 +114,7 @@ export function createTooltip(
   function show(): void {
     showTimer = undefined;
     if (panel.disposed || suppressed || (!anchorHovered && !focused) ||
-      !root.container.contains(anchor) || anchor.matches(":disabled")) return;
+      !root.container.contains(anchor) || anchor.closest("dialog:not([open])") || anchor.matches(":disabled")) return;
     if (!overlay.isOpen) overlay.open();
   }
 

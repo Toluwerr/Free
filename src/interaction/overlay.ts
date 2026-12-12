@@ -22,6 +22,14 @@ export interface OverlayHandle {
   dispose(): void;
 }
 
+const modalOverlays = new WeakMap<HTMLDialogElement, Set<() => void>>();
+
+export function dismissModalOverlays(modal: HTMLDialogElement): void {
+  const entries = modalOverlays.get(modal);
+  if (!entries) return;
+  for (const dismiss of [...entries].reverse()) dismiss();
+}
+
 const gap = 6;
 const edge = 8;
 
@@ -129,6 +137,7 @@ export function createOverlay(
     release();
     if (panel.matches(":popover-open")) panel.hidePopover();
     previousFocus = null;
+    if (!content.disposed && !root.disposed && panel.parentNode !== root.container) root.append(content);
   }
 
   function dismiss(reason: OverlayDismissReason): void {
@@ -148,8 +157,29 @@ export function createOverlay(
     if (releaseOpen) return;
     if (!anchor.isConnected || !panel.isConnected) throw new Error("Overlay and anchor must be connected");
 
+    const enclosingDialog = anchor.closest("dialog");
+    if (enclosingDialog && !(enclosingDialog as HTMLDialogElement).open) {
+      throw new Error("Overlay anchor is inside a closed dialog");
+    }
+    const modal = anchor.closest("dialog:modal") as HTMLDialogElement | null;
+    if (modal && !modal.contains(panel)) {
+      if (modal.getRootNode() !== panel.getRootNode()) throw new Error("Modal and overlay must share a DOM scope");
+      modal.append(panel);
+    } else if (!modal && panel.parentNode !== root.container) {
+      root.append(content);
+    }
+
     previousFocus = getFocusedElement(document);
     panel.showPopover();
+
+    const modalDismiss = () => dismiss("outside");
+    let modalEntries: Set<() => void> | undefined;
+    if (modal) {
+      modalEntries = modalOverlays.get(modal) ?? new Set();
+      modalOverlays.set(modal, modalEntries);
+      modalEntries.add(modalDismiss);
+      modal.addEventListener("close", modalDismiss);
+    }
 
     const unregister = registerOverlay(document, {
       contains: path => path.includes(panel) || path.includes(anchor),
@@ -166,6 +196,11 @@ export function createOverlay(
 
     releaseOpen = () => {
       unregister();
+      if (modal && modalEntries) {
+        modal.removeEventListener("close", modalDismiss);
+        modalEntries.delete(modalDismiss);
+        if (!modalEntries.size) modalOverlays.delete(modal);
+      }
       observer.disconnect();
       for (const target of scrollTargets) target.removeEventListener("scroll", schedule, true);
       view!.removeEventListener("resize", schedule);

@@ -2080,3 +2080,65 @@ test("preserves keyboard access, focus indication and named control state in a c
   await page.evaluate(() => (globalThis as any).keyboardReviewRoot.dispose());
   await expect(first).toHaveCount(0);
 });
+
+test("keeps anchored overlays interactive inside modal surfaces and dismisses them before their parent", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createDialog, createDrawer, createButton, createPopover, createCombobox, createInput } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const open = createButton({ label: "Open settings" });
+    const dialog = createDialog(root, { title: "Settings", dismissOnOutside: true });
+    const trigger = createButton({ label: "Filter" });
+    const popover = createPopover(root, trigger, { label: "Filter options" });
+    popover.append(createInput({ label: "Query" }));
+    dialog.content.append(trigger);
+    const drawer = createDrawer(root, { title: "Editor", edge: "right" });
+    const combo = createCombobox(root, [{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }], { label: "Category" });
+    drawer.content.append(combo);
+    root.append(open);
+    open.setProps({ onClick: () => dialog.open() });
+    Object.assign(globalThis, { nestedOverlayTest: { root, dialog, trigger, popover, drawer, combo } });
+  });
+  await page.getByRole("button", { name: "Open settings" }).click();
+  const modal = page.getByRole("dialog", { name: "Settings", exact: true });
+  const trigger = modal.getByRole("button", { name: "Filter" });
+  await trigger.click();
+  const floating = modal.getByRole("dialog", { name: "Filter options" });
+  await floating.getByRole("textbox", { name: "Query" }).fill("Retained");
+  await page.keyboard.press("Escape");
+  await expect(floating).toHaveCount(0);
+  await expect(modal).toBeVisible();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.mouse.click(1, 1);
+  await expect(floating).toHaveCount(0);
+  await expect(modal).toBeVisible();
+  await trigger.click();
+  await expect(floating.getByRole("textbox", { name: "Query" })).toHaveValue("Retained");
+  await page.evaluate(() => (globalThis as any).nestedOverlayTest.dialog.close());
+  await expect(modal).toHaveCount(0);
+  const closed = await page.evaluate(() => {
+    const { root, popover, trigger, drawer } = (globalThis as any).nestedOverlayTest;
+    const state = [!popover.isOpen, trigger.element.getAttribute("aria-expanded"), popover.element.parentNode === root.container];
+    drawer.open();
+    return state;
+  });
+  expect(closed).toEqual([true, "false", true]);
+  const drawer = page.getByRole("dialog", { name: "Editor" });
+  const combo = drawer.getByRole("combobox", { name: "Category" });
+  await combo.click();
+  await drawer.getByRole("option", { name: "Beta" }).click();
+  await expect(combo).toHaveValue("Beta");
+  await combo.click();
+  await expect(drawer.getByRole("listbox")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole("listbox")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+  const disposed = await page.evaluate(() => {
+    const { root, popover, combo, drawer } = (globalThis as any).nestedOverlayTest;
+    root.dispose();
+    return [popover.disposed, combo.disposed, drawer.disposed, root.shadowRoot.querySelectorAll("style, [popover], dialog").length];
+  });
+  expect(disposed).toEqual([true, true, true, 0]);
+});
