@@ -73,6 +73,7 @@ A renderer is synchronous. If it throws, the previous property snapshot is retai
 - [Progress Bar](components/progress-bar.md)
 - [Spinner](components/spinner.md)
 - [Notification](components/notification.md)
+- [Skeleton](components/skeleton.md)
 
 ## Initial inventory
 

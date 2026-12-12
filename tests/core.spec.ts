@@ -1675,3 +1675,27 @@ test("dismisses notifications and pauses optional expiration during interaction"
   });
   expect(result).toEqual([true, true, ["timeout", "button"], 0]);
 });
+
+test("composes skeleton placeholders with layout sizing and updates their shape without remounting", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const result = await page.evaluate(() => {
+    const { createRoot, createSkeleton, setLayoutSize } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const skeleton = createSkeleton();
+    root.append(skeleton);
+    const element = skeleton.element;
+    const initial = getComputedStyle(element).height;
+    const animation = getComputedStyle(element).animationName;
+    skeleton.setProps({ shape: "circle" });
+    const circle = getComputedStyle(element);
+    const dimensions = [circle.width, circle.height];
+    setLayoutSize(skeleton, { width: 32, height: 32 });
+    skeleton.setProps({ animated: false });
+    let rejected = false;
+    try { skeleton.setProps({ shape: "invalid" as never }); } catch { rejected = true; }
+    const state = [initial, animation, ...dimensions, element === skeleton.element, getComputedStyle(element).width, getComputedStyle(element).height, element.getAttribute("aria-hidden"), element.hasAttribute("data-animated"), rejected];
+    root.dispose();
+    return [...state, skeleton.disposed];
+  });
+  expect(result).toEqual(["12px", "none", "40px", "40px", true, "32px", "32px", "true", false, true, true]);
+});
