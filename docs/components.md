@@ -106,3 +106,5 @@ The initial inventory contains 39 components. Each group is implemented and revi
 [Navigation Bar](components/navigation-bar.md) adds grouped destination navigation, including rail and bottom modes, for 76 component factories.
 
 [Menus and commands](components/menus-and-commands.md) adds Dropdown Menu, Menu Bar and Command Palette, for 79 component factories.
+
+[Calendar, Timeline and Agenda](components/calendar-timeline-agenda.md) adds three date and sequence display components, for 82 component factories.

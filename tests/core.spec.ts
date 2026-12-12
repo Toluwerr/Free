@@ -3031,3 +3031,60 @@ test("command palette searches keywords, skips disabled commands and restores fo
   });
   expect(result).toEqual([["settings"], true]);
 });
+
+test("calendar supports bounded date selection, month navigation and keyboard focus", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const events: string[] = [];
+    const calendar = UI.createCalendar({ month: "2028-02", selected: "2028-02-28", min: "2028-02-01", max: "2028-03-31", locale: "en-US", weekStartsOn: 1,
+      onChange: value => events.push(value), onMonthChange: value => events.push(value) });
+    root.append(calendar);
+    (globalThis as any).calendarTest = { root, calendar, events };
+  });
+  const day = page.getByRole("button", { name: "Monday, February 28, 2028", exact: true });
+  await day.focus();
+  await day.press("ArrowRight");
+  const leap = page.getByRole("button", { name: "Tuesday, February 29, 2028", exact: true });
+  await expect(leap).toBeFocused();
+  await leap.press("Enter");
+  await leap.press("ArrowRight");
+  const march = page.getByRole("button", { name: "Wednesday, March 1, 2028", exact: true });
+  await expect(march).toBeFocused();
+  await march.press("Enter");
+  await expect(page.getByRole("button", { name: "Next month" })).toBeDisabled();
+  const result = await page.evaluate(() => {
+    const { root, calendar, events } = (globalThis as any).calendarTest;
+    const state = [calendar.props.month, calendar.props.selected, [...events]];
+    root.dispose();
+    return state;
+  });
+  expect(result).toEqual(["2028-03", "2028-03-01", ["2028-02-29", "2028-03", "2028-03-01"]]);
+});
+
+test("agenda groups and filters dates and timeline preserves supplied order", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const selected: string[] = [];
+    const items = [
+      { id: "later", date: "2028-02-20", title: "Later" },
+      { id: "first", date: "2028-02-01", title: "First" },
+      { id: "second", date: "2028-02-01", title: "Second", disabled: true }
+    ];
+    const agenda = UI.createAgenda({ items, locale: "en-US", onSelect: id => selected.push(id) });
+    const timeline = UI.createTimeline({ items: [{ id: "b", title: "B" }, { id: "a", title: "A" }] });
+    root.append(agenda).append(timeline);
+    const dates = [...agenda.element.querySelectorAll("section")].map(section => section.getAttribute("aria-label"));
+    const buttons = agenda.element.querySelectorAll("button");
+    buttons[0]!.click(); buttons[1]!.click();
+    agenda.setProps({ from: "2028-02-20" });
+    const remaining = agenda.element.querySelector("button")?.textContent;
+    const order = [...timeline.element.querySelectorAll("li")].map(row => row.textContent);
+    timeline.setProps({ items: [] });
+    const empty = timeline.element.textContent?.includes("No entries");
+    root.dispose();
+    return [dates, selected, remaining, order, empty, agenda.disposed, timeline.disposed];
+  });
+  expect(result).toEqual([["Tuesday, February 1, 2028", "Sunday, February 20, 2028"], ["first"], "Later", ["B", "A"], true, true, true]);
+});
