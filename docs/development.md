@@ -38,3 +38,5 @@ The pre-release version identifies the current API snapshot. A public package na
 The HTML examples live in `examples/`. Browser verification loads each example against the compiled distribution and exercises its main interactions. Successful Chromium runs retain rendered example screenshots as a separate workflow artifact. The versioned build includes the example pages.
 
 The hosted distribution and its deployment policy are defined in [Hosted distribution](hosting.md). Hosted publishing is separate from generating a versioned workflow artifact.
+
+After Pages deployment, a separate browser matrix checks downloaded primary examples, offline examples and cross-origin ES module loading against the actual hosted release. HTTP verification compares deployed JavaScript bytes and MIME types with the archived build. The final hosted verification passed in run 48924029108. Increment the package version before publishing changed library bytes; unchanged library versions may be redeployed with updated examples and documentation.

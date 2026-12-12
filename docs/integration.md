@@ -85,4 +85,4 @@ Script loading and style application remain subject to the host's security polic
 
 See [Runtime requirements](runtime.md) for the capability contract and security constraints, and [Core](core.md), [Composition](composition.md) and individual component documentation for ownership and lifecycle.
 
-For the planned hosted script and ES module URLs, version selection and independent examples, see [Hosted distribution](hosting.md). The hosted URLs are not confirmed live until deployment verification is complete.
+The [Hosted distribution](hosting.md) is available over HTTPS. It documents the verified script and ES module URLs, version selection, caching and independent examples. A local build is not required when consuming these assets.
