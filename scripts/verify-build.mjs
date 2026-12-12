@@ -32,7 +32,7 @@ assert.equal(typeof browser.UI.createRoot, "function");
 assert.equal("createMount" in browser.UI, false);
 
 const factories = Object.keys(components).filter(key => key.startsWith("create") && key !== "createComponent");
-assert.equal(factories.length, 49);
+assert.equal(factories.length, 59);
 for (const key of Object.keys(components)) {
   assert.equal(root[key], components[key], `Root component export: ${key}`);
   assert.equal(typeof browser.UI[key], typeof components[key], `Browser component export: ${key}`);

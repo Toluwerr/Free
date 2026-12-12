@@ -2320,3 +2320,104 @@ test("updates semantic content and dismisses persistent alerts", async ({ page }
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page.getByText("Dismissed")).toBeVisible();
 });
+
+test("searches and clears text, and reveals passwords without changing their value", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body, { isolate: true });
+    const result = UI.createText({ text: "No search" });
+    const search = UI.createSearchField({ label: "Find projects", onSearch: value => result.setProps({ text: "Query: " + value }) });
+    const password = UI.createPasswordField({ label: "Password", value: "example-only" });
+    root.append(search).append(password).append(result);
+    Object.assign(globalThis, { searchField: search, passwordField: password });
+  });
+  const search = page.getByRole("searchbox", { name: "Find projects" });
+  await search.fill("Project");
+  await search.press("Enter");
+  await expect(page.getByText("Query: Project")).toBeVisible();
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(search).toHaveValue("");
+  await expect(search).toBeFocused();
+  const password = page.locator("input[aria-label='Password']");
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveValue("example-only");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
+  expect(await page.evaluate(() => (globalThis as any).searchField.props.value)).toBe("");
+});
+
+test("requests a native download and navigates to a scroll target", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body);
+    const target = UI.createElement("div", { text: "Destination", styles: { "margin-top": "2000px", height: "80px" } });
+    root.append(UI.createDownloadButton({ filename: "example.txt", data: new Blob(["example"], { type: "text/plain" }) }));
+    root.append(UI.createScrollToControl({ label: "Jump", target: target.element })).append(target);
+  });
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download" }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe("example.txt");
+  await expect(page.getByText("Download requested")).toBeVisible();
+  await page.getByRole("button", { name: "Jump" }).click();
+  await expect(page.getByText("Destination")).toBeInViewport();
+});
+
+test("composes avatar fallbacks, overflow names, and an actionable empty state", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body);
+    const avatar = UI.createAvatar({ name: "Alex Kim", src: "data:image/png;base64,invalid" });
+    const group = UI.createAvatarGroup({ items: [{ name: "Sam Rivera" }, { name: "Taylor Lee" }], maxVisible: 1 });
+    const empty = UI.createEmptyState({ title: "Nothing here", actionLabel: "Reload", onAction: () => empty.setProps({ title: "Loaded", actionLabel: null }) });
+    root.append(avatar).append(group).append(empty);
+  });
+  await expect(page.getByRole("img", { name: "Alex Kim" })).toContainText("AK");
+  await expect(page.getByRole("img", { name: "1 more: Taylor Lee" })).toBeVisible();
+  await page.getByRole("button", { name: "Reload" }).click();
+  await expect(page.getByText("Loaded")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reload" })).toHaveCount(0);
+});
+
+test("controls checklist selection and swatches with keyboard and property updates", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body, { isolate: true });
+    const checklist = UI.createChecklist([{ id: "a", label: "Alpha" }, { id: "b", label: "Beta", disabled: true }], { label: "Tasks" });
+    const swatch = UI.createColorSwatch({ color: "#A84F2080", label: "Orange sample", onSelect: () => swatch.setProps({ selected: true }) });
+    root.append(checklist).append(swatch);
+    Object.assign(globalThis, { checklist });
+  });
+  await page.getByRole("checkbox", { name: "Alpha" }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("checkbox", { name: "Alpha" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Beta" })).toBeDisabled();
+  expect(await page.evaluate(() => (globalThis as any).checklist.props.checked)).toEqual(["a"]);
+  await page.getByRole("button", { name: "Orange sample" }).click();
+  await expect(page.getByRole("button", { name: "Orange sample" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("pauses, resumes, resets and disposes a monotonic stopwatch", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body, { isolate: true });
+    const stopwatch = UI.createStopwatch();
+    root.append(stopwatch);
+    Object.assign(globalThis, { stopwatch });
+  });
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect.poll(() => page.evaluate(() => (globalThis as any).stopwatch.elapsed)).toBeGreaterThan(100);
+  await page.getByRole("button", { name: "Pause" }).click();
+  const paused = await page.evaluate(() => (globalThis as any).stopwatch.elapsed);
+  expect(await page.evaluate(() => (globalThis as any).stopwatch.elapsed)).toBe(paused);
+  await page.getByRole("button", { name: "Resume" }).click();
+  await expect.poll(() => page.evaluate(() => (globalThis as any).stopwatch.elapsed)).toBeGreaterThan(paused);
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.getByRole("timer")).toHaveText("00:00.0");
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.evaluate(() => (globalThis as any).stopwatch.dispose());
+  expect(await page.evaluate(() => (globalThis as any).stopwatch.running)).toBe(false);
+  await expect(page.getByRole("timer")).toHaveCount(0);
+});
