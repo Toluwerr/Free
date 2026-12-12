@@ -1977,3 +1977,72 @@ test("positions overlays against the layout viewport in standards and quirks doc
     { mode: "BackCompat", x: 100, y: 116, width: 140, height: 96, maxHeight: "284px" }
   ]);
 });
+
+test.describe("responsive touch interfaces", () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 640 } });
+
+  test("adapts a composed interface to narrow and wide viewports with touch activation", async ({ page }) => {
+    await page.evaluate(() => {
+      const { createRoot, applyTheme, createPanel, createGrid, createCard, createButton, createToggle, createPopover, createDrawer, createText, setLayoutSize } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+      document.body.style.margin = "0";
+      const root = createRoot(document.body, { isolate: true });
+      applyTheme(root);
+      const panel = createPanel({ title: "Project settings" });
+      setLayoutSize(panel, { width: "100%" });
+      const grid = createGrid({ minColumnWidth: 160, gap: 8, width: "100%" });
+      const first = createCard({ title: "Preferences" });
+      const second = createCard({ title: "Actions" });
+      const toggle = createToggle({ label: "Notifications" });
+      const trigger = createButton({ label: "Options", size: "large" });
+      const drawerTrigger = createButton({ label: "Details", size: "large" });
+      first.content.append(toggle);
+      second.content.append(trigger).append(drawerTrigger);
+      grid.append(first).append(second);
+      panel.content.append(grid);
+      root.append(panel);
+      const popover = createPopover(root, trigger, { label: "Options panel" });
+      popover.append(createText({ text: "Project options" }));
+      const drawer = createDrawer(root, { title: "Project details", edge: "bottom" });
+      drawer.content.append(createText({ text: "Project details content" }));
+      drawerTrigger.setProps({ onClick: () => drawer.open() });
+      Object.assign(globalThis, { responsiveTest: { root, panel, grid, first, second, popover, drawer } });
+    });
+
+    const geometry = () => page.evaluate(() => {
+      const { panel, grid, first, second } = (globalThis as any).responsiveTest;
+      const a = first.element.getBoundingClientRect();
+      const b = second.element.getBoundingClientRect();
+      const bounds = grid.element.getBoundingClientRect();
+      return { singleColumn: b.top > a.top, fits: a.left >= bounds.left - 1 && b.right <= bounds.right + 1 && panel.element.getBoundingClientRect().right <= innerWidth + 1 };
+    });
+
+    expect(await geometry()).toEqual({ singleColumn: true, fits: true });
+    await page.getByRole("switch", { name: "Notifications" }).tap();
+    await expect(page.getByRole("switch", { name: "Notifications" })).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("button", { name: "Options", exact: true }).tap();
+    await expect(page.getByRole("dialog", { name: "Options panel" })).toBeVisible();
+    expect(await page.evaluate(() => {
+      const { popover } = (globalThis as any).responsiveTest;
+      const bounds = popover.element.getBoundingClientRect();
+      return bounds.left >= 0 && bounds.top >= 0 && bounds.right <= innerWidth + 1 && bounds.bottom <= innerHeight + 1;
+    })).toBe(true);
+    await page.evaluate(() => (globalThis as any).responsiveTest.popover.close());
+    await page.getByRole("button", { name: "Details", exact: true }).tap();
+    const drawer = page.getByRole("dialog", { name: "Project details" });
+    await expect(drawer).toBeVisible();
+    expect(await page.evaluate(() => {
+      const { drawer } = (globalThis as any).responsiveTest;
+      const bounds = drawer.element.getBoundingClientRect();
+      return Math.abs(bounds.width - innerWidth) <= 1 && Math.abs(bounds.bottom - innerHeight) <= 1 && bounds.top >= 0;
+    })).toBe(true);
+    await drawer.getByRole("button", { name: "Close drawer" }).tap();
+    await expect(drawer).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await geometry()).toEqual({ singleColumn: false, fits: true });
+    await page.setViewportSize({ width: 844, height: 390 });
+    expect(await geometry()).toEqual({ singleColumn: false, fits: true });
+    await expect(page.getByRole("switch", { name: "Notifications" })).toHaveAttribute("aria-checked", "true");
+    await page.evaluate(() => (globalThis as any).responsiveTest.root.dispose());
+    await expect(page.getByRole("switch", { name: "Notifications" })).toHaveCount(0);
+  });
+});
