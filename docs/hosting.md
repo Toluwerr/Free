@@ -4,7 +4,7 @@ The hosted distribution is a reusable build of the library. Consumer HTML does n
 
 ## URL structure
 
-The planned public base URL is `https://toluwerr.github.io/Oranges/`. These paths are reserved for deployment and are not confirmed live yet.
+The deployed public base URL is `https://toluwerr.github.io/Oranges/`. The initial Pages deployment succeeded; independent HTTP checks of the asset paths remain pending.
 
 | Path | Purpose |
 | --- | --- |
@@ -21,7 +21,7 @@ Use a pinned version when reproducibility matters. The latest alias can change w
 
 ## Deployment ownership
 
-GitHub Pages is enabled on the public repository. Its publishing source could not be inspected through the connected repository API, and live asset URLs have not yet been verified.
+GitHub Pages is enabled on the public repository. The first Actions deployment completed successfully. The distribution archive contains identical versioned and latest files.
 
 Use GitHub Actions as the Pages publishing source. The deployment job consumes the versioned artifact produced after the browser matrix passes. It stages standalone and ES module assets from that artifact, preserves immutable versions in the distribution branch and prepares the Pages site from the archived files. Keep generated distribution files outside the main source branch. The dedicated distribution branch preserves published assets across deployments; workflow artifacts alone are temporary and are not a permanent version archive. A rerun must have identical versioned files; changed library output requires a new version. The workflow uses no force pushes.
 
@@ -33,4 +33,4 @@ If the repository is not already configured for Actions publishing, open Setting
 
 Verify the deployed URLs, JavaScript MIME types, complete relative module imports and cross-origin module requests. Open a separately downloaded HTML file in a browser with network access and verify that its controls work without a local build. Test an offline example with network access disabled. A missing or inaccessible hosted script must produce a visible loading error rather than a blank page.
 
-The automated deployment job has been configured. The first successful deployment and live URL checks remain pending.
+The deployment workflow checks the version manifest and every JavaScript file in both the pinned version and latest directory against the staged bytes, including JavaScript MIME types. Bounded retries account for propagation. Cross-origin and independently downloaded example execution are separate browser checks. The new HTTP verification has not yet completed.

@@ -121,3 +121,7 @@ jobs:
           path: ${{ runner.temp }}/oranges-site
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify deployed files
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/verify-hosted.mjs "$RUNNER_TEMP/oranges-site" "$PAGE_URL"
