@@ -1510,3 +1510,41 @@ test("preserves native dialog modality, dismissals, content and focus restoratio
   });
   expect(result).toEqual([true, true, ["escape", "outside", "button"], true, true]);
 });
+
+test("shows accessible tooltips on hover and focus without stealing focus and cleans up pending activation", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createButton, createElement, createTooltip } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const existing = createElement("span", { text: "Existing description", attributes: { id: "existing-description" } });
+    const target = createButton({ label: "Refresh" });
+    target.update({ attributes: { "aria-describedby": "existing-description" } });
+    const outside = createButton({ label: "Outside" });
+    root.append(existing).append(target).append(outside);
+    const tooltip = createTooltip(root, target, { text: "Refresh results", delay: 20, placement: "bottom" });
+    Object.assign(globalThis, { tooltipTest: { root, target, tooltip } });
+  });
+  const target = page.getByRole("button", { name: "Refresh", exact: true });
+  const tooltip = page.getByRole("tooltip");
+  await expect(tooltip).toHaveCount(0);
+  await target.hover();
+  await expect(tooltip).toBeVisible();
+  await tooltip.hover();
+  await expect(tooltip).toBeVisible();
+  await page.getByRole("button", { name: "Outside", exact: true }).hover();
+  await expect(tooltip).toHaveCount(0);
+  await target.focus();
+  await expect(tooltip).toBeVisible();
+  await expect(target).toBeFocused();
+  await expect(target).toHaveAccessibleDescription("Existing description Refresh results");
+  await target.press("Escape");
+  await expect(tooltip).toHaveCount(0);
+  await expect(target).toBeFocused();
+  const result = await page.evaluate(() => {
+    const { root, target, tooltip } = (globalThis as any).tooltipTest;
+    tooltip.dispose();
+    const state = [target.element.getAttribute("aria-describedby"), target.disposed, tooltip.disposed, root.shadowRoot.querySelectorAll("[popover]").length];
+    root.dispose();
+    return state;
+  });
+  expect(result).toEqual(["existing-description", false, true, 0]);
+});

@@ -66,3 +66,5 @@ export { createContextMenu } from "./overlays/context-menu.js";
 export type { ContextMenuItem, ContextMenuProps, ContextMenuHandle } from "./overlays/context-menu.js";
 export { createDialog } from "./overlays/dialog.js";
 export type { DialogProps, DialogHandle, DialogDismissReason } from "./overlays/dialog.js";
+export { createTooltip } from "./overlays/tooltip.js";
+export type { TooltipProps, TooltipOptions, TooltipHandle } from "./overlays/tooltip.js";
