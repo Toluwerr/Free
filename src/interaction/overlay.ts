@@ -8,6 +8,7 @@ export type OverlayDismissReason = "outside" | "escape";
 
 export interface OverlayOptions {
   placement?: OverlayPlacement;
+  getAnchorRect?: () => DOMRectReadOnly;
   onDismiss?: (reason: OverlayDismissReason) => void;
 }
 
@@ -80,7 +81,7 @@ export function createOverlay(
     panel.style.maxWidth = `${Math.max(0, viewportWidth - edge * 2)}px`;
     panel.style.maxHeight = `${Math.max(0, viewportHeight - edge * 2)}px`;
 
-    const target = anchor.getBoundingClientRect();
+    const target = options.getAnchorRect?.() ?? anchor.getBoundingClientRect();
     const size = panel.getBoundingClientRect();
     const opposite = { bottom: "top", top: "bottom", left: "right", right: "left" } as const;
     const available = {

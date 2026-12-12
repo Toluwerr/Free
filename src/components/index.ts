@@ -62,3 +62,5 @@ export { createPagination } from "./navigation/pagination.js";
 export type { PaginationProps, PaginationHandle } from "./navigation/pagination.js";
 export { createPopover } from "./overlays/popover.js";
 export type { PopoverProps, PopoverOptions, PopoverHandle } from "./overlays/popover.js";
+export { createContextMenu } from "./overlays/context-menu.js";
+export type { ContextMenuItem, ContextMenuProps, ContextMenuHandle } from "./overlays/context-menu.js";

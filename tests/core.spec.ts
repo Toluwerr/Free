@@ -1412,3 +1412,46 @@ test("opens and dismisses a managed popover while preserving content and trigger
   });
   expect(result).toEqual([true, true, [true, false, true, false], true, true, 0]);
 });
+
+test("opens a context menu at the pointer and supports keyboard actions and managed dismissal", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createButton, createContextMenu } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const target = createButton({ label: "File" });
+    const outside = createButton({ label: "Outside" });
+    root.append(target).append(outside);
+    const selected: string[] = [];
+    const menu = createContextMenu(root, target, [
+      { id: "rename", label: "Rename", icon: "pencil" },
+      { id: "delete", label: "Delete", disabled: true },
+      { id: "copy", label: "Copy", icon: "copy" }
+    ], { label: "File actions", onSelect: id => selected.push(id) });
+    Object.assign(globalThis, { contextMenuTest: { root, target, menu, selected } });
+  });
+  const target = page.getByRole("button", { name: "File", exact: true });
+  const menu = page.getByRole("menu", { name: "File actions" });
+  await target.click({ button: "right" });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Rename" })).toBeFocused();
+  await expect(menu.getByRole("menuitem", { name: "Delete" })).toBeDisabled();
+  await menu.getByRole("menuitem", { name: "Rename" }).press("ArrowDown");
+  await expect(menu.getByRole("menuitem", { name: "Copy" })).toBeFocused();
+  await menu.getByRole("menuitem", { name: "Copy" }).press("Enter");
+  await expect(menu).toHaveCount(0);
+  await expect(target).toBeFocused();
+  await target.press("Shift+F10");
+  await expect(menu).toBeVisible();
+  await menu.getByRole("menuitem", { name: "Rename" }).press("Escape");
+  await expect(target).toHaveAttribute("aria-expanded", "false");
+  const result = await page.evaluate(() => {
+    const { root, target, menu, selected } = (globalThis as any).contextMenuTest;
+    menu.open({ x: 100, y: 100 });
+    const bounds = menu.element.getBoundingClientRect();
+    const positioned = Math.abs(bounds.x - 100) <= 1 && Math.abs(bounds.y - 106) <= 1;
+    menu.dispose();
+    const state = [positioned, [...selected], target.disposed, target.element.hasAttribute("aria-haspopup"), root.shadowRoot.querySelectorAll("[popover]").length];
+    root.dispose();
+    return state;
+  });
+  expect(result).toEqual([true, ["copy"], false, false, 0]);
+});
