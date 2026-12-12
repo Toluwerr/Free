@@ -10,35 +10,44 @@
   </style>
 </head>
 <body>
-  <main id="app"></main>
-  <script src="../dist/browser.js"></script>
+  <main id="app"><p id="load-status" role="status" style="font: 14px system-ui, sans-serif; color: #675848;">Loading Oranges…</p></main>
+  <script src="https://toluwerr.github.io/Oranges/latest/oranges.js"></script>
   <script>
-    const { createRoot, applyTheme, createStack, createCard, createText, createButton } = UI;
-    const root = createRoot(document.getElementById("app"), { isolate: true });
-    applyTheme(root);
+    const status = document.getElementById("load-status");
+    try {
+      if (!globalThis.UI) throw new Error("Oranges could not be loaded. Check your connection and reload.");
+      const { createRoot, applyTheme, createStack, createCard, createText, createButton } = UI;
+      const root = createRoot(document.getElementById("app"), { isolate: true });
+      applyTheme(root);
 
-    const card = createCard({ title: "Counter", description: "A small stateful component." });
-    const stack = createStack({ gap: 12 });
-    const count = createText({ text: "0", variant: "title" });
-    const actions = createStack({ direction: "horizontal", gap: 8, wrap: true });
-    let value = 0;
+      const card = createCard({ title: "Counter", description: "A small stateful component." });
+      const stack = createStack({ gap: 12 });
+      const count = createText({ text: "0", variant: "title" });
+      const actions = createStack({ direction: "horizontal", gap: 8, wrap: true });
+      let value = 0;
 
-    actions.append(createButton({
-      label: "Increment",
-      icon: "plus",
-      onClick: () => count.setProps({ text: String(++value) })
-    })).append(createButton({
-      label: "Reset",
-      variant: "secondary",
-      onClick: () => {
-        value = 0;
-        count.setProps({ text: "0" });
-      }
-    }));
+      actions.append(createButton({
+        label: "Increment",
+        icon: "plus",
+        onClick: () => count.setProps({ text: String(++value) })
+      })).append(createButton({
+        label: "Reset",
+        variant: "secondary",
+        onClick: () => {
+          value = 0;
+          count.setProps({ text: "0" });
+        }
+      }));
 
-    stack.append(count).append(actions);
-    card.content.append(stack);
-    root.append(card);
+      stack.append(count).append(actions);
+      card.content.append(stack);
+      root.append(card);
+      status.remove();
+    } catch (error) {
+      status.setAttribute("role", "alert");
+      status.textContent = error instanceof Error ? error.message : String(error);
+      console.error(error);
+    }
   </script>
 </body>
 </html>

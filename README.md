@@ -38,7 +38,7 @@ Use `root.dispose()` to remove the interface and its managed resources. Existing
 
 ## Examples
 
-After building, serve the repository directory with a local static file server and open one of these pages:
+Open the hosted examples or download their HTML source and open it in a browser with network access. The examples load the library from its hosted standalone URL; no local build or server is required.
 
 | Example | Description |
 | --- | --- |
@@ -46,7 +46,7 @@ After building, serve the repository directory with a local static file server a
 | [Workspace](examples/workspace.html) | Responsive project cards, settings and dialogs |
 | [Components](examples/components.html) | Controls, fields, feedback and overlays |
 
-The examples use the compiled library, not a separate mock implementation.
+The examples use the compiled library, not a separate mock implementation. The deployment also generates self-contained offline copies at `offline/` for use without network access. See [Hosted distribution](docs/hosting.md).
 
 ## Reference
 

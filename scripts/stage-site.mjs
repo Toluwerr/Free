@@ -2,6 +2,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, stat, writeFile } fr
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { stageExamples } from "./stage-examples.mjs";
 
 const [buildDirectory, archiveDirectory] = process.argv.slice(2);
 if (!buildDirectory || !archiveDirectory) throw new Error("Provide verified build and distribution archive directories");
@@ -58,6 +59,7 @@ try {
   const latest = join(archive, "latest");
   await rm(latest, { recursive: true, force: true });
   await cp(destination, latest, { recursive: true });
+  await stageExamples(build, archive);
   await writeFile(join(archive, ".nojekyll"), "");
   await writeFile(join(archive, "version.json"), JSON.stringify({ version }, null, 2) + "\n");
   await writeFile(join(archive, "index.html"), `<!doctype html>
@@ -73,6 +75,12 @@ try {
 <p>Version ${version}</p>
 <p><a href="latest/oranges.js">Standalone script</a> · <a href="latest/index.js">ES module</a></p>
 <p><a href="versions/${version}/oranges.js">Versioned standalone script</a></p>
+<h2>Examples</h2>
+<ul>
+<li><a href="examples/basic.html">Basic</a> (<a href="offline/basic.html" download>offline</a>)</li>
+<li><a href="examples/workspace.html">Workspace</a> (<a href="offline/workspace.html" download>offline</a>)</li>
+<li><a href="examples/components.html">Components</a> (<a href="offline/components.html" download>offline</a>)</li>
+</ul>
 <p><a href="https://github.com/Toluwerr/Oranges">Source and documentation</a></p>
 </body>
 </html>

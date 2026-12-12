@@ -142,6 +142,7 @@ test("loads the standalone library after navigation and removes only its managed
 test("loads the basic example and updates its counter", async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
+  await page.route("https://toluwerr.github.io/Oranges/latest/oranges.js", route => route.fulfill({ path: "dist/browser.js", contentType: "text/javascript" }));
   await page.goto(origin + "/examples/basic.html");
   await page.getByRole("button", { name: "Increment" }).click();
   await expect(page.getByText("1", { exact: true })).toBeVisible();
@@ -154,6 +155,7 @@ test("loads the basic example and updates its counter", async ({ page }, testInf
 test("loads the workspace example and exercises its settings and project dialog", async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
+  await page.route("https://toluwerr.github.io/Oranges/latest/oranges.js", route => route.fulfill({ path: "dist/browser.js", contentType: "text/javascript" }));
   await page.goto(origin + "/examples/workspace.html");
   await expect(page.getByRole("button", { name: "View project" })).toHaveCount(3);
   await page.screenshot({ path: testInfo.outputPath("workspace.png"), fullPage: true });
@@ -170,6 +172,7 @@ test("loads the workspace example and exercises its settings and project dialog"
 test("loads the showcase example and exercises the controls and overlays", async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
+  await page.route("https://toluwerr.github.io/Oranges/latest/oranges.js", route => route.fulfill({ path: "dist/browser.js", contentType: "text/javascript" }));
   await page.goto(origin + "/examples/components.html");
   await expect(page.getByRole("button", { name: "Open popover" })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("components.png"), fullPage: true });
@@ -182,4 +185,10 @@ test("loads the showcase example and exercises the controls and overlays", async
   await expect(page.getByRole("dialog", { name: "Confirm action" })).toBeVisible();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   expect(errors).toEqual([]);
+});
+
+test("reports unavailable hosted library instead of leaving a blank example", async ({ page }) => {
+  await page.route("https://toluwerr.github.io/Oranges/latest/oranges.js", route => route.abort());
+  await page.goto(origin + "/examples/basic.html");
+  await expect(page.getByRole("alert")).toContainText("Oranges could not be loaded");
 });

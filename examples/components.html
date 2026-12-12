@@ -10,88 +10,96 @@
   </style>
 </head>
 <body>
-  <main id="app"></main>
-  <script type="module">
-    import * as UI from "../dist/index.js";
+  <main id="app"><p id="load-status" role="status" style="font: 14px system-ui, sans-serif; color: #675848;">Loading Oranges…</p></main>
+  <script src="https://toluwerr.github.io/Oranges/latest/oranges.js"></script>
+  <script>
+    const status = document.getElementById("load-status");
+    try {
+      if (!globalThis.UI) throw new Error("Oranges could not be loaded. Check your connection and reload.");
+      const root = UI.createRoot(document.getElementById("app"), { isolate: true });
+      UI.applyTheme(root);
+      const layout = UI.createStack({ gap: 16 });
+      layout.append(UI.createText({ text: "Components", variant: "title", as: "h1" }));
+      layout.append(UI.createText({ text: "Interactive examples of the fixed design system.", tone: "secondary" }));
+      const grid = UI.createGrid({ minColumnWidth: 260, gap: 12 });
+      layout.append(grid);
+      root.append(layout);
 
-    const root = UI.createRoot(document.getElementById("app"), { isolate: true });
-    UI.applyTheme(root);
-    const layout = UI.createStack({ gap: 16 });
-    layout.append(UI.createText({ text: "Components", variant: "title", as: "h1" }));
-    layout.append(UI.createText({ text: "Interactive examples of the fixed design system.", tone: "secondary" }));
-    const grid = UI.createGrid({ minColumnWidth: 260, gap: 12 });
-    layout.append(grid);
-    root.append(layout);
+      function section(title) {
+        const card = UI.createCard({ title });
+        const stack = UI.createStack({ gap: 12 });
+        card.content.append(stack);
+        grid.append(card);
+        return stack;
+      }
 
-    function section(title) {
-      const card = UI.createCard({ title });
-      const stack = UI.createStack({ gap: 12 });
-      card.content.append(stack);
-      grid.append(card);
-      return stack;
+      const buttons = section("Buttons");
+      const variants = UI.createStack({ direction: "horizontal", wrap: true, gap: 8 });
+      for (const [label, variant] of [["Primary", "primary"], ["Secondary", "secondary"], ["Ghost", "ghost"], ["Danger", "danger"]]) {
+        variants.append(UI.createButton({ label, variant }));
+      }
+      variants.append(UI.createIconButton({ label: "Refresh", icon: "refresh-cw" }));
+      buttons.append(variants);
+
+      const fields = section("Fields");
+      fields.append(UI.createInput({ label: "Name", placeholder: "Your name" }));
+      fields.append(UI.createTextarea({ label: "Notes", placeholder: "Add a note", rows: 3 }));
+      fields.append(UI.createCombobox(root, [
+        { value: "design", label: "Design" },
+        { value: "engineering", label: "Engineering" },
+        { value: "research", label: "Research" }
+      ], { label: "Department" }));
+
+      const controls = section("Selection");
+      const checkRow = UI.createStack({ direction: "horizontal", gap: 8, align: "center" });
+      checkRow.append(UI.createCheckbox({ label: "Include completed" })).append(UI.createText({ text: "Include completed" }));
+      controls.append(checkRow);
+      const toggleRow = UI.createStack({ direction: "horizontal", gap: 8, align: "center" });
+      toggleRow.append(UI.createToggle({ label: "Automatic updates" })).append(UI.createText({ text: "Automatic updates" }));
+      controls.append(toggleRow);
+      controls.append(UI.createSegmentedControl([
+        { value: "list", label: "List" },
+        { value: "grid", label: "Grid" }
+      ], { label: "Layout", value: "list" }));
+
+      const feedback = section("Progress");
+      const value = UI.createText({ text: "60%", variant: "heading" });
+      const progress = UI.createProgressBar({ label: "Completion", value: 60 });
+      const slider = UI.createSlider({ label: "Completion level", value: 60, onInput: next => {
+        value.setProps({ text: next + "%" });
+        progress.setProps({ value: next });
+      } });
+      feedback.append(value).append(progress).append(slider);
+      feedback.append(UI.createButton({ label: "Show notification", variant: "secondary", onClick: () => {
+        UI.createNotification(feedback, { title: "Completed", tone: "success", duration: 3000 });
+      } }));
+
+      const structure = section("Accordion");
+      const accordion = UI.createAccordion([
+        { id: "one", title: "General" },
+        { id: "two", title: "Advanced" }
+      ], { expanded: ["one"] });
+      accordion.getContent("one").append(UI.createText({ text: "General preferences." }));
+      accordion.getContent("two").append(UI.createText({ text: "Additional settings." }));
+      structure.append(accordion);
+
+      const overlays = section("Overlays");
+      const trigger = UI.createButton({ label: "Open popover", variant: "secondary" });
+      overlays.append(trigger);
+      const popover = UI.createPopover(root, trigger, { label: "Popover example" });
+      popover.append(UI.createText({ text: "Floating content" }));
+      const dialog = UI.createDialog(root, { title: "Confirm action", description: "Review the action before continuing." });
+      dialog.actions.append(UI.createButton({ label: "Continue", onClick: () => dialog.close() }));
+      overlays.append(UI.createButton({ label: "Open dialog", onClick: () => dialog.open() }));
+      const drawer = UI.createDrawer(root, { title: "Details", edge: "right" });
+      drawer.content.append(UI.createText({ text: "Drawer content" }));
+      overlays.append(UI.createButton({ label: "Open drawer", variant: "secondary", onClick: () => drawer.open() }));
+      status.remove();
+    } catch (error) {
+      status.setAttribute("role", "alert");
+      status.textContent = error instanceof Error ? error.message : String(error);
+      console.error(error);
     }
-
-    const buttons = section("Buttons");
-    const variants = UI.createStack({ direction: "horizontal", wrap: true, gap: 8 });
-    for (const [label, variant] of [["Primary", "primary"], ["Secondary", "secondary"], ["Ghost", "ghost"], ["Danger", "danger"]]) {
-      variants.append(UI.createButton({ label, variant }));
-    }
-    variants.append(UI.createIconButton({ label: "Refresh", icon: "refresh-cw" }));
-    buttons.append(variants);
-
-    const fields = section("Fields");
-    fields.append(UI.createInput({ label: "Name", placeholder: "Your name" }));
-    fields.append(UI.createTextarea({ label: "Notes", placeholder: "Add a note", rows: 3 }));
-    fields.append(UI.createCombobox(root, [
-      { value: "design", label: "Design" },
-      { value: "engineering", label: "Engineering" },
-      { value: "research", label: "Research" }
-    ], { label: "Department" }));
-
-    const controls = section("Selection");
-    const checkRow = UI.createStack({ direction: "horizontal", gap: 8, align: "center" });
-    checkRow.append(UI.createCheckbox({ label: "Include completed" })).append(UI.createText({ text: "Include completed" }));
-    controls.append(checkRow);
-    const toggleRow = UI.createStack({ direction: "horizontal", gap: 8, align: "center" });
-    toggleRow.append(UI.createToggle({ label: "Automatic updates" })).append(UI.createText({ text: "Automatic updates" }));
-    controls.append(toggleRow);
-    controls.append(UI.createSegmentedControl([
-      { value: "list", label: "List" },
-      { value: "grid", label: "Grid" }
-    ], { label: "Layout", value: "list" }));
-
-    const feedback = section("Progress");
-    const value = UI.createText({ text: "60%", variant: "heading" });
-    const progress = UI.createProgressBar({ label: "Completion", value: 60 });
-    const slider = UI.createSlider({ label: "Completion level", value: 60, onInput: next => {
-      value.setProps({ text: next + "%" });
-      progress.setProps({ value: next });
-    } });
-    feedback.append(value).append(progress).append(slider);
-    feedback.append(UI.createButton({ label: "Show notification", variant: "secondary", onClick: () => {
-      UI.createNotification(feedback, { title: "Completed", tone: "success", duration: 3000 });
-    } }));
-
-    const structure = section("Accordion");
-    const accordion = UI.createAccordion([
-      { id: "one", title: "General" },
-      { id: "two", title: "Advanced" }
-    ], { expanded: ["one"] });
-    accordion.getContent("one").append(UI.createText({ text: "General preferences." }));
-    accordion.getContent("two").append(UI.createText({ text: "Additional settings." }));
-    structure.append(accordion);
-
-    const overlays = section("Overlays");
-    const trigger = UI.createButton({ label: "Open popover", variant: "secondary" });
-    overlays.append(trigger);
-    const popover = UI.createPopover(root, trigger, { label: "Popover example" });
-    popover.append(UI.createText({ text: "Floating content" }));
-    const dialog = UI.createDialog(root, { title: "Confirm action", description: "Review the action before continuing." });
-    dialog.actions.append(UI.createButton({ label: "Continue", onClick: () => dialog.close() }));
-    overlays.append(UI.createButton({ label: "Open dialog", onClick: () => dialog.open() }));
-    const drawer = UI.createDrawer(root, { title: "Details", edge: "right" });
-    drawer.content.append(UI.createText({ text: "Drawer content" }));
-    overlays.append(UI.createButton({ label: "Open drawer", variant: "secondary", onClick: () => drawer.open() }));
   </script>
 </body>
 </html>
