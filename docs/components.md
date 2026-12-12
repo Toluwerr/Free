@@ -64,6 +64,7 @@ A renderer is synchronous. If it throws, the previous property snapshot is retai
 - [Tabs](components/tabs.md)
 - [Segmented Control](components/segmented-control.md)
 - [Breadcrumb](components/breadcrumb.md)
+- [Pagination](components/pagination.md)
 
 ## Initial inventory
 

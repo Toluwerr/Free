@@ -1338,3 +1338,36 @@ test("renders a semantic breadcrumb and replaces its path without remounting the
   });
   expect(result).toEqual([true, true, true, "Settings", 2, true, true]);
 });
+
+test("bounds pagination controls and preserves focus across compact page windows", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createPagination } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const changes: number[] = [];
+    const pagination = createPagination({ pageCount: 1000000, page: 1, onChange: value => changes.push(value) });
+    root.append(pagination);
+    Object.assign(globalThis, { paginationTest: { root, pagination, changes } });
+  });
+  const nav = page.getByRole("navigation", { name: "Pagination" });
+  await expect(nav.getByRole("button", { name: "Previous page" })).toBeDisabled();
+  await expect(nav.getByRole("button", { name: "Page 1", exact: true })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("button", { name: "Page 5", exact: true }).click();
+  await expect(nav.getByRole("button", { name: "Page 5", exact: true })).toBeFocused();
+  await expect(nav.getByRole("button", { name: "Page 5", exact: true })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("button", { name: "Next page" }).click();
+  await expect(nav.getByRole("button", { name: "Next page" })).toBeFocused();
+  await expect(nav.getByRole("button", { name: "Page 6", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("button")).toHaveCount(7);
+  const result = await page.evaluate(() => {
+    const { root, pagination, changes } = (globalThis as any).paginationTest;
+    pagination.setProps({ page: 3, pageCount: 3 });
+    const next = pagination.element.querySelector('[aria-label="Next page"]');
+    const boundary = next.disabled;
+    let rejected = false;
+    try { pagination.setProps({ page: 4 }); } catch { rejected = true; }
+    const state = [pagination.props.page, boundary, rejected, [...changes], pagination.element.querySelectorAll("button").length];
+    root.dispose();
+    return [...state, pagination.disposed];
+  });
+  expect(result).toEqual([3, true, true, [5, 6], 5, true]);
+});
