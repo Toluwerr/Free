@@ -1795,3 +1795,77 @@ test("adopts native content without replacing it and composes custom component o
   });
   expect(result).toEqual([true, true, true, true, true, "Preserved", "180px", "Updated", true, 1, true, true, true, false, true, 1, 1, true]);
 });
+
+test("uses the target document's constructors for anchored overlays and observed content", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { createRoot, createCard, createButton, createContextMenu } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    const other = frame.contentDocument!;
+    const view = frame.contentWindow!;
+    const root = createRoot(other.body, { isolate: true });
+    const originalObserver = view.ResizeObserver;
+    const originalRect = view.DOMRect;
+    const originalMutation = view.MutationObserver;
+    let observers = 0;
+    let rectangles = 0;
+    let mutations = 0;
+    view.ResizeObserver = class extends originalObserver {
+      constructor(callback: ResizeObserverCallback) {
+        super(callback);
+        observers++;
+      }
+    };
+    view.DOMRect = class extends originalRect {
+      constructor(x?: number, y?: number, width?: number, height?: number) {
+        super(x, y, width, height);
+        rectangles++;
+      }
+    };
+    view.MutationObserver = class extends originalMutation {
+      constructor(callback: MutationCallback) {
+        super(callback);
+        mutations++;
+      }
+    };
+    const card = createCard({ title: "Settings" }, other);
+    const target = createButton({ label: "Actions" }, other);
+    card.content.append(target);
+    root.append(card);
+    await Promise.resolve();
+    const menu = createContextMenu(root, target, [{ id: "copy", label: "Copy" }], { label: "Actions" });
+    menu.open({ x: 20, y: 20 });
+    const state = [observers > 0, rectangles > 0, mutations > 0, menu.isOpen, menu.element.ownerDocument === other];
+    root.dispose();
+    frame.remove();
+    return [...state, menu.disposed];
+  });
+  expect(result).toEqual([true, true, true, true, true, true]);
+});
+
+test("rejects unavailable optional native capabilities before attaching resources", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createElement, createOverlay, createTransition, bindPointerDrag } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const target = createElement("div");
+    root.append(target);
+    Object.defineProperty(target.element, "animate", { value: undefined });
+    Object.defineProperty(target.element, "setPointerCapture", { value: undefined });
+    const original = window.ResizeObserver;
+    let transition = false;
+    let pointer = false;
+    let overlay = false;
+    try { createTransition(target, [{ opacity: 0 }, { opacity: 1 }]); } catch { transition = true; }
+    try { bindPointerDrag(target, { move() {} }); } catch { pointer = true; }
+    try {
+      Object.defineProperty(window, "ResizeObserver", { value: undefined, configurable: true, writable: true });
+      try { createOverlay(root, target.element); } catch { overlay = true; }
+    } finally {
+      window.ResizeObserver = original;
+    }
+    const state = [transition, pointer, overlay, root.shadowRoot!.querySelectorAll("[popover]").length];
+    root.dispose();
+    return state;
+  });
+  expect(result).toEqual([true, true, true, 0]);
+});

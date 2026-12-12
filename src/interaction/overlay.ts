@@ -39,6 +39,7 @@ export function createOverlay(
     throw new Error("Overlay and anchor must belong to the same active document");
   }
 
+  if (typeof view.ResizeObserver !== "function") throw new Error("Overlay requires ResizeObserver");
   const content = createElement("div", {
     attributes: { popover: "manual" },
     styles: {
@@ -151,7 +152,7 @@ export function createOverlay(
     });
 
     const scrollTargets = new Set<EventTarget>([document, anchor.getRootNode(), panel.getRootNode()]);
-    const observer = new ResizeObserver(schedule);
+    const observer = new view!.ResizeObserver(schedule);
     observer.observe(anchor);
     observer.observe(panel);
 

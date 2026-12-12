@@ -60,7 +60,8 @@ export function createCard(
       region.element.style.display = region.element.hidden ? "none" : region === footer ? "flex" : "";
     }
   };
-  const observer = new MutationObserver(syncRegions);
+  const Observer = document.defaultView?.MutationObserver ?? MutationObserver;
+  const observer = new Observer(syncRegions);
   observer.observe(content.element, { childList: true });
   observer.observe(footer.element, { childList: true });
   article.addCleanup(() => observer.disconnect());

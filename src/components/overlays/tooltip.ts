@@ -151,7 +151,7 @@ export function createTooltip(
       requestShow();
     }),
     target.on("focusout", event => {
-      focused = event.relatedTarget instanceof Node && anchor.contains(event.relatedTarget);
+      focused = event.relatedTarget instanceof view.Node && anchor.contains(event.relatedTarget);
       requestHide();
     }),
     target.on("pointerdown", dismiss),

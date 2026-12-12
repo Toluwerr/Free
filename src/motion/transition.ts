@@ -30,6 +30,8 @@ export function createTransition(
     throw new RangeError("Transition duration must be finite and non-negative");
   }
 
+  if (typeof handle.element.animate !== "function") throw new Error("Transitions require the Web Animations API");
+
   const animation = handle.element.animate([...frames], {
     duration: Math.max(1, duration),
     easing: options.easing ?? "cubic-bezier(0.2, 0.7, 0.2, 1)",
@@ -61,7 +63,7 @@ export function createTransition(
     const target = forward ? end : 0;
     const current = Number(animation.currentTime ?? 0);
     const reduced = handle.element.ownerDocument.defaultView
-      ?.matchMedia("(prefers-reduced-motion: reduce)").matches ?? false;
+      ?.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
     if (reduced || duration === 0 || current === target) {
       settle(false);

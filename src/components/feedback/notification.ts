@@ -168,7 +168,7 @@ export function createNotification(
     stop();
   });
   notification.on("focusout", event => {
-    focused = event.relatedTarget instanceof Node && notification.element.contains(event.relatedTarget);
+    focused = event.relatedTarget instanceof view.Node && notification.element.contains(event.relatedTarget);
     resume();
   });
   notification.addCleanup(stop);

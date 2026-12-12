@@ -11,6 +11,8 @@ export function bindPointerDrag(handle: ElementHandle, handlers: PointerDragHand
   if (handle.disposed) throw new Error("Element has been disposed");
 
   const element = handle.element;
+  if (typeof element.setPointerCapture !== "function" || typeof element.releasePointerCapture !== "function" ||
+    typeof element.hasPointerCapture !== "function") throw new Error("Pointer dragging requires pointer capture");
   let active: number | null = null;
   const releases: (() => void)[] = [];
 

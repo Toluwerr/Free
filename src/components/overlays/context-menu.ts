@@ -119,7 +119,7 @@ export function createContextMenu(
 
   const overlay = createOverlay(root, anchor, {
     getAnchorRect: () => point
-      ? new DOMRect(point.x, point.y, 0, 0)
+      ? new view.DOMRect(point.x, point.y, 0, 0)
       : anchor.getBoundingClientRect(),
     onDismiss: reason => {
       syncTarget();
