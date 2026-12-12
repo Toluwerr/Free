@@ -13,6 +13,61 @@ interface ResponsiveBinding {
   current(): Map<string, string | null>;
 }
 
+interface QueryEntry {
+  query: MediaQueryList;
+  listeners: Set<() => void>;
+  notify: () => void;
+}
+
+const pools = new WeakMap<Window, Map<number, QueryEntry>>();
+
+function subscribe(view: Window, width: number, onChange: () => void) {
+  let pool = pools.get(view);
+  if (!pool) {
+    pool = new Map();
+    pools.set(view, pool);
+  }
+
+  let entry = pool.get(width);
+  if (!entry) {
+    const query = view.matchMedia("(min-width: " + width + "px)");
+    const listeners = new Set<() => void>();
+    const notify = () => {
+      for (const listener of [...listeners]) {
+        if (!listeners.has(listener)) continue;
+        try {
+          listener();
+        } catch (error) {
+          queueMicrotask(() => { throw error; });
+        }
+      }
+    };
+    query.addEventListener("change", notify);
+    entry = { query, listeners, notify };
+    pool.set(width, entry);
+  }
+
+  const retained = entry;
+  const registry = pool;
+  const listener = () => onChange();
+  retained.listeners.add(listener);
+  let active = true;
+
+  return {
+    query: retained.query,
+    release() {
+      if (!active) return;
+      active = false;
+      retained.listeners.delete(listener);
+      if (!retained.listeners.size) {
+        retained.query.removeEventListener("change", retained.notify);
+        registry.delete(width);
+        if (!registry.size) pools.delete(view);
+      }
+    }
+  };
+}
+
 export function bindResponsiveLayout(
   document: Document,
   rules: ResponsiveLayout,
@@ -29,10 +84,15 @@ export function bindResponsiveLayout(
 
   const view = document.defaultView;
   if (prepared.length && !view) throw new Error("Responsive layout requires a document with a viewport");
-  const queries = prepared.map(rule => ({
-    ...rule, query: view!.matchMedia("(min-width: " + rule.width + "px)")
-  }));
-  for (const { query } of queries) query.addEventListener("change", onChange);
+  const queries: (typeof prepared[number] & ReturnType<typeof subscribe>)[] = [];
+  try {
+    for (const rule of prepared) {
+      queries.push({ ...rule, ...subscribe(view!, rule.width, onChange) });
+    }
+  } catch (error) {
+    for (const subscription of queries) subscription.release();
+    throw error;
+  }
 
   return {
     current() {
@@ -43,7 +103,8 @@ export function bindResponsiveLayout(
       return result;
     },
     release() {
-      for (const { query } of queries) query.removeEventListener("change", onChange);
+      for (const subscription of queries) subscription.release();
+      queries.length = 0;
     }
   };
 }

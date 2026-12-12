@@ -64,3 +64,7 @@ root.dispose();
 - The library does not automatically dispose a root if external code detaches its host. Independently created roots, including roots mounted inside another interface, have independent ownership. Retain and dispose each root explicitly. If a child root should follow a managed parent's lifecycle, register its disposal with that parent's addCleanup.
 
 See [Component system](components.md) and [Integration](integration.md) for composition, fixed theme application and mounting the compiled library.
+
+## Internal style ownership
+
+Component styles are shared by their exact stylesheet content within a document or shadow root. Each registration retains a separate lease, and releasing a lease more than once is harmless. The last release removes the stylesheet. Moving a managed subtree to another scope transfers its live style leases. Responsive layout subscriptions share one native media query listener for each breakpoint in a window; removing the last subscription releases that listener. These mechanisms do not expose theme overrides or change the fixed design tokens.

@@ -34,10 +34,14 @@ export function retainStyle(scope: StyleScope, css: string): () => void {
   entry.users++;
   const retained = entry;
   const registered = registry;
+  let active = true;
   return () => {
+    if (!active) return;
+    active = false;
     if (--retained.users === 0) {
       retained.node.remove();
       registered.delete(css);
+      if (!registered.size) sheets.delete(scope);
     }
   };
 }

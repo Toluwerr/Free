@@ -33,12 +33,12 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
     if (this.#disposed) throw new Error("Element has been disposed");
   }
 
-  registerStyle(css: string): void {
+  registerStyle(css: string): () => void {
     this.#assertActive();
     const scope = getStyleScope(this.element);
     const binding = { css, scope, release: retainStyle(scope, css) };
     this.#styles.add(binding);
-    this.addCleanup(() => {
+    return this.addCleanup(() => {
       this.#styles.delete(binding);
       binding.release();
     });
@@ -289,7 +289,7 @@ export function adoptElement<E extends HTMLElement>(element: E): ElementHandle<E
   return new ManagedElement(element);
 }
 
-export function registerElementStyle(handle: ElementHandle, css: string): void {
+export function registerElementStyle(handle: ElementHandle, css: string): () => void {
   if (!(handle instanceof ManagedElement)) throw new TypeError("Expected a managed element");
-  handle.registerStyle(css);
+  return handle.registerStyle(css);
 }

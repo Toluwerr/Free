@@ -2809,3 +2809,43 @@ test("shared overflow properties preserve and restore component declarations", a
   });
   expect(result).toEqual([["clip", "auto"], "clip", ["auto", "auto"]]);
 });
+
+test("responsive components share native breakpoint queries and release the final subscription", async ({ page }) => {
+  await page.setViewportSize({ width: 500, height: 600 });
+  const initial = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const original = window.matchMedia.bind(window);
+    let calls = 0;
+    window.matchMedia = query => { calls++; return original(query); };
+    const root = UI.createRoot(document.body, { isolate: true });
+    const first = UI.createBox({ width: 100 }).setResponsive([{ minWidth: 600, layout: { width: 200 } }]);
+    const second = UI.createBox({ width: 110 }).setResponsive([{ minWidth: 600, layout: { width: 210 } }]);
+    root.append(first).append(second);
+    first.setResponsive([{ minWidth: 600, layout: { width: 220 } }]);
+    (globalThis as any).queryPoolTest = { root, first, second, calls: () => calls, restore: () => { window.matchMedia = original; } };
+    return [calls, first.element.style.width, second.element.style.width];
+  });
+  expect(initial).toEqual([1, "100px", "110px"]);
+  await page.setViewportSize({ width: 800, height: 600 });
+  await expect.poll(() => page.evaluate(() => {
+    const { first, second } = (globalThis as any).queryPoolTest;
+    return [first.element.style.width, second.element.style.width];
+  })).toEqual(["220px", "210px"]);
+  const released = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const { root, first, second, calls, restore } = (globalThis as any).queryPoolTest;
+    first.dispose();
+    const third = UI.createBox().setResponsive([{ minWidth: 600, layout: { width: 300 } }]);
+    root.append(third);
+    const shared = calls();
+    second.setResponsive([]);
+    third.dispose();
+    const fourth = UI.createBox().setResponsive([{ minWidth: 600, layout: { width: 400 } }]);
+    root.append(fourth);
+    const fresh = calls();
+    root.dispose();
+    restore();
+    return [shared, fresh, fourth.disposed];
+  });
+  expect(released).toEqual([1, 2, true]);
+});
