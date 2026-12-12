@@ -80,11 +80,12 @@ const menuStyle = `
 }
 `;
 
-export function createContextMenu(
+export function createActionMenu(
   root: RootHandle,
   target: ElementHandle,
   items: readonly ContextMenuItem[],
-  options: Pick<ContextMenuProps, "label"> & Partial<Omit<ContextMenuProps, "label">>
+  options: Pick<ContextMenuProps, "label"> & Partial<Omit<ContextMenuProps, "label">>,
+  activation: "context" | "button"
 ): ContextMenuHandle {
   if (root.disposed || target.disposed) throw new Error("Root and target must be active");
   if (!options.label.trim() || !items.length) throw new TypeError("Context menu requires a label and items");
@@ -218,7 +219,7 @@ export function createContextMenu(
   });
 
   const releaseContext = target.on("contextmenu", event => {
-    if (event.defaultPrevented || anchor.matches(":disabled")) return;
+    if (activation !== "context" || event.defaultPrevented || anchor.matches(":disabled")) return;
     event.preventDefault();
     open(event.clientX || event.clientY ? { x: event.clientX, y: event.clientY } : undefined);
   });
@@ -226,14 +227,24 @@ export function createContextMenu(
   const releaseKey = target.on("keydown", event => {
     if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
       event.composedPath()[0] !== anchor) return;
-    if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+    if (activation === "button" && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      event.preventDefault();
+      open();
+      if (event.key === "ArrowUp") enabled.at(-1)?.button.element.focus();
+    } else if (activation === "context" && (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) {
       event.preventDefault();
       open();
     }
   });
 
   const releasePointer = target.on("pointerdown", () => {
+    if (activation === "context" && overlay.isOpen) close();
+  });
+
+  const releaseClick = target.on("click", event => {
+    if (activation !== "button" || event.defaultPrevented || anchor.matches(":disabled")) return;
     if (overlay.isOpen) close();
+    else open();
   });
 
   const releaseTarget = target.addCleanup(() => {
@@ -244,6 +255,7 @@ export function createContextMenu(
     releaseContext();
     releaseKey();
     releasePointer();
+    releaseClick();
     releaseTarget();
     if (!target.disposed) {
       for (const [name, value] of saved) {
@@ -260,4 +272,13 @@ export function createContextMenu(
     close: { value: close }
   });
   return component as ContextMenuHandle;
+}
+
+export function createContextMenu(
+  root: RootHandle,
+  target: ElementHandle,
+  items: readonly ContextMenuItem[],
+  options: Pick<ContextMenuProps, "label"> & Partial<Omit<ContextMenuProps, "label">>
+): ContextMenuHandle {
+  return createActionMenu(root, target, items, options, "context");
 }

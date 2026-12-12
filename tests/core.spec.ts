@@ -2960,3 +2960,74 @@ test("closable tabs support keyboard closure and opt-in keyboard reordering", as
   });
   expect(result).toEqual(["", ["order:b,a", "close:a", "select:b", "close:b", "select:"]]);
 });
+
+test("dropdown and menu bar share menu keyboard navigation and cleanup", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const events: string[] = [];
+    const bar = UI.createMenuBar(root, [
+      { id: "file", label: "File", items: [{ id: "new", label: "New" }, { id: "disabled", label: "Disabled", disabled: true }, { id: "save", label: "Save" }] },
+      { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo" }] }
+    ], { onSelect: (group, item) => events.push(group + ":" + item) });
+    root.append(bar);
+    (globalThis as any).menuBarTest = { root, bar, events };
+  });
+  const file = page.getByRole("button", { name: "File", exact: true });
+  await file.focus();
+  await file.press("ArrowUp");
+  const save = page.getByRole("menuitem", { name: "Save" });
+  await expect(save).toBeFocused();
+  await save.press("Enter");
+  await expect(file).toBeFocused();
+  await file.press("ArrowRight");
+  const edit = page.getByRole("button", { name: "Edit", exact: true });
+  await expect(edit).toBeFocused();
+  await edit.click();
+  await expect(page.getByRole("menuitem", { name: "Undo" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(edit).toBeFocused();
+  const result = await page.evaluate(() => {
+    const { root, bar, events } = (globalThis as any).menuBarTest;
+    const menu = bar.getMenu("file");
+    bar.dispose();
+    root.dispose();
+    return [[...events], menu.disposed, bar.disposed];
+  });
+  expect(result).toEqual([["file:save"], true, true]);
+});
+
+test("command palette searches keywords, skips disabled commands and restores focus", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const events: string[] = [];
+    const trigger = UI.createButton({ label: "Open commands" });
+    root.append(trigger);
+    const palette = UI.createCommandPalette(root, [
+      { id: "disabled", label: "Preferences unavailable", disabled: true },
+      { id: "settings", label: "Settings", keywords: ["preferences"] },
+      { id: "other", label: "Other" }
+    ], { onSelect: id => events.push(id) });
+    trigger.setProps({ onClick: () => palette.open() });
+    (globalThis as any).paletteTest = { root, palette, events };
+  });
+  const trigger = page.getByRole("button", { name: "Open commands" });
+  await trigger.click();
+  const search = page.getByRole("combobox", { name: "Search commands" });
+  await expect(search).toBeFocused();
+  await search.fill("preferences");
+  await expect(page.getByRole("option", { name: "Settings" })).toHaveAttribute("aria-selected", "true");
+  await search.press("Enter");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(search).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  const result = await page.evaluate(() => {
+    const { root, palette, events } = (globalThis as any).paletteTest;
+    root.dispose();
+    return [[...events], palette.disposed];
+  });
+  expect(result).toEqual([["settings"], true]);
+});
