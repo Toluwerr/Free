@@ -2217,3 +2217,106 @@ test("measures composed rendering and repeated mounting without retaining manage
     expect(Number.isFinite(value) && value >= 0).toBe(true);
   }
 });
+
+test("composes foundational actions with native semantics and managed disposal", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body, { isolate: true });
+    const group = UI.createButtonGroup({ label: "Actions" });
+    group.append(UI.createButton({ label: "First" })).append(UI.createButton({ label: "Second" }));
+    const state = UI.createText({ text: "initial" });
+    const history = UI.createUndoRedoControl({ canUndo: true, onUndo: () => { state.setProps({ text: "undone" }); history.setProps({ canUndo: false, canRedo: true }); }, onRedo: () => state.setProps({ text: "redone" }) });
+    const region = UI.createElement("div", { text: "Details", attributes: { id: "details", hidden: true } });
+    const expand = UI.createExpandControl({ controls: "details", onChange: value => region.update({ attributes: { hidden: !value } }) });
+    root.append(group).append(history).append(state).append(expand).append(region);
+    Object.assign(globalThis, { expansionRoot: root });
+  });
+  await expect(page.getByRole("group", { name: "Actions" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "First" })).toHaveCSS("border-top-right-radius", "0px");
+  await expect(page.getByRole("button", { name: "Redo" })).toBeDisabled();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("undone")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+  await page.getByRole("button", { name: "Redo" }).click();
+  await expect(page.getByText("redone")).toBeVisible();
+  await page.getByRole("button", { name: "Expand" }).click();
+  await expect(page.getByRole("button", { name: "Collapse" })).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("Details")).toBeVisible();
+  await page.evaluate(() => (globalThis as any).expansionRoot.dispose());
+  await expect(page.getByRole("group", { name: "Actions" })).toHaveCount(0);
+});
+
+test("handles asynchronous actions, clipboard failures and pending disposal", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body, { isolate: true });
+    const received = UI.createText({ text: "Not copied" });
+    const copy = UI.createCopyButton({ text: "Copied value", writeText: async text => { received.setProps({ text }); } });
+    const fail = UI.createCopyButton({ label: "Fail copy", text: "Other", writeText: async () => { throw new Error("Denied"); } });
+    let finish!: () => void;
+    const task = UI.createAsyncButton({ label: "Run action", action: () => new Promise<void>(resolve => { finish = resolve; }) });
+    const abortable = UI.createAsyncButton({ label: "Abortable", action: signal => new Promise<void>(resolve => signal.addEventListener("abort", () => { (globalThis as any).aborted = true; resolve(); }, { once: true })) });
+    root.append(copy).append(fail).append(task).append(abortable).append(received);
+    Object.assign(globalThis, { finishTask: () => finish(), abortTask: () => abortable.dispose(), aborted: false });
+  });
+  await page.getByRole("button", { name: "Copy", exact: true }).click();
+  await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+  await expect(page.getByText("Copied value", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Fail copy" }).click();
+  await expect(page.getByText("Could not copy")).toBeVisible();
+  await page.getByRole("button", { name: "Run action" }).click();
+  await expect(page.getByRole("button", { name: "Working…" })).toBeDisabled();
+  await page.evaluate(() => (globalThis as any).finishTask());
+  await expect(page.getByText("Completed")).toBeVisible();
+  await page.getByRole("button", { name: "Abortable" }).click();
+  await page.evaluate(() => (globalThis as any).abortTask());
+  expect(await page.evaluate(() => (globalThis as any).aborted)).toBe(true);
+});
+
+test("validates number stepper bounds, typed input, and text counter state", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body);
+    const stepper = UI.createNumberStepper({ label: "Quantity", min: 0, max: 4, step: 2, value: 2 });
+    const counter = UI.createTextCounter({ text: "A🍊", max: 2 });
+    root.append(stepper).append(counter);
+    Object.assign(globalThis, { stepper, counter });
+  });
+  const input = page.getByRole("spinbutton", { name: "Quantity" });
+  await page.getByRole("button", { name: "Increase Quantity" }).click();
+  await expect(input).toHaveValue("4");
+  await expect(page.getByRole("button", { name: "Increase Quantity" })).toBeDisabled();
+  await input.fill("3");
+  await input.press("Tab");
+  await expect(input).toHaveValue("4");
+  await input.fill("0");
+  await input.press("Tab");
+  await expect(input).toHaveValue("0");
+  await expect(page.getByRole("button", { name: "Decrease Quantity" })).toBeDisabled();
+  await expect(page.getByText("2 / 2 characters")).toBeVisible();
+  const state = await page.evaluate(() => {
+    const counter = (globalThis as any).counter;
+    counter.setProps({ text: "one two three", mode: "words" });
+    return [counter.count, counter.exceeded, (globalThis as any).stepper.props.value];
+  });
+  expect(state).toEqual([3, true, 0]);
+  await expect(page.getByText("3 / 2 words")).toBeVisible();
+});
+
+test("updates semantic content and dismisses persistent alerts", async ({ page }) => {
+  await page.evaluate(() => {
+    const UI = (globalThis as any).UI as typeof import("../src/index.js");
+    const root = UI.createRoot(document.body);
+    const badge = UI.createBadge({ text: "Draft" });
+    const details = UI.createDescriptionList({ entries: [{ term: "Version", description: "One" }] });
+    const alert = UI.createAlert({ title: "Unable to save", description: "Try again", tone: "error", dismissible: true, onDismiss: () => { badge.setProps({ text: "Dismissed" }); } });
+    root.append(badge).append(details).append(alert);
+    details.setProps({ entries: [{ term: "Version", description: "Two" }] });
+  });
+  await expect(page.locator("dl dt")).toHaveText("Version");
+  await expect(page.locator("dl dd")).toHaveText("Two");
+  await expect(page.getByRole("alert")).toContainText("Unable to save");
+  await page.getByRole("button", { name: "Dismiss alert" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByText("Dismissed")).toBeVisible();
+});

@@ -92,3 +92,7 @@ See [Composition and integration boundaries](composition.md) for shared ownershi
 | Feedback | Progress Bar, Spinner, Notification, Skeleton |
 
 The initial inventory contains 39 components. Each group is implemented and reviewed independently, with documentation and substantive behavioral tests alongside the relevant implementation. Layout primitives already exist and are not counted again. The inventory may be refined where components would otherwise duplicate behavior.
+
+## Expansion
+
+[Foundational components](components/foundations.md) adds ten controls and content components to the original inventory, for 49 component factories.
