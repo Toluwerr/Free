@@ -70,3 +70,5 @@ export { createTooltip } from "./overlays/tooltip.js";
 export type { TooltipProps, TooltipOptions, TooltipHandle } from "./overlays/tooltip.js";
 export { createDrawer } from "./overlays/drawer.js";
 export type { DrawerEdge, DrawerProps, DrawerOptions, DrawerHandle } from "./overlays/drawer.js";
+export { createProgressBar } from "./feedback/progress-bar.js";
+export type { ProgressBarSize, ProgressBarProps, ProgressBarHandle } from "./feedback/progress-bar.js";

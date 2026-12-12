@@ -1592,3 +1592,29 @@ test("positions drawers at viewport edges and shares modal focus and dismissal b
   });
   expect(result).toEqual([true, ["outside", "button"], true, 0]);
 });
+
+test("switches native progress between determinate and indeterminate states without remounting", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createProgressBar } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const progress = createProgressBar({ label: "Upload", value: 25, max: 50 });
+    root.append(progress);
+    Object.assign(globalThis, { progressTest: { root, progress } });
+  });
+  const progress = page.getByRole("progressbar", { name: "Upload" });
+  await expect(progress).toHaveAttribute("value", "25");
+  const result = await page.evaluate(() => {
+    const { root, progress } = (globalThis as any).progressTest;
+    const element = progress.element;
+    const initial = element.position;
+    progress.setProps({ value: null });
+    const indefinite = element.matches(":indeterminate") && !element.hasAttribute("value");
+    progress.setProps({ max: 10, value: 10, size: "large" });
+    let rejected = false;
+    try { progress.setProps({ value: 11 }); } catch { rejected = true; }
+    const state = [initial, indefinite, element === progress.element, element.position, element.value, rejected, getComputedStyle(element).height];
+    root.dispose();
+    return [...state, progress.disposed];
+  });
+  expect(result).toEqual([0.5, true, true, 1, 10, true, "8px", true]);
+});

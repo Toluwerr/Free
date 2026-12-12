@@ -70,6 +70,7 @@ A renderer is synchronous. If it throws, the previous property snapshot is retai
 - [Dialog](components/dialog.md)
 - [Tooltip](components/tooltip.md)
 - [Drawer](components/drawer.md)
+- [Progress Bar](components/progress-bar.md)
 
 ## Initial inventory
 
