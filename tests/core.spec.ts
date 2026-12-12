@@ -1295,7 +1295,7 @@ test("keeps segmented selection native and independent from ordinary radio group
   await list.press("ArrowRight");
   await expect(grid).toBeChecked();
   await expect(page.getByRole("radio", { name: "A", exact: true })).toBeChecked();
-  await page.getByText("List", { exact: true }).click();
+  await list.click();
   await expect(list).toBeChecked();
   const result = await page.evaluate(() => {
     const { root, segments, radio, changes } = (globalThis as any).segmentTest;
