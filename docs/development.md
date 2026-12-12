@@ -24,3 +24,7 @@ GitHub Actions runs typechecking, build verification and the browser regression 
 Responsive integration coverage uses touch-enabled browser contexts and narrow, wider portrait and landscape viewport sizes. It checks a composed interface rather than forcing an application-wide responsive layout. Emulation is not a substitute for physical-device testing.
 
 The composed rendering benchmark mounts 100 cards with text and interactive buttons, forces a layout measurement, updates all labels through their controls and disposes the root. One warm-up and five measured cycles report median mount, update and disposal durations per engine. The regression checks resource ownership, stylesheet removal and preserved host content after every cycle. Timings are diagnostic rather than machine-independent pass thresholds; they do not measure frame rate, device-wide memory or garbage collection.
+
+## Distribution size
+
+Both ES module and standalone JavaScript outputs are minified. Shared module chunks preserve public export identity; the standalone script contains the full icon catalog and public API. The catalog deduplicates identical SVG geometry without removing aliases. Run `npm run report:size` after building to inspect raw, gzip and Brotli sizes for each script and aggregate sizes by distribution format. Aggregate compressed module sizes represent separate file compression, not the payload of every import. Size reporting runs in verification without a machine-dependent performance threshold. There are no runtime package dependencies.

@@ -10,11 +10,12 @@
     "test:build": "node scripts/verify-build.mjs",
     "test:browser": "playwright test tests/core.spec.ts tests/html.spec.ts",
     "test": "npm run build && npm run test:build && npm run test:unit && npm run test:browser",
-    "verify": "npm run typecheck && npm run build && npm run test:build && npm run test:unit",
+    "verify": "npm run typecheck && npm run build && npm run test:build && npm run test:unit && npm run report:size",
     "generate:icons": "node scripts/generate-icons.mjs",
     "pretypecheck": "npm run generate:icons",
     "prebuild": "npm run generate:icons",
-    "test:browser:all": "playwright test tests/core.spec.ts tests/html.spec.ts --browser=all"
+    "test:browser:all": "playwright test tests/core.spec.ts tests/html.spec.ts --browser=all",
+    "report:size": "node scripts/report-size.mjs"
   },
   "devDependencies": {
     "typescript": "5.8.3",

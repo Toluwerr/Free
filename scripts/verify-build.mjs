@@ -48,3 +48,9 @@ assert.deepEqual(Array.from(browser.UI.iconNames), expectedNames);
 assert.ok(Object.keys(upstream).every(name => root.iconNames.includes(name)));
 assert.equal(typeof browser.UI.createIcon, "function");
 await access("dist/LUCIDE-LICENSE.txt");
+
+assert.equal(Object.keys(pkg.dependencies ?? {}).length, 0, "No runtime package dependencies");
+for (const key of Object.keys(root)) {
+  assert.equal(typeof browser.UI[key], typeof root[key], `Standalone export: ${key}`);
+}
+assert.deepEqual(Object.keys(browser.UI).sort(), Object.keys(root).sort());

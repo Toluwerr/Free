@@ -8,7 +8,7 @@ const options = {
   platform: "browser",
   target: "es2022",
   legalComments: "none",
-  minifyWhitespace: true
+  minify: true
 };
 
 await rm("dist", { recursive: true, force: true });
@@ -26,8 +26,7 @@ await build({
   entryPoints: ["src/index.ts"],
   outfile: "dist/browser.js",
   format: "iife",
-  globalName: "UI",
-  minify: true
+  globalName: "UI"
 });
 
 await copyFile("node_modules/lucide-static/LICENSE", "dist/LUCIDE-LICENSE.txt");
