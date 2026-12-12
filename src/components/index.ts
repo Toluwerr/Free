@@ -64,3 +64,5 @@ export { createPopover } from "./overlays/popover.js";
 export type { PopoverProps, PopoverOptions, PopoverHandle } from "./overlays/popover.js";
 export { createContextMenu } from "./overlays/context-menu.js";
 export type { ContextMenuItem, ContextMenuProps, ContextMenuHandle } from "./overlays/context-menu.js";
+export { createDialog } from "./overlays/dialog.js";
+export type { DialogProps, DialogHandle, DialogDismissReason } from "./overlays/dialog.js";

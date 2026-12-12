@@ -1455,3 +1455,58 @@ test("opens a context menu at the pointer and supports keyboard actions and mana
   });
   expect(result).toEqual([true, ["copy"], false, false, 0]);
 });
+
+test("preserves native dialog modality, dismissals, content and focus restoration", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createButton, createInput, createDialog } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const trigger = createButton({ label: "Rename" });
+    root.append(trigger);
+    const reasons: string[] = [];
+    const dialog = createDialog(root, {
+      title: "Rename project", description: "Enter a name", onClose: reason => reasons.push(reason)
+    });
+    const input = createInput({ label: "Project name", value: "Original" });
+    dialog.content.append(input);
+    dialog.actions.append(createButton({ label: "Save", onClick: () => dialog.close() }));
+    trigger.setProps({ onClick: () => dialog.open() });
+    Object.assign(globalThis, { dialogTest: { root, trigger, dialog, input, reasons } });
+  });
+  const trigger = page.getByRole("button", { name: "Rename", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Rename project" });
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleDescription("Enter a name");
+  await dialog.getByRole("textbox", { name: "Project name" }).fill("Retained");
+  const modal = await page.evaluate(() => {
+    const { dialog, trigger } = (globalThis as any).dialogTest;
+    trigger.element.focus();
+    return dialog.element.matches(":modal") && dialog.element.contains(dialog.element.getRootNode().activeElement);
+  });
+  expect(modal).toBe(true);
+  await page.mouse.click(1, 1);
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("textbox", { name: "Project name" }).press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(dialog.getByRole("textbox", { name: "Project name" })).toHaveValue("Retained");
+  await page.evaluate(() => (globalThis as any).dialogTest.dialog.setProps({ dismissOnOutside: true }));
+  await page.mouse.click(1, 1);
+  await expect(dialog).toHaveCount(0);
+  await trigger.click();
+  await dialog.getByRole("button", { name: "Close dialog" }).click();
+  await expect(trigger).toBeFocused();
+  const result = await page.evaluate(() => {
+    const { root, dialog, input, reasons } = (globalThis as any).dialogTest;
+    dialog.open();
+    const opened = dialog.isOpen;
+    dialog.close();
+    const closed = !dialog.isOpen;
+    dialog.dispose();
+    const state = [opened, closed, [...reasons], dialog.disposed, input.disposed];
+    root.dispose();
+    return state;
+  });
+  expect(result).toEqual([true, true, ["escape", "outside", "button"], true, true]);
+});

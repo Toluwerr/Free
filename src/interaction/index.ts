@@ -5,3 +5,4 @@ export type { PointerDragHandlers } from "./pointer.js";
 export type { KeyAction } from "./keyboard.js";
 export { createOverlay } from "./overlay.js";
 export type { OverlayHandle, OverlayOptions, OverlayPlacement, OverlayDismissReason } from "./overlay.js";
+export { registerOverlay } from "./overlay-stack.js";
