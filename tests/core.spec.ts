@@ -1306,3 +1306,35 @@ test("keeps segmented selection native and independent from ordinary radio group
   });
   expect(result).toEqual(["grid", true, "a", ["grid", "list"], true, 2, true]);
 });
+
+test("renders a semantic breadcrumb and replaces its path without remounting the landmark", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createBreadcrumb } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const breadcrumb = createBreadcrumb([
+      { label: "Home", href: "/" },
+      { label: "Projects", href: "/projects" },
+      { label: "Website", href: "/projects/website" }
+    ]);
+    root.append(breadcrumb);
+    Object.assign(globalThis, { breadcrumbTest: { root, breadcrumb } });
+  });
+  const nav = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(nav.getByRole("link", { name: "Projects" })).toHaveAttribute("href", "/projects");
+  await expect(nav.getByText("Website")).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Website" })).toHaveCount(0);
+  const result = await page.evaluate(() => {
+    const { root, breadcrumb } = (globalThis as any).breadcrumbTest;
+    const element = breadcrumb.element;
+    const home = element.querySelector("a");
+    breadcrumb.setProps({ label: "Location" });
+    const retained = element.querySelector("a") === home;
+    breadcrumb.setProps({ items: [{ label: "Home", href: "/" }, { label: "Settings" }] });
+    let rejected = false;
+    try { breadcrumb.setProps({ items: [{ label: "" }] }); } catch { rejected = true; }
+    const state = [breadcrumb.element === element, retained, !home.isConnected, element.querySelector("[aria-current]")?.textContent, element.querySelectorAll("li").length, rejected];
+    root.dispose();
+    return [...state, breadcrumb.disposed];
+  });
+  expect(result).toEqual([true, true, true, "Settings", 2, true, true]);
+});

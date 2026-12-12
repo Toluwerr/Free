@@ -56,3 +56,5 @@ export { createTabs } from "./navigation/tabs.js";
 export type { TabItem, TabsProps, TabsHandle } from "./navigation/tabs.js";
 export { createSegmentedControl } from "./navigation/segmented-control.js";
 export type { SegmentOption, SegmentedControlProps, SegmentedControlOptions, SegmentedControlHandle } from "./navigation/segmented-control.js";
+export { createBreadcrumb } from "./navigation/breadcrumb.js";
+export type { BreadcrumbItem, BreadcrumbProps, BreadcrumbHandle } from "./navigation/breadcrumb.js";
