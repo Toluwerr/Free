@@ -14,6 +14,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: oranges-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -48,6 +51,8 @@ jobs:
   versioned-build:
     needs: verify
     runs-on: ubuntu-latest
+    outputs:
+      artifact: oranges-${{ steps.version.outputs.value }}-${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -68,3 +73,51 @@ jobs:
             README.md
           if-no-files-found: error
           retention-days: 30
+
+  publish:
+    needs: versioned-build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.versioned-build.outputs.artifact }}
+          path: ${{ runner.temp }}/verified-build
+      - name: Prepare distribution archive
+        shell: bash
+        run: |
+          archive="$RUNNER_TEMP/oranges-distribution"
+          if git ls-remote --exit-code --heads origin distribution > /dev/null; then
+            git fetch origin refs/heads/distribution:refs/remotes/origin/distribution
+            git worktree add --detach "$archive" refs/remotes/origin/distribution
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+            git worktree add --detach "$archive" HEAD
+            git -C "$archive" switch --orphan distribution
+          fi
+          node scripts/stage-site.mjs "$RUNNER_TEMP/verified-build" "$archive"
+          git -C "$archive" add -A
+          if ! git -C "$archive" diff --cached --quiet; then
+            git -C "$archive" -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m Commit
+            git -C "$archive" push origin HEAD:refs/heads/distribution
+          fi
+      - name: Prepare Pages files
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/oranges-site"
+          git -C "$RUNNER_TEMP/oranges-distribution" archive HEAD | tar -x -C "$RUNNER_TEMP/oranges-site"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/oranges-site
+      - id: deployment
+        uses: actions/deploy-pages@v4
