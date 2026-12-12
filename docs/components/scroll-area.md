@@ -2,22 +2,40 @@
 
 `createScrollArea(options?, ownerDocument?)` creates a transparent, independently scrollable container. Its children are appended directly to the managed element.
 
-```ts
-const area = createScrollArea({
+```js
+const area = UI.createScrollArea({
   label: "Documents",
-  horizontal: false,
-  vertical: true
-});
+  gutter: "stable",
+  chain: "contain",
+  inset: 8
+}).setLayout({ height: 240 });
 
-setLayoutSize(area, { height: 240 });
 area.append(documentList);
 root.append(area);
 ```
 
-Vertical scrolling is enabled by default and horizontal scrolling is disabled. Change either axis with setProps. Enabled axes use automatic overflow; disabled axes hide overflow and prevent ordinary user scrolling along that axis. Programmatic scrolling and browser focus scrolling may still occur on hidden axes.
+Vertical scrolling is enabled by default and horizontal scrolling is disabled. Change either axis with `setProps`. Disabled axes hide overflow and prevent ordinary user scrolling, though programmatic scrolling may still occur.
 
-Constrain the container's size along the intended scrolling axis using layout sizing or its parent. Scroll Area does not set a height or width, impose an inner layout, add padding or create a separate viewport wrapper.
+| Option | Default | Behavior |
+| --- | --- | --- |
+| scrollbar | thin | Native thin, normal (auto) or hidden (none) scrollbar |
+| gutter | auto | Use stable to reserve classic scrollbar space, or both-edges for symmetric gutters |
+| visibility | auto | Use always to request persistent scroll tracks on enabled axes |
+| chain | auto | Use contain to stop scroll chaining or none to also suppress overscroll effects |
+| inset | 0 | Extra content padding on the logical end of enabled axes, in pixels |
+| onScroll | null | Receives a snapshot of the scroll position and dimensions |
 
-Scrolling uses the native browser implementation, preserving touch, wheel and keyboard behavior. Enabled scroll areas have a keyboard-focusable named region. The label defaults to Scrollable content. Scrollbars use fixed thin sizing and theme colors where supported; the operating system and browser retain control over scrollbar visibility and interaction. There are no custom thumb calculations, wheel handlers or scroll animations.
+Constrain the size along the intended scrolling axis with layout sizing or a parent flex or grid. For nested scrolling, give the inner viewport a bounded size and use chain containment if the outer viewport should not scroll at the inner boundary. Avoid creating a Scroll Area for content that should scroll with its parent.
 
-Use the native element's scrollTop, scrollLeft, scrollTo and scroll event for programmatic operations and observation. Updates preserve the DOM node and managed children, although changing overflow can affect scroll position. Disposal releases owned content and registered event listeners.
+Native scrolling preserves touch, wheel and keyboard behavior. Enabled scroll areas are keyboard-focusable named regions. The fixed scrollbar color is unchanged. Width, placement, overlay behavior and automatic hiding remain subject to browser and operating-system support. Stable gutters reserve space for classic scrollbars but do not reserve space for overlay scrollbars. An inset adds breathing room for overlay scrollbars; it does not prevent deliberately oversized children from extending beneath them. Native placement follows the document writing direction. No custom scroll thumb, forced direction change or wheel interception is used.
+
+Use `area.getScrollState()` to read top, left, scrollWidth, scrollHeight, clientWidth and clientHeight. Left follows the native RTL scroll convention. Use `area.scrollTo({ top: 0 })` for programmatic scrolling. The method is chainable. Native scroll methods remain available on the element.
+
+```js
+area.setProps({
+  onScroll: state => console.log(state.top)
+});
+area.scrollTo({ top: 0 });
+```
+
+Updates preserve the DOM node and managed children. Disposal releases owned content and the managed scroll listener. Existing defaults are preserved; gutter and inset are opt-in.

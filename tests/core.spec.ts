@@ -2757,3 +2757,55 @@ test("responsive rules reject invalid replacements and release listeners", async
   await page.setViewportSize({ width: 400, height: 600 });
   expect(await page.evaluate(() => (globalThis as any).disposedResponsive.element.style.width)).toBe("200px");
 });
+
+test("scroll areas configure native gutters, insets and chaining without replacing children", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const area = UI.createScrollArea({ gutter: "stable", chain: "contain", inset: 8 }).setLayout({ width: 200, height: 120 });
+    const child = UI.createBox({ height: 500 });
+    area.append(child);
+    root.append(area);
+    const initial = [area.element.style.scrollbarWidth, area.element.style.scrollbarGutter, area.element.style.overscrollBehaviorY, area.element.style.paddingInlineEnd];
+    let observed = 0;
+    area.setProps({ onScroll: state => { observed = state.top; } });
+    const same = area.scrollTo({ top: 60 }) === area;
+    area.element.dispatchEvent(new Event("scroll"));
+    const position = area.getScrollState();
+    area.setProps({ horizontal: true, visibility: "always", gutter: "both-edges", scrollbar: "auto" });
+    const changed = [area.element.style.overflowX, area.element.style.scrollbarWidth, area.element.style.scrollbarGutter, area.element.style.paddingBlockEnd];
+    let rejected = false;
+    try { area.setProps({ inset: -1 }); } catch { rejected = true; }
+    const retained = area.element.contains(child.element) && area.props.inset === 8;
+    area.setProps({ inset: 0, scrollbar: "none", vertical: false });
+    const reset = [area.element.style.paddingInlineEnd, area.element.style.paddingBlockEnd, area.element.style.scrollbarGutter, area.element.style.overscrollBehaviorY];
+    root.dispose();
+    let disposed = false;
+    try { area.getScrollState(); } catch { disposed = true; }
+    return { initial, same, observed, position, changed, rejected, retained, reset, disposed, childDisposed: child.disposed };
+  });
+  expect(result.initial).toEqual(["thin", "stable", "contain", "8px"]);
+  expect(result.same).toBe(true);
+  expect(result.observed).toBe(60);
+  expect(result.position.top).toBe(60);
+  expect(result.position.scrollHeight).toBeGreaterThan(result.position.clientHeight);
+  expect(result.changed).toEqual(["scroll", "auto", "stable both-edges", "8px"]);
+  expect(result.rejected && result.retained && result.disposed && result.childDisposed).toBe(true);
+  expect(result.reset).toEqual(["", "", "auto", "auto"]);
+});
+
+test("shared overflow properties preserve and restore component declarations", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const area = UI.createScrollArea();
+    area.setLayout({ overflow: "clip", overflowY: "auto" });
+    const first = [area.element.style.overflowX, area.element.style.overflowY];
+    area.setProps({ horizontal: true });
+    const active = area.element.style.overflowX;
+    area.setLayout({ overflow: null });
+    const restored = [area.element.style.overflowX, area.element.style.overflowY];
+    area.dispose();
+    return [first, active, restored];
+  });
+  expect(result).toEqual([["clip", "auto"], "clip", ["auto", "auto"]]);
+});

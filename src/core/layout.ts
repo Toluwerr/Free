@@ -41,6 +41,9 @@ export interface LayoutProperties {
   flexDirection?: "row" | "column" | "row-reverse" | "column-reverse" | null;
   flexWrap?: "nowrap" | "wrap" | "wrap-reverse" | null;
   columns?: number | null;
+  overflow?: "visible" | "hidden" | "clip" | "auto" | "scroll" | null;
+  overflowX?: "visible" | "hidden" | "clip" | "auto" | "scroll" | null;
+  overflowY?: "visible" | "hidden" | "clip" | "auto" | "scroll" | null;
 }
 
 const names = {
@@ -59,7 +62,8 @@ const names = {
   position: "position", top: "top", right: "right", bottom: "bottom", left: "left",
   zIndex: "z-index", aspectRatio: "aspect-ratio",
   display: "display", flexDirection: "flex-direction", flexWrap: "flex-wrap",
-  columns: "grid-template-columns"
+  columns: "grid-template-columns",
+  overflow: "overflow", overflowX: "overflow-x", overflowY: "overflow-y"
 } as const satisfies Record<keyof LayoutProperties, string>;
 
 const lengths = new Set<string>([
@@ -73,6 +77,7 @@ const shorthands: Readonly<Record<string, readonly string[]>> = {
   padding: ["padding-top", "padding-right", "padding-bottom", "padding-left"],
   margin: ["margin-top", "margin-right", "margin-bottom", "margin-left"],
   gap: ["row-gap", "column-gap"],
+  overflow: ["overflow-x", "overflow-y"],
   "grid-column": ["grid-column-start", "grid-column-end"],
   "grid-row": ["grid-row-start", "grid-row-end"]
 };

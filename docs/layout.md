@@ -105,3 +105,7 @@ details.setResponsive([
 A null breakpoint value suppresses the shared layout setting for that property and restores the underlying component declaration. Calling `setResponsive([])` removes all rules. Calling `setResponsive` again replaces the previous rule set. Rule widths must be unique and non-negative. Rules react to viewport changes through native media queries, without resize polling. Media query listeners are released on replacement or disposal. The owner document must have a viewport when rules are supplied.
 
 Stack and Grid also accept `responsive` at creation. Plain managed elements accept it through creation and update properties. Layout options now also include display, flexDirection, flexWrap and a positive integer columns count. These are opt-in layout settings; the fixed theme and default designs are unchanged.
+
+## Overflow and scrolling
+
+Shared layout properties include `overflow`, `overflowX` and `overflowY`. Choose visible, hidden, clip, auto or scroll. Use a Scroll Area for an accessible, named scrolling region with native scrollbar sizing, gutter reservation, content insets and scroll chaining control. See [Scroll Area](components/scroll-area.md).
