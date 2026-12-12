@@ -13,6 +13,7 @@ export interface TableRowHandle extends ElementHandle<HTMLTableRowElement> {
     readonly cells: readonly ElementHandle<HTMLTableCellElement>[];
 }
 export interface TableHandle extends ComponentHandle<TableProps, HTMLTableElement> {
+    readonly headerCells: readonly ElementHandle<HTMLTableCellElement>[];
     addRow(values: readonly TableCell[]): TableRowHandle;
 }
 export declare function createTable(columns: readonly TableColumn[], options?: Partial<TableProps>, ownerDocument?: Document): TableHandle;
