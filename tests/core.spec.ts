@@ -1194,3 +1194,42 @@ test("preserves native select values, disabled options and form validation", asy
   });
   expect(result).toEqual(["weekly", "weekly", true, true, "", "true", true, ["weekly"], 1, 1, 0]);
 });
+
+test("filters combobox results, commits keyboard selection and restores the selected label on dismissal", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createCombobox } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const changes: (string | null)[] = [];
+    const combo = createCombobox(root, [
+      { value: "apple", label: "Apple" },
+      { value: "banana", label: "Banana" },
+      { value: "apricot", label: "Apricot", disabled: true }
+    ], { label: "Fruit", value: "banana", onChange: value => changes.push(value) });
+    root.append(combo);
+    Object.assign(globalThis, { comboTest: { root, combo, changes } });
+  });
+  const combo = page.getByRole("combobox", { name: "Fruit" });
+  await combo.fill("ap");
+  await expect(combo).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("option", { name: "Banana" })).toHaveCount(0);
+  await expect(page.getByRole("option", { name: "Apricot" })).toHaveAttribute("aria-disabled", "true");
+  await combo.press("ArrowDown");
+  await combo.press("Enter");
+  await expect(combo).toHaveValue("Apple");
+  await expect(combo).toHaveAttribute("aria-expanded", "false");
+  await combo.fill("missing");
+  await expect(page.getByRole("status")).toHaveText("No matching options");
+  await combo.press("Escape");
+  await expect(combo).toHaveValue("Apple");
+  const result = await page.evaluate(() => {
+    const { root, combo, changes } = (globalThis as any).comboTest;
+    const selected = combo.props.value;
+    combo.setProps({ value: null });
+    const cleared = combo.element.value;
+    combo.dispose();
+    const panels = root.shadowRoot.querySelectorAll("[data-ui-combobox-results]").length;
+    root.dispose();
+    return [selected, cleared, [...changes], panels, combo.disposed];
+  });
+  expect(result).toEqual(["apple", "", ["apple"], 0, true]);
+});

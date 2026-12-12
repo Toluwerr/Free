@@ -50,3 +50,5 @@ export { createSlider } from "./controls/slider.js";
 export type { SliderProps, SliderHandle } from "./controls/slider.js";
 export { createSelect } from "./controls/select.js";
 export type { SelectOption, SelectProps, SelectHandle } from "./controls/select.js";
+export { createCombobox } from "./controls/combobox.js";
+export type { ComboboxProps, ComboboxHandle } from "./controls/combobox.js";
