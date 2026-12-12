@@ -52,6 +52,7 @@ async function assets(directory: string, prefix: string, files: Map<string, Buff
 test.beforeAll(async () => {
   const files = new Map<string, Buffer>();
   await assets("dist", "/dist", files);
+  for (const name of ["basic", "workspace", "components"]) files.set("/examples/" + name + ".html", await readFile("examples/" + name + ".html"));
   server = createServer((request, response) => {
     if (request.url === "/classic" || request.url === "/module" || request.url === "/host") {
       response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
@@ -60,7 +61,7 @@ test.beforeAll(async () => {
     }
     const asset = files.get(request.url ?? "");
     if (asset) {
-      response.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" });
+      response.writeHead(200, { "Content-Type": request.url?.endsWith(".html") ? "text/html; charset=utf-8" : "text/javascript; charset=utf-8" });
       response.end(asset);
     } else {
       response.writeHead(404);
@@ -136,4 +137,49 @@ test("loads the standalone library after navigation and removes only its managed
   expect(await page.evaluate(() => document.querySelectorAll("style").length)).toBe(0);
   expect(errors).toEqual([]);
   await client?.detach();
+});
+
+test("loads the basic example and updates its counter", async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(origin + "/examples/basic.html");
+  await page.getByRole("button", { name: "Increment" }).click();
+  await expect(page.getByText("1", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.getByText("0", { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath("basic.png"), fullPage: true });
+});
+
+test("loads the workspace example and exercises its settings and project dialog", async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(origin + "/examples/workspace.html");
+  await expect(page.getByRole("button", { name: "View project" })).toHaveCount(3);
+  await page.screenshot({ path: testInfo.outputPath("workspace.png"), fullPage: true });
+  await page.getByRole("button", { name: "View project" }).first().click();
+  await expect(page.getByRole("dialog", { name: "Website" })).toBeVisible();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("tab", { name: "Settings" }).click();
+  await page.getByRole("textbox", { name: "Workspace name" }).fill("Updated workspace");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Settings saved")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("loads the showcase example and exercises the controls and overlays", async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto(origin + "/examples/components.html");
+  await expect(page.getByRole("button", { name: "Open popover" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("components.png"), fullPage: true });
+  await page.getByRole("slider", { name: "Completion level" }).press("End");
+  await expect(page.getByText("100%", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Open popover" }).click();
+  await expect(page.getByRole("dialog", { name: "Popover example" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Open dialog" }).click();
+  await expect(page.getByRole("dialog", { name: "Confirm action" })).toBeVisible();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  expect(errors).toEqual([]);
 });

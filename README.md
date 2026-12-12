@@ -36,6 +36,18 @@ root.append(stack);
 
 Use `root.dispose()` to remove the interface and its managed resources. Existing host content is preserved.
 
+## Examples
+
+After building, serve the repository directory with a local static file server and open one of these pages:
+
+| Example | Description |
+| --- | --- |
+| [Basic](examples/basic.html) | Standalone loading and state updates |
+| [Workspace](examples/workspace.html) | Responsive project cards, settings and dialogs |
+| [Components](examples/components.html) | Controls, fields, feedback and overlays |
+
+The examples use the compiled library, not a separate mock implementation.
+
 ## Reference
 
 | Area | Documentation |

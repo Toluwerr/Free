@@ -34,3 +34,5 @@ Both ES module and standalone JavaScript outputs are minified. Shared module chu
 After all browser matrix jobs pass, the workflow builds the current commit and uploads its complete distribution and documentation as a versioned workflow artifact. The artifact name includes the package version and commit SHA. It is not an npm publication or a stable release. Generated distribution files remain outside the source tree. Keep the standalone license notice and all ES module chunks when redistributing the build.
 
 The pre-release version identifies the current API snapshot. A public package name, project licensing and stable release policy require separate decisions.
+
+The HTML examples live in `examples/`. Browser verification loads each example against the compiled distribution and exercises its main interactions. Successful Chromium runs retain rendered example screenshots as a separate workflow artifact. The versioned build includes the example pages.

@@ -9,6 +9,7 @@ on:
       - scripts/**
       - src/**
       - tests/**
+      - examples/**
       - .github/workflows/toolchain.yml
   workflow_dispatch:
 permissions:
@@ -29,6 +30,13 @@ jobs:
       - run: npm run verify
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test:browser -- --browser=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: success() && matrix.browser == 'chromium'
+        with:
+          name: example-screenshots
+          path: test-results/**/*.png
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -55,6 +63,7 @@ jobs:
           path: |
             dist/
             docs/
+            examples/
             package.json
             README.md
           if-no-files-found: error

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oranges — Basic</title>
+  <style>
+    body { margin: 0; background: #F5EFE4; }
+    main { max-width: 1000px; margin: 0 auto; padding: clamp(16px, 4vw, 40px); box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <script src="../dist/browser.js"></script>
+  <script>
+    const { createRoot, applyTheme, createStack, createCard, createText, createButton } = UI;
+    const root = createRoot(document.getElementById("app"), { isolate: true });
+    applyTheme(root);
+
+    const card = createCard({ title: "Counter", description: "A small stateful component." });
+    const stack = createStack({ gap: 12 });
+    const count = createText({ text: "0", variant: "title" });
+    const actions = createStack({ direction: "horizontal", gap: 8, wrap: true });
+    let value = 0;
+
+    actions.append(createButton({
+      label: "Increment",
+      icon: "plus",
+      onClick: () => count.setProps({ text: String(++value) })
+    })).append(createButton({
+      label: "Reset",
+      variant: "secondary",
+      onClick: () => {
+        value = 0;
+        count.setProps({ text: "0" });
+      }
+    }));
+
+    stack.append(count).append(actions);
+    card.content.append(stack);
+    root.append(card);
+  </script>
+</body>
+</html>
