@@ -74,3 +74,5 @@ export { createProgressBar } from "./feedback/progress-bar.js";
 export type { ProgressBarSize, ProgressBarProps, ProgressBarHandle } from "./feedback/progress-bar.js";
 export { createSpinner } from "./feedback/spinner.js";
 export type { SpinnerSize, SpinnerTone, SpinnerProps, SpinnerHandle } from "./feedback/spinner.js";
+export { createNotification } from "./feedback/notification.js";
+export type { NotificationTone, NotificationDismissReason, NotificationProps, NotificationHandle } from "./feedback/notification.js";

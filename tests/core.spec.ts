@@ -1645,3 +1645,33 @@ test("updates spinner semantics and sizing and honors reduced motion", async ({ 
   });
   expect(result).toEqual(["20px", "none", true, "28px", "true", false, true, true]);
 });
+
+test("dismisses notifications and pauses optional expiration during interaction", async ({ page }) => {
+  await page.clock.install();
+  await page.evaluate(() => {
+    const { createRoot, createNotification } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const reasons: string[] = [];
+    const persistent = createNotification(root, { title: "Saved", tone: "success", onDismiss: reason => reasons.push(reason) });
+    const timed = createNotification(root, { title: "Updated", duration: 1000, onDismiss: reason => reasons.push(reason) });
+    timed.element.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+    Object.assign(globalThis, { notificationTest: { root, persistent, timed, reasons } });
+  });
+  await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+  await page.clock.runFor(1500);
+  await expect(page.getByRole("status").filter({ hasText: "Updated" })).toBeVisible();
+  await page.evaluate(() => {
+    const { timed } = (globalThis as any).notificationTest;
+    timed.element.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+  });
+  await page.clock.runFor(1100);
+  await expect(page.getByRole("status").filter({ hasText: "Updated" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Dismiss notification" }).click();
+  const result = await page.evaluate(() => {
+    const { root, persistent, timed, reasons } = (globalThis as any).notificationTest;
+    const state = [persistent.disposed, timed.disposed, [...reasons], root.shadowRoot.querySelectorAll("[data-ui-notification]").length];
+    root.dispose();
+    return state;
+  });
+  expect(result).toEqual([true, true, ["timeout", "button"], 0]);
+});
