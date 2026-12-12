@@ -24,7 +24,7 @@ Not every capability is needed by every component. Ordinary managed elements do 
 
 Create elements in their intended owner document. Root creation uses its target document; component factories accept an explicit document or derive it from a managed root or target where required. Anchored overlays require a connected anchor and surface in the same active document. Native observers and event target checks use the relevant document context where available.
 
-Keep each composition in a single document and a single library instance. Arbitrary native transfers of managed content across documents or shadow trees are not tracked. Detached documents do not necessarily provide a viewport, event delivery or animation facilities. Do not assume that server-side or simulated DOM implementations support interactive rendering.
+Keep each composition in a single document and a single library instance. Managed append rejects cross-document transfers. Arbitrary native transfers of managed content across documents or shadow trees are not tracked. Detached documents do not necessarily provide a viewport, event delivery or animation facilities. Do not assume that server-side or simulated DOM implementations support interactive rendering.
 
 ## Loading and security
 

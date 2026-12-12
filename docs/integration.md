@@ -44,7 +44,7 @@ The standalone build includes all components and icon assets. Choose one library
 
 Initialize after the target exists. A root can mount into an existing element or shadow root without replacing unrelated content. Isolation is optional. Apply the fixed theme to the root when its typography and foreground inheritance are needed.
 
-Retain the returned root handle. Call `root.dispose()` to release its managed elements, listeners, styles and owned resources. Disposal leaves the original mount target intact. Loading the library alone does not mount an interface.
+Retain the returned root handle. Call `root.dispose()` to release its managed elements, listeners, styles and owned resources. Disposal leaves the original mount target intact. Loading the library alone does not mount an interface. Multiple roots can coexist in a document and can be created after earlier roots are disposed. Each root owns its own managed elements and resources. Identical component styles are reference-counted within each style scope. Keep separate handles for independent roots, and use managed append to transfer elements between roots within the same document.
 
 ## Native DOM and custom components
 

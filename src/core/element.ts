@@ -96,6 +96,9 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
       throw new TypeError("Expected a managed element from this library");
     }
     child.#assertActive();
+    if (child.element.ownerDocument !== this.element.ownerDocument) {
+      throw new Error("Managed elements must belong to the same document");
+    }
 
     for (let ancestor: ManagedElement<HTMLElement> | null = this; ancestor; ancestor = ancestor.#parent) {
       if (ancestor === child) throw new Error("Element composition cannot contain cycles");

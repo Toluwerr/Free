@@ -1869,3 +1869,79 @@ test("rejects unavailable optional native capabilities before attaching resource
   });
   expect(result).toEqual([true, true, true, 0]);
 });
+
+test("keeps independent roots active while disposing shared styles, overlays and timed feedback", async ({ page }) => {
+  await page.clock.install();
+  await page.evaluate(() => {
+    const { createRoot, createButton, createPopover, createNotification, createElement } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const firstHost = document.createElement("section");
+    const secondHost = document.createElement("section");
+    firstHost.textContent = "First host";
+    secondHost.textContent = "Second host";
+    document.body.append(firstHost, secondHost);
+    const first = createRoot(firstHost);
+    const second = createRoot(secondHost);
+    let expired = 0;
+    let clicks = 0;
+    const one = createButton({ label: "First" });
+    const two = createButton({ label: "Second", onClick: () => clicks++ });
+    first.append(one);
+    second.append(two);
+    const firstPopover = createPopover(first, one, { label: "First popover" });
+    const secondPopover = createPopover(second, two, { label: "Second popover" });
+    firstPopover.append(createElement("span", { text: "First content" }));
+    secondPopover.append(createElement("span", { text: "Second content" }));
+    secondPopover.open();
+    firstPopover.open();
+    const notice = createNotification(first, { title: "Temporary", duration: 1000, onDismiss: () => expired++ });
+    const style = Array.from(document.head.querySelectorAll("style")).find(node => node.textContent?.includes("[data-ui-button]"));
+    if (!style) throw new Error("Missing shared button stylesheet");
+    first.dispose();
+    first.dispose();
+    Object.assign(globalThis, { lifecycleTest: { first, second, firstHost, secondHost, one, two, firstPopover, secondPopover, notice, style, expired: () => expired, clicks: () => clicks } });
+  });
+  await page.clock.runFor(1500);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Second", exact: true }).click();
+  const result = await page.evaluate(() => {
+    const { createRoot, createButton } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const { first, second, firstHost, secondHost, one, two, firstPopover, secondPopover, notice, style, expired, clicks } = (globalThis as any).lifecycleTest;
+    const state = [first.disposed, one.disposed, firstPopover.disposed, notice.disposed, expired(), !first.host.isConnected, firstHost.textContent, !second.disposed, !two.disposed, style.isConnected, clicks()];
+    second.dispose();
+    state.push(secondPopover.disposed, !style.isConnected, secondHost.textContent, document.querySelectorAll("[popover]").length);
+    for (let i = 0; i < 3; i++) {
+      const root = createRoot(secondHost, { isolate: true });
+      const button = createButton({ label: "Repeated mount" });
+      root.append(button);
+      root.dispose();
+      if (!button.disposed || root.host.isConnected || root.shadowRoot!.querySelectorAll("style").length) throw new Error("Repeated mount leaked resources");
+    }
+    state.push(document.head.querySelectorAll("style").length);
+    firstHost.remove();
+    secondHost.remove();
+    return state;
+  });
+  expect(result).toEqual([true, true, true, true, 0, true, "First host", true, true, true, 1, true, true, "Second host", 0, 0]);
+});
+
+test("rejects cross-document ownership transfers without moving or disposing the original element", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createButton } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    const first = createRoot(document.body);
+    const second = createRoot(frame.contentDocument!.body);
+    const button = createButton({ label: "Original" });
+    first.append(button);
+    let rejected = false;
+    try { second.append(button); } catch { rejected = true; }
+    const state = [rejected, button.element.ownerDocument === document, first.container.contains(button.element), !second.container.contains(button.element)];
+    second.dispose();
+    state.push(!button.disposed);
+    first.dispose();
+    state.push(button.disposed);
+    frame.remove();
+    return state;
+  });
+  expect(result).toEqual([true, true, true, true, true, true]);
+});

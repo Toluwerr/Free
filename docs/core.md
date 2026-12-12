@@ -37,7 +37,7 @@ Active handles cannot be duplicated. Adoption rejects subtrees containing active
 - `element` exposes the native DOM element. Native form properties and APIs remain accessible.
 - `update` applies partial changes. Omitted values remain unchanged. Attribute values of null or false remove the attribute; true sets a presence attribute. Use strings for ARIA boolean values. Styles use CSS property names and null removes an override.
 - Managed text occupies its own text node and does not replace composed children. Null removes that node.
-- `append` transfers ownership from the previous managed parent. Cycles and disposed handles are rejected. Compose handles from the same library instance; native DOM operations are not ownership operations.
+- `append` transfers ownership from the previous managed parent. Cycles and disposed handles are rejected. Compose handles from the same library instance and owner document. Cross-document managed transfers are rejected before moving the node. Native DOM operations are not ownership operations.
 - `detach` removes the element and releases parent ownership without disposing it.
 - `on` registers a typed DOM listener and returns an idempotent removal function.
 - `addCleanup` registers a resource cleanup and returns an idempotent release function.
@@ -61,6 +61,6 @@ root.dispose();
 - Disposing a root releases owned elements and registered resources, then removes its host. Repeated disposal is harmless.
 - Styles applied to the host, inherited properties and CSS custom properties can still influence an isolated root. Shadow DOM is not a security boundary.
 - Native DOM insertions are not managed ownership operations. Use managed append and cleanup for resources that require disposal.
-- The library does not automatically remove or dispose a root if external code detaches its host.
+- The library does not automatically dispose a root if external code detaches its host. Independently created roots, including roots mounted inside another interface, have independent ownership. Retain and dispose each root explicitly. If a child root should follow a managed parent's lifecycle, register its disposal with that parent's addCleanup.
 
 See [Component system](components.md) and [Integration](integration.md) for composition, fixed theme application and mounting the compiled library.
