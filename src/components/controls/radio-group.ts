@@ -105,6 +105,16 @@ export function createRadioGroup(
   options: RadioGroupOptions,
   ownerDocument?: Document
 ): RadioGroupHandle {
+  return createRadioControl(items, options, radioStyle, false, ownerDocument);
+}
+
+export function createRadioControl(
+  items: readonly RadioOption[],
+  options: RadioGroupOptions,
+  style: string,
+  segmented: boolean,
+  ownerDocument?: Document
+): RadioGroupHandle {
   const values = new Set<string>();
   for (const item of items) {
     if (!item.value.trim() || !item.label.trim() || values.has(item.value)) {
@@ -136,7 +146,7 @@ export function createRadioGroup(
   validate(initial);
 
   const group = createElement("fieldset", {
-    attributes: { "data-ui-radio-group": true, role: "radiogroup" }
+    attributes: { "data-ui-radio-group": !segmented, "data-ui-segmented": segmented, role: "radiogroup" }
   }, ownerDocument);
   const document = group.element.ownerDocument;
   const name = options.name ?? `ui-radio-${++nextGroup}`;
@@ -145,7 +155,8 @@ export function createRadioGroup(
     const radio = createElement("input", {
       attributes: {
         type: "radio",
-        "data-ui-radio": true,
+        "data-ui-radio": !segmented,
+        "data-ui-segment": segmented,
         name,
         value: item.value,
         disabled: item.disabled ?? false
@@ -175,7 +186,7 @@ export function createRadioGroup(
     }
   );
 
-  registerElementStyle(group, radioStyle);
+  registerElementStyle(group, style);
   for (const { radio, value } of entries) {
     radio.on("change", event => {
       if (radio.element.matches(":disabled") || !radio.element.checked || component.props.value === value) return;

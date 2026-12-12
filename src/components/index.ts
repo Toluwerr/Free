@@ -54,3 +54,5 @@ export { createCombobox } from "./controls/combobox.js";
 export type { ComboboxProps, ComboboxHandle } from "./controls/combobox.js";
 export { createTabs } from "./navigation/tabs.js";
 export type { TabItem, TabsProps, TabsHandle } from "./navigation/tabs.js";
+export { createSegmentedControl } from "./navigation/segmented-control.js";
+export type { SegmentOption, SegmentedControlProps, SegmentedControlOptions, SegmentedControlHandle } from "./navigation/segmented-control.js";

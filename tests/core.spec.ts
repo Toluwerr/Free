@@ -1273,3 +1273,36 @@ test("retains tab panel contents and navigates enabled tabs with focus preservat
   });
   expect(result).toEqual(["settings", "Settings", true, "Retained", ["settings", "overview"], true]);
 });
+
+test("keeps segmented selection native and independent from ordinary radio groups", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createRadioGroup, createSegmentedControl } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const changes: string[] = [];
+    const segments = createSegmentedControl([
+      { value: "list", label: "List" },
+      { value: "disabled", label: "Unavailable", disabled: true },
+      { value: "grid", label: "Grid" }
+    ], { label: "View", onChange: value => changes.push(value) });
+    const radio = createRadioGroup([{ value: "a", label: "A" }], { label: "Other", value: "a" });
+    root.append(segments).append(radio);
+    Object.assign(globalThis, { segmentTest: { root, segments, radio, changes } });
+  });
+  const list = page.getByRole("radio", { name: "List", exact: true });
+  const grid = page.getByRole("radio", { name: "Grid", exact: true });
+  await expect(list).toBeChecked();
+  await list.focus();
+  await list.press("ArrowRight");
+  await expect(grid).toBeChecked();
+  await expect(page.getByRole("radio", { name: "A", exact: true })).toBeChecked();
+  await page.getByText("List", { exact: true }).click();
+  await expect(list).toBeChecked();
+  const result = await page.evaluate(() => {
+    const { root, segments, radio, changes } = (globalThis as any).segmentTest;
+    segments.setProps({ value: "grid", disabled: true });
+    const state = [segments.props.value, segments.element.disabled, radio.props.value, [...changes], segments.element.hasAttribute("data-ui-segmented"), root.shadowRoot.querySelectorAll("style").length];
+    root.dispose();
+    return [...state, segments.disposed];
+  });
+  expect(result).toEqual(["grid", true, "a", ["grid", "list"], true, 2, true]);
+});
