@@ -100,3 +100,5 @@ The initial inventory contains 39 components. Each group is implemented and revi
 [Additional controls and content](components/controls-and-content.md) adds ten more factories, bringing the total to 59.
 
 [Forms, files and selection](components/forms-and-selection.md) adds nine further component factories, for 68 total.
+
+[Date/time, tags and navigation](components/date-time-and-navigation.md) adds seven further component factories, for 75 total.

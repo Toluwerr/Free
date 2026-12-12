@@ -2523,3 +2523,89 @@ test("clears selection through a consumer callback and finishes countdown once",
   });
   expect(await page.evaluate(() => (globalThis as any).countdown.running)).toBe(false);
 });
+
+test("date/time fields preserve native bounds and emit changes", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const changes: string[] = [];
+    const field = UI.createDateTimeField({ label: "Due", value: "2026-12-12", min: "2026-12-01", max: "2026-12-31", onChange: value => changes.push(value) });
+    document.body.append(field.element);
+    field.setProps({ value: "2026-12-14" });
+    field.element.value = "2026-12-20";
+    field.element.dispatchEvent(new Event("change", { bubbles: true }));
+    field.element.value = "2027-01-01";
+    const invalid = field.element.validity.rangeOverflow;
+    let rejected = false;
+    try { field.setProps({ min: "2027-01-01" }); } catch { rejected = true; }
+    field.dispose();
+    return [changes, invalid, rejected, field.disposed];
+  });
+  expect(result).toEqual([["2026-12-20"], true, true, true]);
+});
+
+test("meter and keyboard shortcut update semantic content", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const meter = UI.createMeter({ label: "Storage", value: 40, high: 80, optimum: 20 });
+    meter.setProps({ value: 90 });
+    let rejected = false;
+    try { meter.setProps({ value: 120 }); } catch { rejected = true; }
+    const shortcut = UI.createKeyboardShortcut({ keys: ["Ctrl", "K"] });
+    shortcut.setProps({ keys: ["Command", "P"] });
+    return [meter.element.value, meter.element.high, rejected, shortcut.element.getAttribute("aria-label"), [...shortcut.element.querySelectorAll("kbd")].map(key => key.textContent)];
+  });
+  expect(result).toEqual([90, 80, true, "Command + P", ["Command", "P"]]);
+});
+
+test("toggle group preserves independent selection and disabled items", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const changes: string[][] = [];
+    const group = UI.createToggleGroup([{ id: "a", label: "A" }, { id: "b", label: "B" }, { id: "c", label: "C", disabled: true }], { label: "Formats", selected: ["a"], onChange: selected => changes.push([...selected]) });
+    const buttons = group.element.querySelectorAll("button");
+    buttons[1]!.click(); buttons[2]!.click(); buttons[0]!.click();
+    group.setProps({ selected: ["a", "b"] });
+    return [changes, [...buttons].map(button => button.getAttribute("aria-pressed")), buttons[2]!.disabled];
+  });
+  expect(result).toEqual([[["a", "b"], ["b"]], ["true", "true", "false"], true]);
+});
+
+test("tag input adds, deduplicates, removes and respects its limit", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const changes: string[][] = [];
+    const tags = UI.createTagInput({ label: "Tags", tags: ["one"], maxTags: 2, onChange: value => changes.push([...value]) });
+    document.body.append(tags.element);
+    const field = tags.element.querySelector("input")!;
+    function enter(value: string) {
+      field.value = value;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    }
+    enter("one"); enter(" two ");
+    const full = field.disabled;
+    tags.element.querySelector<HTMLButtonElement>('[data-ui-tag-remove="one"]')!.click();
+    const enabled = !field.disabled;
+    field.dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace", bubbles: true }));
+    tags.dispose();
+    return [changes, full, enabled, tags.disposed];
+  });
+  expect(result).toEqual([[["one", "two"], ["two"], []], true, true, true]);
+});
+
+test("step navigation and file list keep consumer state boundaries", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const changes: string[] = [];
+    const steps = UI.createStepNavigation([{ id: "a", label: "Start" }, { id: "b", label: "Review" }, { id: "c", label: "Finish", disabled: true }], { label: "Setup", current: "a", completed: ["a"], onChange: id => changes.push(id) });
+    const buttons = steps.element.querySelectorAll("button");
+    buttons[1]!.click(); buttons[2]!.click();
+    const list = UI.createFileList({ label: "Attachments", files: [{ id: "1", name: "a.txt", size: 1024 }, { id: "2", name: "a.txt", size: 15 }], onRemove: id => changes.push(id) });
+    const first = list.element.querySelector("li")!;
+    list.element.querySelectorAll("button")[1]!.click();
+    const requestedOnly = list.props.files.length === 2;
+    list.setProps({ files: [list.props.files[0]!] });
+    return [steps.props.current, buttons[1]!.getAttribute("aria-current"), changes, requestedOnly, list.element.firstElementChild === first, list.element.textContent?.includes("1 KiB")];
+  });
+  expect(result).toEqual(["b", "step", ["b", "2"], true, true, true]);
+});
