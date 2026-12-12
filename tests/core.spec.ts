@@ -1548,3 +1548,47 @@ test("shows accessible tooltips on hover and focus without stealing focus and cl
   });
   expect(result).toEqual(["existing-description", false, true, 0]);
 });
+
+test("positions drawers at viewport edges and shares modal focus and dismissal behavior", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createButton, createDrawer } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const trigger = createButton({ label: "Settings" });
+    root.append(trigger);
+    const reasons: string[] = [];
+    const drawer = createDrawer(root, { title: "Project settings", onClose: reason => reasons.push(reason) });
+    drawer.content.append(createButton({ label: "Apply" }));
+    trigger.setProps({ onClick: () => drawer.open() });
+    Object.assign(globalThis, { drawerTest: { root, trigger, drawer, reasons } });
+  });
+  const trigger = page.getByRole("button", { name: "Settings", exact: true });
+  const drawer = page.getByRole("dialog", { name: "Project settings" });
+  await trigger.click();
+  await expect(drawer).toBeVisible();
+  const geometry = await page.evaluate(() => {
+    const { drawer } = (globalThis as any).drawerTest;
+    const bounds = drawer.element.getBoundingClientRect();
+    return [Math.abs(bounds.right - innerWidth) < 1, Math.abs(bounds.top) < 1, Math.abs(bounds.bottom - innerHeight) < 1, drawer.element.matches(":modal")];
+  });
+  expect(geometry).toEqual([true, true, true, true]);
+  await page.mouse.click(1, 1);
+  await expect(drawer).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await drawer.getByRole("button", { name: "Close drawer" }).click();
+  await expect(trigger).toBeFocused();
+  const result = await page.evaluate(() => {
+    const { createDrawer } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const { root, drawer, reasons } = (globalThis as any).drawerTest;
+    const bottom = createDrawer(root, { title: "Options", edge: "bottom" });
+    bottom.open();
+    const bounds = bottom.element.getBoundingClientRect();
+    const aligned = Math.abs(bounds.bottom - innerHeight) < 1 && Math.abs(bounds.width - innerWidth) < 1;
+    bottom.dispose();
+    drawer.dispose();
+    const state = [aligned, [...reasons], drawer.disposed, root.shadowRoot.querySelectorAll("dialog").length];
+    root.dispose();
+    return state;
+  });
+  expect(result).toEqual([true, ["outside", "button"], true, 0]);
+});

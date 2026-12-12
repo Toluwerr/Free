@@ -95,6 +95,14 @@ export function createDialog(
   root: RootHandle,
   options: Pick<DialogProps, "title"> & Partial<Omit<DialogProps, "title">>
 ): DialogHandle {
+  return createModalSurface(root, options);
+}
+
+export function createModalSurface(
+  root: RootHandle,
+  options: Pick<DialogProps, "title"> & Partial<Omit<DialogProps, "title">>,
+  edge?: "left" | "right" | "top" | "bottom"
+): DialogHandle {
   if (root.disposed) throw new Error("Root has been disposed");
 
   const initial: DialogProps = {
@@ -115,7 +123,7 @@ export function createDialog(
   const document = root.container.ownerDocument;
   const id = `ui-dialog-${++nextDialog}`;
   const dialog = createElement("dialog", {
-    attributes: { "data-ui-dialog": true, "aria-labelledby": `${id}-title` }
+    attributes: { "data-ui-dialog": true, "data-ui-drawer": edge ?? null, "aria-labelledby": `${id}-title` }
   }, document);
 
   if (typeof dialog.element.showModal !== "function") {
@@ -128,7 +136,7 @@ export function createDialog(
   const title = createElement("h2", { attributes: { id: `${id}-title` } }, document);
   const description = createElement("p", { attributes: { id: `${id}-description` } }, document);
   const closeButton = createIconButton({
-    label: "Close dialog",
+    label: edge ? "Close drawer" : "Close dialog",
     icon: "x",
     size: "small",
     onClick: () => dismiss("button")
