@@ -3088,3 +3088,55 @@ test("agenda groups and filters dates and timeline preserves supplied order", as
   });
   expect(result).toEqual([["Tuesday, February 1, 2028", "Sunday, February 20, 2028"], ["first"], "Later", ["B", "A"], true, true, true]);
 });
+
+test("data table sorts scalar data and paginates without changing source order", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const rows = [{ id: "a", values: { name: "A", size: 30 } }, { id: "b", values: { name: "B", size: 10 } }, { id: "c", values: { name: "C", size: null } }];
+    const changes: string[] = [];
+    const data = UI.createDataTable([{ key: "name", label: "Name" }, { key: "size", label: "Size", sortable: true }], { rows, pageSize: 2, onSortChange: sort => changes.push(sort?.direction ?? "none") });
+    root.append(data);
+    const cells = () => [...data.table.element.tBodies[0]!.rows].map(row => row.cells[0]!.textContent);
+    const original = cells();
+    const sort = data.table.headerCells[1]!.element.querySelector("button")!;
+    sort.click();
+    const ascending = cells();
+    sort.click();
+    const descending = cells();
+    data.setProps({ page: 2 });
+    const last = cells();
+    data.setRows(rows.slice(0, 1));
+    const clamped = [data.props.page, cells()];
+    root.dispose();
+    return [original, ascending, descending, last, clamped, changes, rows.map(row => row.id)];
+  });
+  expect(result).toEqual([["A","B"], ["B","A"], ["A","B"], ["C"], [1, ["A"]], ["ascending","descending"], ["a","b","c"]]);
+});
+
+test("virtual collections bound mounted content and dispose rows after scrolling", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const UI = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = UI.createRoot(document.body, { isolate: true });
+    const items = Array.from({ length: 10000 }, (_, i) => i);
+    const handles: ReturnType<typeof UI.createText>[] = [];
+    const list = UI.createVirtualList({ items, itemHeight: 20, overscan: 2, renderItem: (value, _, doc) => {
+      const handle = UI.createText({ text: String(value) }, doc); handles.push(handle); return handle;
+    } }).setLayout({ height: 100 });
+    root.append(list);
+    list.refresh();
+    const initial = list.getVisibleRange();
+    const first = handles.at(-1)!;
+    list.scrollToIndex(5000);
+    const next = list.getVisibleRange();
+    const disposed = first.disposed;
+    const grid = UI.createVirtualGrid({ items, columns: 4, itemHeight: 40, overscan: 1, renderItem: (value, _, doc) => UI.createText({ text: String(value) }, doc) }).setLayout({ height: 100 });
+    root.append(grid);
+    grid.refresh().scrollToIndex(800);
+    const gridRange = grid.getVisibleRange();
+    const gridCount = grid.element.querySelectorAll("[data-virtual-index]").length;
+    root.dispose();
+    return [initial, next, disposed, gridRange, gridCount, handles.every(handle => handle.disposed)];
+  });
+  expect(result).toEqual([{ start: 0, end: 7 }, { start: 4998, end: 5007 }, true, { start: 796, end: 816 }, 20, true]);
+});

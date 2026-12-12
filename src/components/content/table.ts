@@ -21,6 +21,7 @@ export interface TableRowHandle extends ElementHandle<HTMLTableRowElement> {
 }
 
 export interface TableHandle extends ComponentHandle<TableProps, HTMLTableElement> {
+  readonly headerCells: readonly ElementHandle<HTMLTableCellElement>[];
   addRow(values: readonly TableCell[]): TableRowHandle;
 }
 
@@ -80,10 +81,12 @@ export function createTable(
     }, document);
   }
 
+  const headerCells: ElementHandle<HTMLTableCellElement>[] = [];
   for (const column of schema) {
     const cell = createCell("th", column, density);
     cell.update({ text: column.label, attributes: { scope: "col" } });
     header.append(cell);
+    headerCells.push(cell);
   }
 
   head.append(header);
@@ -101,6 +104,7 @@ export function createTable(
     }
   );
 
+  Object.defineProperty(component, "headerCells", { value: Object.freeze(headerCells) });
   Object.defineProperty(component, "addRow", {
     value(values: readonly TableCell[]): TableRowHandle {
       if (table.disposed) throw new Error("Table has been disposed");

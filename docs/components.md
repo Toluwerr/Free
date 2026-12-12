@@ -108,3 +108,5 @@ The initial inventory contains 39 components. Each group is implemented and revi
 [Menus and commands](components/menus-and-commands.md) adds Dropdown Menu, Menu Bar and Command Palette, for 79 component factories.
 
 [Calendar, Timeline and Agenda](components/calendar-timeline-agenda.md) adds three date and sequence display components, for 82 component factories.
+
+[Data collections](components/data-collections.md) adds Data Table, Virtual List and Virtual Grid, for 85 component factories.

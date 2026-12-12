@@ -165,3 +165,8 @@ export { createTimeline } from "./content/timeline.js";
 export type { TimelineItem, TimelineProps, TimelineHandle } from "./content/timeline.js";
 export { createAgenda } from "./content/agenda.js";
 export type { AgendaItem, AgendaProps, AgendaHandle } from "./content/agenda.js";
+export { createDataTable } from "./content/data-table.js";
+export type { DataValue, DataRow, DataColumn, DataSort, DataTableProps, DataTableHandle } from "./content/data-table.js";
+export { createVirtualList, createVirtualGrid } from "./content/virtual-collection.js";
+export type { VirtualListProps, VirtualGridProps, VirtualListOptions, VirtualGridOptions, VirtualListHandle, VirtualGridHandle, VirtualCollectionHandle } from "./content/virtual-collection.js";
+export type { VirtualRange } from "./content/virtual-range.js";

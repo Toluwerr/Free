@@ -37,3 +37,8 @@ export { createTimeline } from "./components/index.js";
 export type { TimelineItem, TimelineProps, TimelineHandle } from "./components/index.js";
 export { createAgenda } from "./components/index.js";
 export type { AgendaItem, AgendaProps, AgendaHandle } from "./components/index.js";
+export { createDataTable } from "./components/index.js";
+export type { DataValue, DataRow, DataColumn, DataSort, DataTableProps, DataTableHandle } from "./components/index.js";
+export { createVirtualList, createVirtualGrid } from "./components/index.js";
+export type { VirtualListProps, VirtualGridProps, VirtualListOptions, VirtualGridOptions, VirtualListHandle, VirtualGridHandle, VirtualCollectionHandle } from "./components/index.js";
+export type { VirtualRange } from "./components/index.js";
