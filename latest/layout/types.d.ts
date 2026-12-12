@@ -1,3 +1,4 @@
+import type { LayoutProperties, ResponsiveLayout } from "../core/index.js";
 export type LayoutLength = number | string;
 export type LayoutAlignment = "start" | "center" | "end" | "stretch";
 export type LayoutDistribution = "start" | "center" | "end" | "space-between" | "space-around" | "space-evenly";
@@ -13,6 +14,8 @@ export interface LayoutSize {
     basis?: LayoutLength | null;
 }
 export interface ContainerOptions extends LayoutSize {
+    layout?: LayoutProperties;
+    responsive?: ResponsiveLayout;
     gap?: LayoutLength;
     padding?: LayoutLength;
     align?: LayoutAlignment;
