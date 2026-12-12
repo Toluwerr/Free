@@ -46,6 +46,37 @@ Initialize after the target exists. A root can mount into an existing element or
 
 Retain the returned root handle. Call `root.dispose()` to release its managed elements, listeners, styles and owned resources. Disposal leaves the original mount target intact. Loading the library alone does not mount an interface.
 
+## Native DOM and custom components
+
+Use `adoptElement` when transferring an existing HTML element to the managed lifecycle. Existing content and native state are preserved. Adoption itself does not move the element. Managed append establishes its parent ownership and disposal removes it.
+
+Custom components use the same public contract as built-in components. Combine `createElement` or `adoptElement` with `createComponent`, compose existing controls, and use the fixed tokens and layout primitives. No adapter, subclass hierarchy or separate component lifecycle is required.
+
+```ts
+function createCounter() {
+  const surface = createSurface();
+  const label = createText({ text: "0" });
+  const button = createButton({
+    label: "Increment",
+    onClick: () => counter.setProps({ value: counter.props.value + 1 })
+  });
+  const layout = createStack({ direction: "horizontal", gap: 8, align: "center" });
+  layout.append(label).append(button);
+  surface.append(layout);
+
+  const container = createStack();
+  container.append(surface);
+  const counter = createComponent(container, { value: 0 }, (_, props) => {
+    label.setProps({ text: String(props.value) });
+  });
+  return counter;
+}
+
+root.append(createCounter());
+```
+
+Register external cleanup work through addCleanup. Custom components do not define a second theme system; use existing components and fixed design tokens. Native content is not automatically restyled. See [Core](core.md) for adoption constraints.
+
 ## Compatibility
 
 Compatibility is determined by available runtime capabilities, not by the name of the host application. The current distribution targets ES2022 and modern DOM and CSS implementations. Components that use native dialogs, popovers, pointer capture or browser animations require the corresponding APIs. A DOM-free runtime cannot render interfaces without a suitable DOM implementation.

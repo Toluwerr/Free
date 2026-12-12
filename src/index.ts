@@ -1,4 +1,4 @@
-export { createElement, createRoot } from "./core/index.js";
+export { createElement, adoptElement, createRoot } from "./core/index.js";
 export type { AttributeValue, ElementHandle, ElementProperties, RootHandle, RootOptions } from "./core/index.js";
 export { defaultTokens, applyTheme } from "./theme/index.js";
 export type { ThemeTokens } from "./theme/index.js";

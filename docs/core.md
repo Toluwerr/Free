@@ -15,6 +15,23 @@ button.on("click", () => button.update({ text: "Saved" }));
 container.dispose();
 ```
 
+## Adopting existing elements
+
+`adoptElement(element)` takes explicit managed ownership of an existing native HTML element, retaining the same DOM node and its existing content. It does not clone, restyle or move the element at creation. Append the returned handle to a managed root or container to transfer it into that composition.
+
+```ts
+const existing = document.createElement("button");
+existing.textContent = "Existing action";
+
+const action = adoptElement(existing);
+root.append(action);
+action.on("click", () => action.update({ attributes: { "data-activated": true } }));
+```
+
+Disposal removes the adopted element and releases resources registered through its handle. Native listeners and resources registered outside the library remain the caller's responsibility. Adopting is an ownership transfer, not a temporary attachment or a promise to restore the original parent. Do not adopt content still owned by another renderer or library instance.
+
+Active handles cannot be duplicated. Adoption rejects subtrees containing active managed nodes from the same library instance, including accessible open shadow trees. Document body, head and documentElement cannot be adopted. Closed shadow roots are opaque. After disposal, a retained native element may be explicitly adopted again as a new handle; the disposed handle cannot be reused. To keep existing content in place without transferring ownership, mount a separate root instead.
+
 ## Contracts
 
 - `element` exposes the native DOM element. Native form properties and APIs remain accessible.

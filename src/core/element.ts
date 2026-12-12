@@ -1,6 +1,8 @@
 import type { ElementHandle, ElementProperties } from "./types.js";
 import { getStyleScope, retainStyle } from "./styles.js";
 
+const managedElements = new WeakSet<HTMLElement>();
+
 class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
   readonly element: E;
   #disposed = false;
@@ -11,7 +13,9 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
   #styles = new Set<{ css: string; scope: Document | ShadowRoot; release: () => void }>();
 
   constructor(element: E) {
+    if (managedElements.has(element)) throw new Error("Element already has a managed handle");
     this.element = element;
+    managedElements.add(element);
   }
 
   get disposed(): boolean {
@@ -89,7 +93,7 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
   append(child: ElementHandle): this {
     this.#assertActive();
     if (!(child instanceof ManagedElement)) {
-      throw new TypeError("Expected an element created by this library");
+      throw new TypeError("Expected a managed element from this library");
     }
     child.#assertActive();
 
@@ -161,6 +165,7 @@ class ManagedElement<E extends HTMLElement> implements ElementHandle<E> {
     this.#cleanups.clear();
     attempt(() => this.element.remove());
     this.#text = null;
+    managedElements.delete(this.element);
 
     if (errors.length) throw new AggregateError(errors, "Element disposal failed");
   }
@@ -185,6 +190,30 @@ export function createElement(
 ): ElementHandle {
   if (!ownerDocument) throw new Error("A DOM document is required");
   return new ManagedElement(ownerDocument.createElement(tag)).update(properties);
+}
+
+export function adoptElement<E extends HTMLElement>(element: E): ElementHandle<E> {
+  if (!element || element.nodeType !== 1 || element.namespaceURI !== "http://www.w3.org/1999/xhtml" || !("style" in element)) {
+    throw new TypeError("Expected an HTML element");
+  }
+  const document = element.ownerDocument;
+  if (element === document.documentElement || element === document.head || element === document.body) {
+    throw new Error("Document structural elements cannot be adopted");
+  }
+
+  const pending: Element[] = [element];
+  while (pending.length) {
+    const node = pending.pop()!;
+    if (managedElements.has(node as HTMLElement)) {
+      throw new Error("Cannot adopt a subtree containing managed elements");
+    }
+    for (const child of node.children) pending.push(child);
+    if (node.shadowRoot) {
+      for (const child of node.shadowRoot.children) pending.push(child);
+    }
+  }
+
+  return new ManagedElement(element);
 }
 
 export function registerElementStyle(handle: ElementHandle, css: string): void {

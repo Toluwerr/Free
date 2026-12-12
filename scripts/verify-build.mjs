@@ -7,7 +7,7 @@ const root = await import(pkg.name);
 const core = await import(`${pkg.name}/core`);
 const components = await import(`${pkg.name}/components`);
 
-for (const key of ["createElement", "createRoot"]) {
+for (const key of ["createElement", "adoptElement", "createRoot"]) {
   assert.equal(typeof root[key], "function");
   assert.equal(root[key], core[key]);
 }
@@ -27,6 +27,7 @@ for (const [key, entry] of Object.entries(pkg.exports)) {
 const browser = {};
 runInNewContext(await readFile("dist/browser.js", "utf8"), browser);
 assert.equal(typeof browser.UI.createElement, "function");
+assert.equal(typeof browser.UI.adoptElement, "function");
 assert.equal(typeof browser.UI.createRoot, "function");
 assert.equal("createMount" in browser.UI, false);
 

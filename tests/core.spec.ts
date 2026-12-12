@@ -1751,3 +1751,47 @@ test("composes fields, tabs, toolbar and tooltip without competing state or keyb
   });
   expect(result).toEqual(["Edited name", "Edited description", "general", true, true, true, true, true, true, 0]);
 });
+
+test("adopts native content without replacing it and composes custom component ownership", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const { createRoot, createElement, adoptElement, createComponent, createSurface, createText, setLayoutSize } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const host = document.createElement("section");
+    document.body.append(host);
+    const native = document.createElement("input");
+    native.value = "Preserved";
+    host.append(native);
+    const adopted = adoptElement(native);
+    const unmoved = native.parentElement === host;
+    let duplicate = false;
+    try { adoptElement(native); } catch { duplicate = true; }
+    let containing = false;
+    try { adoptElement(host); } catch { containing = true; }
+    let bodyRejected = false;
+    try { adoptElement(document.body); } catch { bodyRejected = true; }
+    const root = createRoot(host, { isolate: true });
+    const surface = createSurface();
+    const wrapper = createElement("div");
+    const text = createText({ text: "Initial" });
+    wrapper.append(adopted).append(text);
+    surface.append(wrapper);
+    const custom = createComponent(wrapper, { value: "Initial" }, (_, props) => text.setProps({ text: props.value }));
+    root.append(surface);
+    custom.setProps({ value: "Updated" });
+    setLayoutSize(adopted, { width: 180 });
+    let changes = 0;
+    let cleanup = 0;
+    adopted.on("input", () => changes++);
+    adopted.addCleanup(() => cleanup++);
+    native.dispatchEvent(new Event("input"));
+    const before = [unmoved, duplicate, containing, bodyRejected, adopted.element === native, native.value, native.style.width, text.element.textContent, native.getRootNode() === root.shadowRoot, changes];
+    root.dispose();
+    native.dispatchEvent(new Event("input"));
+    const after = [adopted.disposed, custom.disposed, text.disposed, native.isConnected, host.isConnected, changes, cleanup];
+    const readopted = adoptElement(native);
+    const fresh = !readopted.disposed && readopted !== adopted;
+    readopted.dispose();
+    host.remove();
+    return [...before, ...after, fresh];
+  });
+  expect(result).toEqual([true, true, true, true, true, "Preserved", "180px", "Updated", true, 1, true, true, true, false, true, 1, 1, true]);
+});

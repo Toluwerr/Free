@@ -1,3 +1,3 @@
-export { createElement, registerElementStyle } from "./element.js";
+export { createElement, adoptElement, registerElementStyle } from "./element.js";
 export { createRoot } from "./root.js";
 export type { AttributeValue, ElementHandle, ElementProperties, RootHandle, RootOptions } from "./types.js";
