@@ -60,3 +60,5 @@ export { createBreadcrumb } from "./navigation/breadcrumb.js";
 export type { BreadcrumbItem, BreadcrumbProps, BreadcrumbHandle } from "./navigation/breadcrumb.js";
 export { createPagination } from "./navigation/pagination.js";
 export type { PaginationProps, PaginationHandle } from "./navigation/pagination.js";
+export { createPopover } from "./overlays/popover.js";
+export type { PopoverProps, PopoverOptions, PopoverHandle } from "./overlays/popover.js";

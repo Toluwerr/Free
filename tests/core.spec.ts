@@ -1371,3 +1371,44 @@ test("bounds pagination controls and preserves focus across compact page windows
   });
   expect(result).toEqual([3, true, true, [5, 6], 5, true]);
 });
+
+test("opens and dismisses a managed popover while preserving content and trigger ownership", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createButton, createInput, createPopover } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    const trigger = createButton({ label: "Filters" });
+    const outside = createButton({ label: "Outside" });
+    root.append(trigger).append(outside);
+    const changes: boolean[] = [];
+    const popover = createPopover(root, trigger, { label: "Filter settings", onOpenChange: open => changes.push(open) });
+    const input = createInput({ label: "Search" });
+    popover.append(input);
+    Object.assign(globalThis, { popoverTest: { root, trigger, popover, input, changes } });
+  });
+  const trigger = page.getByRole("button", { name: "Filters", exact: true });
+  const panel = page.getByRole("dialog", { name: "Filter settings" });
+  await trigger.click();
+  await expect(panel).toBeVisible();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(panel).toBeFocused();
+  await panel.getByRole("textbox", { name: "Search" }).fill("Retained");
+  await panel.getByRole("textbox", { name: "Search" }).press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(panel.getByRole("textbox", { name: "Search" })).toHaveValue("Retained");
+  await page.getByRole("button", { name: "Outside", exact: true }).click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  const result = await page.evaluate(() => {
+    const { root, trigger, popover, input, changes } = (globalThis as any).popoverTest;
+    popover.open();
+    const opened = popover.isOpen;
+    popover.close();
+    const closed = !popover.isOpen;
+    trigger.dispose();
+    const state = [opened, closed, [...changes], popover.disposed, input.disposed, root.shadowRoot.querySelectorAll("[popover]").length];
+    root.dispose();
+    return state;
+  });
+  expect(result).toEqual([true, true, [true, false, true, false], true, true, 0]);
+});
