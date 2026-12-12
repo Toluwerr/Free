@@ -2046,3 +2046,37 @@ test.describe("responsive touch interfaces", () => {
     await expect(page.getByRole("switch", { name: "Notifications" })).toHaveCount(0);
   });
 });
+
+test("preserves keyboard access, focus indication and named control state in a composed root", async ({ page }) => {
+  await page.evaluate(() => {
+    const { createRoot, createStack, createInput, createButton, createToggle, applyTheme } = (globalThis as unknown as { UI: typeof import("../src/index.js") }).UI;
+    const root = createRoot(document.body, { isolate: true });
+    applyTheme(root);
+    const fields = createStack({ gap: 8 });
+    fields.append(createInput({ label: "Project name" }));
+    fields.append(createButton({ label: "Unavailable", disabled: true }));
+    fields.append(createInput({ label: "Description", invalid: true }));
+    fields.append(createToggle({ label: "Notifications" }));
+    root.append(fields);
+    Object.assign(globalThis, { keyboardReviewRoot: root });
+  });
+
+  const first = page.getByRole("textbox", { name: "Project name" });
+  const second = page.getByRole("textbox", { name: "Description" });
+  await first.focus();
+  await page.keyboard.press("Tab");
+  await expect(second).toBeFocused();
+  await expect(second).toHaveAttribute("aria-invalid", "true");
+  await expect(second).toHaveCSS("outline-style", "solid");
+  await expect(second).toHaveCSS("outline-width", "2px");
+  await page.keyboard.press("Shift+Tab");
+  await expect(first).toBeFocused();
+  const toggle = page.getByRole("switch", { name: "Notifications" });
+  await toggle.focus();
+  await page.keyboard.press("Space");
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Space");
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await page.evaluate(() => (globalThis as any).keyboardReviewRoot.dispose());
+  await expect(first).toHaveCount(0);
+});

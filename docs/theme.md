@@ -56,7 +56,7 @@ There are no theme options, token overrides, custom palettes or theme switching 
 
 ## Contrast
 
-Target WCAG AA: 4.5:1 for normal text, 3:1 for large text and necessary control boundaries or focus indicators against adjacent surfaces. Decorative separators and disabled controls are not required to satisfy these thresholds. Check transparent surfaces and combined states in context. Default accent foreground, selected text and invalid text pairs have been checked; component-level contrast remains subject to visual review.
+Target WCAG AA: 4.5:1 for normal text, 3:1 for large text and necessary control boundaries or focus indicators against adjacent surfaces. Decorative separators and disabled controls are not required to satisfy these thresholds. Check transparent surfaces and combined states in context. Regression checks cover primary, secondary and accent text on neutral and interactive surfaces, accent button foregrounds, selected and invalid text, strong control boundaries and focus rings. The strong boundary token is darkened slightly to maintain at least 3:1 against the pressed neutral surface. Transparent backgrounds, inherited colors and actual component composition still require contextual review. These checks do not constitute a complete accessibility conformance audit.
 
 ## Scope
 

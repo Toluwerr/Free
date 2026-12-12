@@ -19,3 +19,7 @@ Reserve this helper for custom keyboard interactions. Do not replace the built-i
 `getFocusedElement(scope?)` follows focus through open shadow roots. Closed shadow roots cannot be inspected. `captureFocus(scope?)` captures the current focus and returns a function that attempts restoration without scrolling, reporting whether focus was restored. Detached targets are ignored.
 
 Focus trapping, dismissal, outside interaction and positioning belong to the overlay system. No global event listeners are installed by these utilities.
+
+## Accessibility validation
+
+The browser regression suite checks named native controls, disabled behavior, keyboard activation, local composite navigation, focus restoration and relevant ARIA states. Composed-interface coverage verifies sequential focus through enabled text fields, skipping disabled controls and retaining a visible focus outline when validation is invalid. This automated coverage does not establish full accessibility conformance or screen-reader interoperability. Applications remain responsible for meaningful labels, logical reading order and appropriate composition.

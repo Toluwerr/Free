@@ -4,7 +4,7 @@ export const defaultTokens = Object.freeze({
     surface: "#FBF6ED",
     surfaceInset: "#EAE1D3",
     border: "#DED5C7",
-    borderStrong: "#8D7965",
+    borderStrong: "#887460",
     text: "#362D24",
     textSecondary: "#675848",
     accent: "#A84F20",
